@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gogi &amp; Co. | Grill’s got company</title>
-<meta name="description" content="Gogi &amp; Co. brings the tandoor home. Join the waitlist to hear first when orders open.">
+<meta name="description" content="Gogi &amp; Co. tandoors for the backyard and for restaurants and caterers, plus replacement clay pots. Join the waitlist to hear first when orders open.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,11 +30,21 @@
   .cta{display:inline-block;margin-top:32px;padding:15px 30px;background:var(--gold);color:var(--black);text-decoration:none;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;border-radius:2px}
   .cta:hover{background:var(--gold-light)}
   .photo{aspect-ratio:4/5;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 70%,rgba(226,120,40,.35),transparent 60%),var(--panel);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;padding:24px;overflow:hidden}
-  .photo{padding:0}.photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo{padding:28px}.photo img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55))}
   .rule{height:1px;background:var(--line)}
   .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding-top:80px;padding-bottom:80px}
   .pillars h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;color:var(--gold-light);margin-bottom:10px}
   .pillars p{color:#cfc6b4}
+  .range{padding-bottom:80px}
+  .range h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,4.5vw,48px);font-weight:600;line-height:1.1;margin:12px 0 36px}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .card{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+  .card .pic{height:260px;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 75%,rgba(226,120,40,.28),transparent 65%)}
+  .card .pic img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+  .card .txt{padding:22px 24px 26px}
+  .card h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;color:var(--gold-light);margin-bottom:8px}
+  .card p{color:#cfc6b4;font-size:15px}
+  .card a{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
   .copper{text-align:center;color:var(--muted);padding-bottom:64px;margin-top:-24px}
   .join{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:88px 0;text-align:center}
   .join h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(36px,5vw,54px);font-weight:600;line-height:1.1}
@@ -53,6 +63,7 @@
     .hero{grid-template-columns:1fr;padding-top:56px;padding-bottom:64px;gap:40px}
     .pillars{grid-template-columns:1fr;gap:28px;padding-top:56px;padding-bottom:56px}
     .tag{display:none}
+    .cards{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -74,7 +85,7 @@
       <a class="cta" href="#join">Join the waitlist</a>
     </div>
     <div class="photo" id="photo">
-      <img src="tandoor.jpg" alt="Gogi &amp; Co. stainless steel tandoor with lid">
+      <img src="home.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid">
     </div>
   </section>
 
@@ -94,6 +105,39 @@
       <p>Built for weekends, cookouts and family get-togethers. Light it up, gather your people, and cook together.</p>
     </div>
   </section>
+  <div class="wrap rule"></div>
+
+  <section class="wrap range" id="range">
+    <div class="eyebrow" style="padding-top:80px">The range</div>
+    <h2>For the backyard, the restaurant and the tandoor you already own.</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="pic"><img src="home.webp" alt="Round stainless steel home tandoor" loading="lazy"></div>
+        <div class="txt">
+          <h3>Home tandoors</h3>
+          <p>A round stainless steel tandoor with a real clay pot inside, sized for the backyard and on wheels so it goes where the party is.</p>
+          <a href="#join">Join the waitlist</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pic"><img src="commercial.webp" alt="Stainless steel commercial tandoors with clay pots" loading="lazy"></div>
+        <div class="txt">
+          <h3>Commercial tandoors</h3>
+          <p>Bigger, heavier tandoors for restaurants and caterers, in round and square bodies and several sizes. Built to order for your kitchen.</p>
+          <a href="mailto:order@gogiandco.com?subject=Commercial%20tandoor%20quote">Ask for a quote</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pic"><img src="liner.webp" alt="Clay tandoor pot (inner liner)" loading="lazy"></div>
+        <div class="txt">
+          <h3>Clay pots and liners</h3>
+          <p>The clay pot is the heart of a tandoor. We supply replacement pots in small, standard and full sizes. Tell us your tandoor's size and we'll match it.</p>
+          <a href="mailto:order@gogiandco.com?subject=Clay%20pot%20enquiry">Ask about a pot</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <p class="wrap copper">Premium copper editions and custom builds are also available on request. <a href="mailto:order@gogiandco.com">Ask us</a> (order@gogiandco.com).</p>
 
   <section class="join" id="join">
