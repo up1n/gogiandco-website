@@ -201,7 +201,7 @@
         <label class="full">Message<textarea id="q_msg" name="message" placeholder="Size, fuel, delivery timing, anything else we should know"></textarea></label>
         <button type="submit">Get pricing</button>
       </form>
-      <p class="qnote" id="qnote">Sending opens your email app with your request filled in, addressed to order@gogiandco.com. Press send there.</p>
+      <p class="qnote" id="qnote">We'll email you a confirmation and reply personally with pricing. We'll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
     </div>
   </section>
 
@@ -237,13 +237,36 @@
   document.querySelectorAll('a[data-product]').forEach(function(a){
     a.addEventListener('click',function(){ var s=document.getElementById('q_product'); s.value=a.dataset.product; });
   });
+  // Klaviyo (public site key only; safe in the browser). Lists: Waitlist RRzj7m, Pricing requests VVn88S.
+  var KLAVIYO_KEY='R7wLcv';
+  function klaviyoSubscribe(listId, attrs, source){
+    return fetch('https://a.klaviyo.com/client/subscriptions?company_id='+KLAVIYO_KEY,{
+      method:'POST',
+      headers:{'Content-Type':'application/vnd.api+json','revision':'2024-10-15'},
+      body:JSON.stringify({data:{type:'subscription',attributes:{custom_source:source,profile:{data:{type:'profile',attributes:attrs}}},relationships:{list:{data:{type:'list',id:listId}}}}})
+    }).then(function(r){ if(!r.ok) throw new Error('Klaviyo '+r.status); return r; });
+  }
+  document.getElementById('waitlist').addEventListener('submit', function(){
+    var email=this.querySelector('input[type=email]').value.trim();
+    var zip=this.querySelector('input[type=text]').value.trim();
+    klaviyoSubscribe('RRzj7m',{email:email,properties:{ZIP:zip}},'gogiandco.com waitlist').catch(function(){});
+  });
   document.getElementById('quoteform').addEventListener('submit',function(e){
     e.preventDefault();
     var v=function(id){return document.getElementById(id).value.trim();};
-    var body=['Name: '+v('q_name'),'Email: '+v('q_email'),'Phone: '+v('q_phone'),'Business: '+v('q_biz'),'ZIP/postal code: '+v('q_zip'),'Country: '+v('q_country'),'Product: '+v('q_product'),'Quantity: '+v('q_qty'),'','Message:',v('q_msg')].join('\n');
-    var subj='Pricing request: '+v('q_product')+(v('q_biz')?' ('+v('q_biz')+')':'');
-    location.href='mailto:order@gogiandco.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
-    document.getElementById('qnote').textContent='Your email app should open now with the request filled in. If it does not, email order@gogiandco.com.';
+    var name=v('q_name').split(/\s+/), first=name.shift()||'', last=name.join(' ');
+    var btn=this.querySelector('button'); btn.disabled=true;
+    var note=document.getElementById('qnote');
+    klaviyoSubscribe('VVn88S',{email:v('q_email'),first_name:first,last_name:last,organization:v('q_biz'),
+      properties:{Phone:v('q_phone'),ZIP:v('q_zip'),Country:v('q_country'),Product:v('q_product'),Quantity:v('q_qty'),'Pricing message':v('q_msg')}},
+      'gogiandco.com get pricing')
+    .then(function(){ document.getElementById('quoteform').style.display='none'; note.textContent='Thanks. We\'ve got your request and we\'ll reply within one business day. Check your inbox for a confirmation.'; })
+    .catch(function(){
+      btn.disabled=false;
+      var body=['Name: '+v('q_name'),'Email: '+v('q_email'),'Phone: '+v('q_phone'),'Business: '+v('q_biz'),'ZIP/postal code: '+v('q_zip'),'Country: '+v('q_country'),'Product: '+v('q_product'),'Quantity: '+v('q_qty'),'','Message:',v('q_msg')].join('\n');
+      location.href='mailto:order@gogiandco.com?subject='+encodeURIComponent('Pricing request: '+v('q_product'))+'&body='+encodeURIComponent(body);
+      note.textContent='Something went wrong sending online, so your email app should open with the request filled in. Or email order@gogiandco.com.';
+    });
   });
 </script>
 </body>
