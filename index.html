@@ -58,6 +58,18 @@
   .card p{color:#cfc6b4;font-size:15px}
   .card a{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
   .copper{text-align:center;color:var(--muted);padding-bottom:64px;margin-top:-24px}
+  .quote{padding:88px 0;border-top:1px solid var(--line)}
+  .quote h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,4.5vw,48px);font-weight:600;line-height:1.1;margin:12px 0 10px}
+  .quote p.sub{color:#cfc6b4;margin-bottom:28px;max-width:40em}
+  .qf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px}
+  .qf label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+  .qf .full{grid-column:1/-1}
+  .qf input,.qf select,.qf textarea{width:100%;padding:13px 14px;background:var(--panel);border:1px solid var(--line);color:var(--cream);font:16px Inter,sans-serif;border-radius:2px}
+  .qf textarea{min-height:110px;resize:vertical}
+  .qf input:focus,.qf select:focus,.qf textarea:focus{outline:none;border-color:var(--gold)}
+  .qf button{justify-self:start}
+  .qnote{font-size:13px;color:var(--muted);margin-top:14px}
+  @media (max-width:600px){.qf{grid-template-columns:1fr}}
   .join{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:88px 0;text-align:center}
   .join h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(36px,5vw,54px);font-weight:600;line-height:1.1}
   .join p.sub{color:#cfc6b4;margin:14px auto 34px;max-width:34em}
@@ -138,7 +150,7 @@
         <div class="txt">
           <h3>Commercial tandoors</h3>
           <p>Big square stainless steel tandoors for restaurants and caterers, on heavy castors and in several sizes. Built to order for your kitchen.</p>
-          <a href="mailto:order@gogiandco.com?subject=Commercial%20tandoor%20quote">Ask for a quote</a>
+          <a href="#quote" data-product="Commercial square tandoor">Request a quote</a>
         </div>
       </div>
       <div class="card">
@@ -146,7 +158,7 @@
         <div class="txt">
           <h3>Copper editions</h3>
           <p>Our showpiece: a hammered copper tandoor with steel bands, made to order for open kitchens, restaurants and backyards that want to impress.</p>
-          <a href="mailto:order@gogiandco.com?subject=Copper%20tandoor%20enquiry">Ask about copper</a>
+          <a href="#quote" data-product="Copper tandoor">Request a quote</a>
         </div>
       </div>
       <div class="card">
@@ -154,13 +166,40 @@
         <div class="txt">
           <h3>Clay pots and liners</h3>
           <p>The clay pot is the heart of a tandoor. We supply replacement pots in small, standard and full sizes. Tell us your tandoor's size and we'll match it.</p>
-          <a href="mailto:order@gogiandco.com?subject=Clay%20pot%20enquiry">Ask about a pot</a>
+          <a href="#quote" data-product="Clay pot / liner">Request a quote</a>
         </div>
       </div>
     </div>
   </section>
 
-  <p class="wrap copper">Custom builds are also available on request. <a href="mailto:order@gogiandco.com">Ask us</a> (order@gogiandco.com).</p>
+  <p class="wrap copper">Custom builds are also available on request. <a href="#quote" data-product="Custom build">Request a quote</a>.</p>
+
+  <section class="quote" id="quote">
+    <div class="wrap">
+      <div class="eyebrow">Request a quote</div>
+      <h2>Tell us what you need.</h2>
+      <p class="sub">Restaurants, caterers, copper and custom builds, or a replacement clay pot. Send us the details and we'll come back to you with a quote.</p>
+      <form class="qf" id="quoteform">
+        <label>Name<input id="q_name" name="name" required autocomplete="name"></label>
+        <label>Email<input id="q_email" name="email" type="email" required autocomplete="email"></label>
+        <label>Phone (optional)<input id="q_phone" name="phone" type="tel" autocomplete="tel"></label>
+        <label>Business name (optional)<input id="q_biz" name="business" autocomplete="organization"></label>
+        <label>ZIP or postal code<input id="q_zip" name="zip" maxlength="10" autocomplete="postal-code"></label>
+        <label>Country<select id="q_country" name="country"><option>United States</option><option>Canada</option><option>Mexico</option></select></label>
+        <label>Product<select id="q_product" name="product">
+          <option>Home round tandoor</option>
+          <option>Commercial square tandoor</option>
+          <option>Copper tandoor</option>
+          <option>Clay pot / liner</option>
+          <option>Custom build</option>
+        </select></label>
+        <label>Quantity<input id="q_qty" name="quantity" type="number" min="1" value="1"></label>
+        <label class="full">Message<textarea id="q_msg" name="message" placeholder="Size, fuel, delivery timing, anything else we should know"></textarea></label>
+        <button type="submit">Request a quote</button>
+      </form>
+      <p class="qnote" id="qnote">Sending opens your email app with your request filled in, addressed to order@gogiandco.com. Press send there.</p>
+    </div>
+  </section>
 
   <section class="join" id="join">
     <div class="wrap">
@@ -190,6 +229,17 @@
   document.getElementById('waitlist').addEventListener('submit', function(){
     var f=this;
     setTimeout(function(){ f.style.display='none'; document.getElementById('thanks').style.display='block'; }, 400);
+  });
+  document.querySelectorAll('a[data-product]').forEach(function(a){
+    a.addEventListener('click',function(){ var s=document.getElementById('q_product'); s.value=a.dataset.product; });
+  });
+  document.getElementById('quoteform').addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=function(id){return document.getElementById(id).value.trim();};
+    var body=['Name: '+v('q_name'),'Email: '+v('q_email'),'Phone: '+v('q_phone'),'Business: '+v('q_biz'),'ZIP/postal code: '+v('q_zip'),'Country: '+v('q_country'),'Product: '+v('q_product'),'Quantity: '+v('q_qty'),'','Message:',v('q_msg')].join('\n');
+    var subj='Quote request: '+v('q_product')+(v('q_biz')?' ('+v('q_biz')+')':'');
+    location.href='mailto:order@gogiandco.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+    document.getElementById('qnote').textContent='Your email app should open now with the request filled in. If it does not, email order@gogiandco.com.';
   });
 </script>
 </body>
