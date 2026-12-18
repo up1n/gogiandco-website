@@ -150,7 +150,7 @@
         <div class="txt">
           <h3>Commercial tandoors</h3>
           <p>Big square stainless steel tandoors for restaurants and caterers, on heavy castors and in several sizes. Built to order for your kitchen.</p>
-          <a href="#quote" data-product="Commercial square tandoor">Request a quote</a>
+          <a href="#pricing" data-product="Commercial square tandoor">Get pricing</a>
         </div>
       </div>
       <div class="card">
@@ -158,7 +158,7 @@
         <div class="txt">
           <h3>Copper editions</h3>
           <p>Our showpiece: a hammered copper tandoor with steel bands, made to order for open kitchens, restaurants and backyards that want to impress.</p>
-          <a href="#quote" data-product="Copper tandoor">Request a quote</a>
+          <a href="#pricing" data-product="Copper tandoor">Get pricing</a>
         </div>
       </div>
       <div class="card">
@@ -166,19 +166,19 @@
         <div class="txt">
           <h3>Clay pots and liners</h3>
           <p>The clay pot is the heart of a tandoor. We supply replacement pots in small, standard and full sizes. Tell us your tandoor's size and we'll match it.</p>
-          <a href="#quote" data-product="Clay pot / liner">Request a quote</a>
+          <a href="#pricing" data-product="Clay pot / liner">Get pricing</a>
         </div>
       </div>
     </div>
   </section>
 
-  <p class="wrap copper">Custom builds are also available on request. <a href="#quote" data-product="Custom build">Request a quote</a>.</p>
+  <p class="wrap copper">Custom builds are also available on request. <a href="#pricing" data-product="Custom build">Get pricing</a>.</p>
 
-  <section class="quote" id="quote">
+  <section class="quote" id="pricing">
     <div class="wrap">
-      <div class="eyebrow">Request a quote</div>
+      <div class="eyebrow">Get pricing</div>
       <h2>Tell us what you need.</h2>
-      <p class="sub">Restaurants, caterers, copper and custom builds, or a replacement clay pot. Send us the details and we'll come back to you with a quote.</p>
+      <p class="sub">Restaurants, caterers, copper and custom builds, or a replacement clay pot. Send us the details and we'll come back to you with pricing.</p>
       <form class="qf" id="quoteform">
         <label>Name<input id="q_name" name="name" required autocomplete="name"></label>
         <label>Email<input id="q_email" name="email" type="email" required autocomplete="email"></label>
@@ -195,7 +195,7 @@
         </select></label>
         <label>Quantity<input id="q_qty" name="quantity" type="number" min="1" value="1"></label>
         <label class="full">Message<textarea id="q_msg" name="message" placeholder="Size, fuel, delivery timing, anything else we should know"></textarea></label>
-        <button type="submit">Request a quote</button>
+        <button type="submit">Get pricing</button>
       </form>
       <p class="qnote" id="qnote">Sending opens your email app with your request filled in, addressed to order@gogiandco.com. Press send there.</p>
     </div>
@@ -237,7 +237,7 @@
     e.preventDefault();
     var v=function(id){return document.getElementById(id).value.trim();};
     var body=['Name: '+v('q_name'),'Email: '+v('q_email'),'Phone: '+v('q_phone'),'Business: '+v('q_biz'),'ZIP/postal code: '+v('q_zip'),'Country: '+v('q_country'),'Product: '+v('q_product'),'Quantity: '+v('q_qty'),'','Message:',v('q_msg')].join('\n');
-    var subj='Quote request: '+v('q_product')+(v('q_biz')?' ('+v('q_biz')+')':'');
+    var subj='Pricing request: '+v('q_product')+(v('q_biz')?' ('+v('q_biz')+')':'');
     location.href='mailto:order@gogiandco.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
     document.getElementById('qnote').textContent='Your email app should open now with the request filled in. If it does not, email order@gogiandco.com.';
   });
