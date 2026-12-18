@@ -183,25 +183,27 @@
       <div class="eyebrow">Get pricing</div>
       <h2>Tell us what you need.</h2>
       <p class="sub">Restaurants, caterers, copper and custom builds, or a replacement clay pot. Send us the details and we'll come back to you with pricing.</p>
-      <form class="qf" id="quoteform">
-        <label>Name<input id="q_name" name="name" required autocomplete="name"></label>
-        <label>Email<input id="q_email" name="email" type="email" required autocomplete="email"></label>
-        <label>Phone (optional)<input id="q_phone" name="phone" type="tel" autocomplete="tel"></label>
-        <label>Business name (optional)<input id="q_biz" name="business" autocomplete="organization"></label>
-        <label>ZIP or postal code<input id="q_zip" name="zip" maxlength="10" autocomplete="postal-code"></label>
-        <label>Country<select id="q_country" name="country"><option>United States</option><option>Canada</option><option>Mexico</option></select></label>
-        <label>Product<select id="q_product" name="product">
+      <form class="qf" id="quoteform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink2">
+        <label>Name<input id="q_name" name="entry.677654624" required autocomplete="name"></label>
+        <label>Email<input id="q_email" name="entry.2017669193" type="email" required autocomplete="email"></label>
+        <label>Phone (optional)<input id="q_phone" name="entry.1101337000" type="tel" autocomplete="tel"></label>
+        <label>Business name (optional)<input id="q_biz" name="entry.1627820304" autocomplete="organization"></label>
+        <label>ZIP or postal code<input id="q_zip" name="entry.498541994" maxlength="10" autocomplete="postal-code"></label>
+        <label>Country<select id="q_country" name="entry.2014535693"><option>United States</option><option>Canada</option><option>Mexico</option></select></label>
+        <label>Product<select id="q_product" name="entry.784951016">
           <option>Home round tandoor</option>
           <option>Commercial square tandoor</option>
           <option>Copper tandoor</option>
           <option>Clay pot / liner</option>
           <option>Custom build</option>
         </select></label>
-        <label>Quantity<input id="q_qty" name="quantity" type="number" min="1" value="1"></label>
-        <label class="full">Message<textarea id="q_msg" name="message" placeholder="Size, fuel, delivery timing, anything else we should know"></textarea></label>
+        <label>Quantity<input id="q_qty" name="entry.355841303" type="number" min="1" value="1"></label>
+        <label class="full">Message<textarea id="q_msg" name="entry.1143454721" placeholder="Size, fuel, delivery timing, anything else we should know"></textarea></label>
         <button type="submit">Get pricing</button>
       </form>
-      <p class="qnote" id="qnote">Sending opens your email app with your request filled in, addressed to order@gogiandco.com. Press send there.</p>
+      <p class="qnote" id="qnote">We reply from order@gogiandco.com.</p>
+      <div class="thanks" id="qthanks">Thank you. We've got your request and will be in touch with pricing.</div>
+      <iframe name="gf_sink2" title="" style="display:none"></iframe>
     </div>
   </section>
 
@@ -236,13 +238,9 @@
   document.querySelectorAll('a[data-product]').forEach(function(a){
     a.addEventListener('click',function(){ var s=document.getElementById('q_product'); s.value=a.dataset.product; });
   });
-  document.getElementById('quoteform').addEventListener('submit',function(e){
-    e.preventDefault();
-    var v=function(id){return document.getElementById(id).value.trim();};
-    var body=['Name: '+v('q_name'),'Email: '+v('q_email'),'Phone: '+v('q_phone'),'Business: '+v('q_biz'),'ZIP/postal code: '+v('q_zip'),'Country: '+v('q_country'),'Product: '+v('q_product'),'Quantity: '+v('q_qty'),'','Message:',v('q_msg')].join('\n');
-    var subj='Pricing request: '+v('q_product')+(v('q_biz')?' ('+v('q_biz')+')':'');
-    location.href='mailto:order@gogiandco.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
-    document.getElementById('qnote').textContent='Your email app should open now with the request filled in. If it does not, email order@gogiandco.com.';
+  document.getElementById('quoteform').addEventListener('submit',function(){
+    var f=this;
+    setTimeout(function(){ f.style.display='none'; document.getElementById('qnote').style.display='none'; document.getElementById('qthanks').style.display='block'; },400);
   });
 </script>
 </body>
