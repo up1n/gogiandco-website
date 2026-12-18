@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gogi &amp; Co. | Bring the fire home</title>
+<meta name="description" content="Gogi &amp; Co. brings the tandoor home. Join the waitlist to hear first when orders open.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0c0b09; --panel:#15130f; --gold:#c9a34e; --gold-light:#e6c97a;
+    --cream:#f3ead8; --muted:#a89f8d; --line:rgba(201,163,78,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--black);color:var(--cream);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold-light)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;height:76px}
+  .logo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:28px;letter-spacing:.14em;color:var(--gold)}
+  .tag{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:88px 0 96px}
+  .eyebrow{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(48px,7vw,84px);line-height:1.02;margin:18px 0 24px;color:var(--cream)}
+  h1 em{font-style:italic;color:var(--gold-light)}
+  .lead{font-size:18px;color:#d8cfbd;max-width:30em}
+  .cta{display:inline-block;margin-top:32px;padding:15px 30px;background:var(--gold);color:var(--black);text-decoration:none;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;border-radius:2px}
+  .cta:hover{background:var(--gold-light)}
+  .photo{aspect-ratio:4/5;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 70%,rgba(226,120,40,.35),transparent 60%),var(--panel);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;padding:24px;overflow:hidden}
+  .photo{padding:0}.photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .rule{height:1px;background:var(--line)}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding:80px 0}
+  .pillars h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;color:var(--gold-light);margin-bottom:10px}
+  .pillars p{color:#cfc6b4}
+  .copper{text-align:center;color:var(--muted);padding-bottom:64px;margin-top:-24px}
+  .join{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:88px 0;text-align:center}
+  .join h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(36px,5vw,54px);font-weight:600;line-height:1.1}
+  .join p.sub{color:#cfc6b4;margin:14px auto 34px;max-width:34em}
+  form{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:640px;margin:0 auto}
+  input{flex:1 1 220px;padding:15px 16px;background:var(--black);border:1px solid var(--line);color:var(--cream);font:inherit;border-radius:2px}
+  input::placeholder{color:#7d7566}
+  input:focus{outline:none;border-color:var(--gold)}
+  button{padding:15px 30px;background:var(--gold);color:var(--black);border:0;font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:2px}
+  button:hover{background:var(--gold-light)}
+  .fine{font-size:13px;color:var(--muted);margin-top:18px}
+  .thanks{display:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:var(--gold-light)}
+  footer{padding:40px 0 56px;font-size:13px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr;padding:56px 0 64px;gap:40px}
+    .pillars{grid-template-columns:1fr;gap:28px;padding:56px 0}
+    .tag{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">GOGI &amp; CO.</div>
+    <div class="tag">An American company · Est. 2026</div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <div class="eyebrow">Coming soon</div>
+      <h1>Bring the fire <em>home.</em></h1>
+      <p class="lead">Gogi &amp; Co. brings the tandoor home. We want everyone, not just restaurants and not just Indian families, to cook real tandoor food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
+      <a class="cta" href="#join">Join the waitlist</a>
+    </div>
+    <div class="photo" id="photo">
+      <img src="tandoor.jpg" alt="Gogi &amp; Co. stainless steel tandoor with lid">
+    </div>
+  </section>
+
+  <div class="wrap rule"></div>
+
+  <section class="wrap pillars">
+    <div>
+      <h3>A real tandoor</h3>
+      <p>A clay-lined tandoor sized for the backyard, so the heat and flavour of a restaurant oven come to your patio.</p>
+    </div>
+    <div>
+      <h3>Naan to kebabs</h3>
+      <p>Slap naan and roti on the hot clay wall, and roast skewers of meat, paneer and vegetables over the coals.</p>
+    </div>
+    <div>
+      <h3>Made to share</h3>
+      <p>Built for weekends, cookouts and family get-togethers. Light it up, gather your people, and cook together.</p>
+    </div>
+  </section>
+  <p class="wrap copper">Premium copper editions and custom builds are also available on request. <a href="mailto:order@gogiandco.com">Ask us</a> (order@gogiandco.com).</p>
+
+  <section class="join" id="join">
+    <div class="wrap">
+      <h2>Be first to the fire.</h2>
+      <p class="sub">Our first tandoors are on the way. Join the waitlist and we'll email you before orders open across North America.</p>
+      <form id="waitlist" action="https://docs.google.com/forms/d/e/1FAIpQLSelhA0f90TSZlK-fF7AYKibikypLA6i_WeidMMNRSdWnv7KDA/formResponse" method="POST" target="gf_sink">
+        <input type="email" name="entry.2055438486" placeholder="Your email" required>
+        <input type="text" name="entry.1570147142" placeholder="ZIP or postal code" maxlength="10">
+        <button type="submit">Join the waitlist</button>
+      </form>
+      <div class="thanks" id="thanks">Thank you. You're on the list.</div>
+      <p class="fine">We'll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Gogi &amp; Co. · <a href="mailto:order@gogiandco.com">order@gogiandco.com</a></div>
+    <div>Gogi &amp; Co. is a trade name of British Trolley LLC.</div>
+  </div>
+</footer>
+
+<iframe name="gf_sink" title="" style="display:none"></iframe>
+<script>
+  // Sign-ups post to the "Gogi & Co. waitlist" Google Form (responses in the British Trolley Workspace).
+  document.getElementById('waitlist').addEventListener('submit', function(){
+    var f=this;
+    setTimeout(function(){ f.style.display='none'; document.getElementById('thanks').style.display='block'; }, 400);
+  });
+</script>
+</body>
+</html>
