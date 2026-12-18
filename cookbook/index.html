@@ -42,6 +42,7 @@ ul,ol{padding-left:20px}
 li{margin-bottom:6px}
 ol li::marker{color:var(--gold);font-weight:700}
 .two{columns:2;column-gap:32px}
+.ph{display:block;width:calc(100% + 2*clamp(18px,3vw,32px));max-width:none;margin:calc(-1*clamp(18px,3vw,32px)) calc(-1*clamp(18px,3vw,32px)) 20px;aspect-ratio:16/9;object-fit:cover}
 .tip{margin-top:16px;padding:12px 14px;border-left:3px solid var(--fire);background:rgba(224,89,42,.08)}
 .tip b{color:var(--fire)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
@@ -55,19 +56,25 @@ td:last-child{text-align:right;color:var(--gold-light);white-space:nowrap;paddin
 .src{font-size:13px;color:var(--muted);margin-top:10px}
 footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:40px}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.hero img{max-width:260px;order:-1}.cols{grid-template-columns:1fr;gap:12px}.two{columns:1}}
-@page{size:120mm 213mm;margin:9mm 8mm}
+@page{size:120mm 213mm;margin:0}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html,body{background:var(--black);font-size:9.6pt;line-height:1.5}
+  html,body{background:var(--black);font-size:9.2pt;line-height:1.42}
   .noprint,nav.toc,header .tag{display:none}
-  .hero{grid-template-columns:1fr;padding:0;min-height:165mm;align-content:center;text-align:center}
+  .hero{grid-template-columns:1fr;padding:0 7mm;min-height:165mm;align-content:center;text-align:center}
   .hero h1{font-size:40pt}.hero p{margin:0 auto}
   .hero img{max-width:62mm;order:-1}
   .page{break-before:page}
-  .rec{border:0;padding:0;background:none;margin:0}
+  .rec{border:0;padding:7mm;background:none;margin:0}
+  header{padding:6mm 7mm 0}
+  footer{padding:4mm 7mm}
   .rec h3{font-size:26pt}
+  .ph{width:calc(100% + 14mm);margin:-7mm -7mm 3mm;aspect-ratio:3/1}
   .cols{grid-template-columns:1fr;gap:6px}
   .two{columns:1}
+  .cols ul{columns:2;column-gap:5mm}
+  .cols ul li{break-inside:avoid}
+  .grid div{padding-top:4px}
   li{margin-bottom:2px}
   .sec{padding:0}
   .sec>h2{font-size:44pt;min-height:180mm;display:flex;align-items:center;justify-content:center;margin:0}
@@ -101,7 +108,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px soli
 <article class="rec page" id="cure"><h3>Curing a new clay pot</h3><p class="line">The first fire is a slow one.</p>
 <p class="warn">PLACEHOLDER: curing instructions for a new clay pot will come from the maker (Hansraj &amp; Sons) before this book goes out. Don&#x27;t publish until this page is filled.</p></article>
 
-<article class="rec page" id="light"><h3>Lighting it</h3><p class="line">Lump charcoal, a chimney starter and patience.</p>
+<article class="rec page" id="light"><img class="ph" src="img/light.jpg" alt="" loading="lazy"><h3>Lighting it</h3><p class="line">Lump charcoal, a chimney starter and patience.</p>
 <ol><li>Scoop out old ash. Open the bottom air door.</li><li>Fill a chimney starter with lump charcoal. Light it from below with newspaper or natural fire-starter cubes.</li><li>Wait 15 to 20 minutes, until the top coals are grey and glowing.</li><li>Wearing gloves, tip the coals into the bottom of the tandoor. Spread them in an even bed and add a few handfuls of fresh charcoal on top.</li><li>Let it heat for 45 to 60 minutes. The clay needs time to soak up heat, so don&#x27;t rush this bit.</li><li>Feed a handful of charcoal every 20 to 30 minutes while you cook.</li></ol>
 <p class="tip"><b>Bhaiji tip.</b> Skip lighter fluid. Clay soaks up whatever you burn in it, and nobody wants naan that tastes of chemicals.</p></article>
 
@@ -115,31 +122,31 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px soli
 <article class="rec page" id="tools"><h3>Tools of the trade</h3><p class="line">Six things. That's the whole kit.</p>
 <div class="grid"><div><b>Long steel seekh skewers</b>The Gogi &amp; Co. kind: long enough to rest the tip near the base while the handle leans on the rim. Square or flat ones hold meat better than round.</div><div><b>Roti pillow (gaddi)</b>A padded cushion. Lay the dough on it, then press it onto the hot wall without burning your hand.</div><div><b>Hook and scraper rods</b>A pair of long rods. One peels bread off the wall, the other hooks it out.</div><div><b>Heat-proof gloves</b>Long ones, up to the elbow.</div><div><b>Instant-read thermometer</b>The only honest way to know meat is done.</div><div><b>Brush and a bowl of ghee</b>For the shine at the end.</div></div></article>
 
-<article class="rec page" id="skewers"><h3>Using the long skewers</h3><p class="line">Seekh means skewer. This is how you work them.</p>
+<article class="rec page" id="skewers"><img class="ph" src="img/skewers.jpg" alt="" loading="lazy"><h3>Using the long skewers</h3><p class="line">Seekh means skewer. This is how you work them.</p>
 <ol><li>Oil the skewers lightly before loading.</li><li>Leave 4 in (10 cm) free at the tip and a hand&#x27;s width at the handle.</li><li>Push pieces close together so they hold each other up, but not crammed, or the middle stays raw.</li><li>Lower the skewer in tip first. Rest the tip on the base, clear of the coals, and lean the handle on the rim.</li><li>Turn once or twice. Pull out and baste with butter for the last 2 minutes.</li><li>Slide food off with a fork or a piece of naan, never your fingers. The steel is very hot.</li></ol>
 <p class="tip"><b>Bhaiji tip.</b> Never set a hot skewer down on grass, a plastic table or the deck. Rest it on the rim or a metal tray.</p></article>
 </section>
-<section class="sec" id="breads"><h2 class="page">Breads</h2><article class="rec page" id="roti">
+<section class="sec" id="breads"><h2 class="page">Breads</h2><article class="rec page" id="roti"><img class="ph" src="img/roti.jpg" alt="" loading="lazy">
   <h3>Tandoori roti</h3><p class="line">The everyday one. Wholewheat, smoky, done in two minutes.</p><p class="meta">Makes 8 · 10 min + 20 min rest · Bread hot</p>
   <div class="cols"><div><h4>You need</h4><ul><li>2 cups (250 g) wholewheat atta flour</li><li>½ tsp salt</li><li>¾ cup (180 ml) water, roughly</li><li>Ghee or butter to finish</li></ul></div>
   <div><h4>Method</h4><ol><li>Mix flour and salt. Add water bit by bit and knead 5 minutes to a soft, slightly sticky dough.</li><li>Cover and rest 20 minutes.</li><li>Divide into 8 balls. Pat or roll each to 6 in (15 cm).</li><li>Lay it on the roti pillow. Wet the top side with your fingers. The wet side goes on the wall.</li><li>Press it firmly onto the upper wall. Cook 1 to 2 minutes until brown spots appear and the edges lift.</li><li>Peel it off with the rods. Brush with ghee.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> If it falls into the coals, the dough was too dry or the wall too cool. Wetter dough, hotter tandoor, quicker slap.</p>
-</article><article class="rec page" id="naan">
+</article><article class="rec page" id="naan"><img class="ph" src="img/naan.jpg" alt="" loading="lazy">
   <h3>Butter naan</h3><p class="line">No yeast, no stress. Yogurt and baking powder do the work.</p><p class="meta">Makes 8 · 20 min + 2 hr rest · Bread hot</p>
   <div class="cols"><div><h4>You need</h4><ul><li>3 cups (375 g) all-purpose flour</li><li>1 tsp baking powder</li><li>¼ tsp baking soda</li><li>1 tsp sugar</li><li>1 tsp salt</li><li>½ cup (120 g) plain yogurt</li><li>½ cup (120 ml) warm milk</li><li>2 tbsp oil</li><li>Water as needed</li><li>Butter to finish</li></ul></div>
   <div><h4>Method</h4><ol><li>Mix the dry things. Add yogurt, milk and oil. Knead in water a spoonful at a time to a soft, smooth dough.</li><li>Rub with oil, cover and rest 2 hours somewhere warm.</li><li>Divide into 8 balls. Stretch each into a teardrop about ¼ in (6 mm) thick.</li><li>Wet the back. Slap it onto the wall with the roti pillow.</li><li>Cook 2 to 3 minutes until puffed with charred bubbles.</li><li>Hook it out and brush with plenty of butter.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Sprinkle nigella seeds (kalonji) on top before it goes in. Looks fancy, takes two seconds.</p>
-</article><article class="rec page" id="garlic">
+</article><article class="rec page" id="garlic"><img class="ph" src="img/garlic.jpg" alt="" loading="lazy">
   <h3>Garlic naan</h3><p class="line">Butter naan&#x27;s louder cousin.</p><p class="meta">Makes 8 · use the butter naan dough</p>
   <div class="cols"><div><h4>You need</h4><ul><li>1 batch butter naan dough</li><li>6 cloves garlic, finely chopped</li><li>2 tbsp chopped cilantro</li><li>Butter to finish</li></ul></div>
   <div><h4>Method</h4><ol><li>Shape the naan as usual.</li><li>Press garlic and cilantro into the top side so it sticks.</li><li>Wet the back (the plain side) and slap it on.</li><li>Cook 2 to 3 minutes.</li><li>Brush with butter while it&#x27;s hot.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Mix a little of the garlic into the melted butter too. Nobody has ever complained about too much garlic.</p>
-</article><article class="rec page" id="aloo">
+</article><article class="rec page" id="aloo"><img class="ph" src="img/aloo.jpg" alt="" loading="lazy">
   <h3>Aloo paratha</h3><p class="line">Tandoori paratha isn&#x27;t rocket science. Here&#x27;s the proof.</p><p class="meta">Makes 6 · 30 min · Bread hot</p>
   <div class="cols"><div><h4>You need</h4><ul><li>1 batch tandoori roti dough</li><li>3 medium potatoes, boiled, peeled, mashed</li><li>1 green chili, finely chopped</li><li>2 tbsp chopped cilantro</li><li>½ tsp ajwain (carom seeds)</li><li>½ tsp garam masala</li><li>½ tsp amchur (dry mango powder)</li><li>Salt to taste</li><li>Butter to finish</li></ul></div>
   <div><h4>Method</h4><ol><li>Mix potato with chili, cilantro and spices. Taste for salt. Make 6 balls.</li><li>Make 6 dough balls a little bigger than the filling balls.</li><li>Flatten a dough ball, put filling in the middle, pull the edges up and pinch shut.</li><li>Roll gently to 7 in (18 cm). If filling peeks out, patch it with a pinch of flour.</li><li>Wet one side and slap it on. Cook 3 to 4 minutes.</li><li>Hook it out and finish with a pat of butter on top.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Mash the potato while warm and let it cool fully. Warm filling makes soggy dough that tears.</p>
-</article><article class="rec page" id="lachha">
+</article><article class="rec page" id="lachha"><img class="ph" src="img/lachha.jpg" alt="" loading="lazy">
   <h3>Lachha paratha</h3><p class="line">Flaky layers, crisp edges. Crush it before you serve it.</p><p class="meta">Makes 6 · 30 min · Bread hot</p>
   <div class="cols"><div><h4>You need</h4><ul><li>1 batch tandoori roti dough</li><li>4 tbsp ghee, soft</li><li>A little flour for dusting</li></ul></div>
   <div><h4>Method</h4><ol><li>Roll a ball into a thin 9 in (23 cm) circle.</li><li>Spread with ghee and dust with flour.</li><li>Pleat it like a paper fan, then roll the strip into a coil, like a snail.</li><li>Tuck the end under. Rest 10 minutes.</li><li>Roll the coil gently to 6 in (15 cm). Wet the back and slap it on. Cook 3 to 4 minutes.</li><li>Brush with ghee, then scrunch it between your hands to open the layers.</li></ol></div></div>
@@ -149,22 +156,22 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px soli
   <div class="cols"><div><h4>You need</h4><ul><li>1 cup (100 g) besan (gram flour)</li><li>1 cup (125 g) wholewheat atta flour</li><li>1 small onion, finely chopped</li><li>1 green chili, finely chopped</li><li>2 tbsp chopped cilantro</li><li>½ tsp ajwain</li><li>1 tsp kasuri methi (dried fenugreek leaves)</li><li>½ tsp red chili powder</li><li>½ tsp salt</li><li>1 tbsp oil</li><li>Water as needed</li></ul></div>
   <div><h4>Method</h4><ol><li>Mix everything except the water.</li><li>Add water slowly and knead to a firm but soft dough. Rest 20 minutes.</li><li>Make 8 balls and pat to 6 in (15 cm). Thicker than plain roti is fine.</li><li>Wet the back and slap it on.</li><li>Cook 2 to 3 minutes.</li><li>Serve with butter and raw onion.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Besan dough is softer and sticks less, so press it on a bit harder.</p>
-</article></section><section class="sec" id="meat"><h2 class="page">Meat &amp; fish</h2><article class="rec page" id="marinade"><h3>Tikka marinade (used below)</h3><p class="line">One marinade, most of the book. Mix it all in a bowl.</p><ul class="two"><li>1 cup (240 g) thick Greek yogurt</li><li>2 tbsp ginger-garlic paste</li><li>2 tsp Kashmiri chili powder (color, mild heat)</li><li>1 tsp garam masala</li><li>1 tsp ground cumin</li><li>1 tsp kasuri methi, crushed</li><li>Juice of 1 lemon</li><li>2 tbsp mustard oil or any neutral oil</li><li>1½ tsp salt</li></ul><p class="tip"><b>Bhaiji tip.</b> Strain plain yogurt in a cloth for an hour if you can't find thick Greek yogurt. Runny yogurt runs off the meat.</p></article><article class="rec page" id="tandoori">
+</article></section><section class="sec" id="meat"><h2 class="page">Meat &amp; fish</h2><article class="rec page" id="marinade"><h3>Tikka marinade (used below)</h3><p class="line">One marinade, most of the book. Mix it all in a bowl.</p><ul class="two"><li>1 cup (240 g) thick Greek yogurt</li><li>2 tbsp ginger-garlic paste</li><li>2 tsp Kashmiri chili powder (color, mild heat)</li><li>1 tsp garam masala</li><li>1 tsp ground cumin</li><li>1 tsp kasuri methi, crushed</li><li>Juice of 1 lemon</li><li>2 tbsp mustard oil or any neutral oil</li><li>1½ tsp salt</li></ul><p class="tip"><b>Bhaiji tip.</b> Strain plain yogurt in a cloth for an hour if you can't find thick Greek yogurt. Runny yogurt runs off the meat.</p></article><article class="rec page" id="tandoori"><img class="ph" src="img/tandoori.jpg" alt="" loading="lazy">
   <h3>Tandoori chicken</h3><p class="line">The one everyone came for.</p><p class="meta">Serves 4 · 4 hr+ marinade · 20–25 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>2 lb (900 g) bone-in chicken legs and thighs, skin off</li><li>1 batch tikka marinade</li><li>Butter to baste</li><li>Lemon wedges and lachha pyaz to serve</li></ul></div>
   <div><h4>Method</h4><ol><li>Cut deep slashes into the meat, down to the bone.</li><li>Rub in lemon juice and salt first. Leave 20 minutes.</li><li>Coat in the tikka marinade. Refrigerate at least 4 hours, overnight is better.</li><li>Skewer through the thickest part, 3 or 4 pieces per skewer.</li><li>Cook 20 to 25 minutes, turning once. Baste with butter for the last 2 minutes.</li><li>Check the thickest piece, away from the bone: 165°F / 74°C.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Shake off extra marinade before skewering. Drips hit the coals, smoke up and sometimes flare.</p>
-</article><article class="rec page" id="tikka">
+</article><article class="rec page" id="tikka"><img class="ph" src="img/tikka.jpg" alt="" loading="lazy">
   <h3>Chicken tikka</h3><p class="line">Boneless, juicy, fast. Thighs beat breast every time.</p><p class="meta">Serves 4 · 2 hr+ marinade · 10–14 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>1½ lb (700 g) boneless chicken thighs, in 1½ in (4 cm) chunks</li><li>1 batch tikka marinade</li><li>1 bell pepper and 1 onion, in chunks (optional)</li><li>Butter to baste</li></ul></div>
   <div><h4>Method</h4><ol><li>Coat chicken in the marinade. Refrigerate 2 hours or overnight.</li><li>Thread onto skewers, alternating with pepper and onion if using. Keep pieces the same size.</li><li>Cook 10 to 14 minutes, turning once.</li><li>Baste with butter for the last minute.</li><li>Check a middle piece: 165°F / 74°C.</li><li>Finish with chaat masala and a squeeze of lemon.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Put an onion chunk at the bottom of each skewer. It&#x27;s a stopper, so the tikka doesn&#x27;t slide down.</p>
-</article><article class="rec page" id="seekh">
+</article><article class="rec page" id="seekh"><img class="ph" src="img/seekh.jpg" alt="" loading="lazy">
   <h3>Seekh kebab</h3><p class="line">What long skewers were made for.</p><p class="meta">Makes 8 · 20 min + 30 min chill · 8–12 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>1 lb (450 g) ground lamb or chicken (not too lean: 15–20% fat)</li><li>1 small onion, grated, squeezed dry in a cloth</li><li>1 tbsp ginger-garlic paste</li><li>1–2 green chilies, very finely chopped</li><li>3 tbsp chopped cilantro and mint</li><li>1 tsp garam masala</li><li>1 tsp ground cumin</li><li>1 tsp Kashmiri chili powder</li><li>1 tbsp besan, dry-toasted in a pan</li><li>1 tsp salt</li></ul></div>
   <div><h4>Method</h4><ol><li>Mix everything and knead the mince 3 to 4 minutes until sticky.</li><li>Chill 30 minutes. Cold mince grips the skewer.</li><li>Wet your hands. Take an orange-sized ball, wrap it around the skewer and squeeze it down into a long, even sausage about 1 in (2.5 cm) thick.</li><li>Pinch both ends tight to the steel.</li><li>Cook 8 to 12 minutes, turning once, until browned all over.</li><li>Lamb: 160°F / 71°C. Chicken: 165°F / 74°C.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> If it slips off, it&#x27;s too wet or too warm. Squeeze the onion drier, add a spoon of toasted besan, chill again.</p>
-</article><article class="rec page" id="wings">
+</article><article class="rec page" id="wings"><img class="ph" src="img/wings.jpg" alt="" loading="lazy">
   <h3>Tandoori wings</h3><p class="line">Game-day food with a desi passport.</p><p class="meta">Serves 4 · 2 hr+ marinade · 15–20 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>2 lb (900 g) chicken wings, split</li><li>1 batch tikka marinade</li><li>1 tbsp honey (optional)</li><li>Mint chutney to dip</li></ul></div>
   <div><h4>Method</h4><ol><li>Pat wings dry. Mix honey into the marinade if using.</li><li>Coat and refrigerate 2 hours or overnight.</li><li>Thread 5 or 6 pieces on each skewer through both bones.</li><li>Cook 15 to 20 minutes, turning once, until charred at the edges.</li><li>Check the thickest wing: 165°F / 74°C.</li><li>Serve with mint chutney instead of ranch. Or with ranch. We won&#x27;t tell.</li></ol></div></div>
@@ -174,7 +181,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px soli
   <div class="cols"><div><h4>You need</h4><ul><li>1½ lb (700 g) firm fish (halibut, mahi-mahi or salmon), in 2 in (5 cm) chunks</li><li>½ batch tikka marinade</li><li>1 tsp ajwain</li><li>1 tbsp besan</li><li>Extra lemon</li></ul></div>
   <div><h4>Method</h4><ol><li>Rub fish with lemon and salt. Leave 10 minutes, then pat dry.</li><li>Mix ajwain and besan into the marinade. Coat the fish gently.</li><li>Rest 30 minutes in the fridge. Not longer: lemon starts to cook fish.</li><li>Oil the skewers well and thread carefully, through the middle of each piece.</li><li>Cook 8 to 10 minutes, turning once, very gently.</li><li>Done at 145°F / 63°C, or when it flakes with a fork.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Fish is fragile. Bigger chunks hold better. If in doubt, use two skewers side by side, like a ladder.</p>
-</article></section><section class="sec" id="veg"><h2 class="page">Veg</h2><article class="rec page" id="paneer">
+</article></section><section class="sec" id="veg"><h2 class="page">Veg</h2><article class="rec page" id="paneer"><img class="ph" src="img/paneer.jpg" alt="" loading="lazy">
   <h3>Paneer tikka</h3><p class="line">The veggie that steals the show.</p><p class="meta">Serves 4 · 1 hr marinade · 6–8 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>14 oz (400 g) paneer, in 1½ in (4 cm) cubes</li><li>1 batch tikka marinade, plus 1 tbsp dry-toasted besan</li><li>1 bell pepper and 1 red onion, in chunks</li><li>Chaat masala and lemon to finish</li></ul></div>
   <div><h4>Method</h4><ol><li>Stir the toasted besan into the marinade. It helps it cling.</li><li>Coat the paneer, pepper and onion gently.</li><li>Rest 1 hour in the fridge.</li><li>Thread, alternating paneer with pepper and onion.</li><li>Cook 6 to 8 minutes, until charred at the edges. Paneer only needs heating, not cooking through.</li><li>Butter, chaat masala, lemon. Done.</li></ol></div></div>
@@ -189,17 +196,17 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px soli
   <div class="cols"><div><h4>You need</h4><ul><li>4 medium potatoes, boiled until just tender, peeled</li><li>½ cup (60 g) grated paneer</li><li>2 tbsp chopped cashews or raisins</li><li>1 green chili and 2 tbsp cilantro, chopped</li><li>½ tsp garam masala and salt</li><li>½ batch tikka marinade</li></ul></div>
   <div><h4>Method</h4><ol><li>Halve the potatoes and scoop a hollow in each half.</li><li>Mash the scooped potato with paneer, cashews, chili, cilantro, garam masala and salt.</li><li>Pack the filling back into the hollows.</li><li>Coat the outside of each half in marinade.</li><li>Skewer carefully through the side. Cook about 10 minutes, until crisp and charred.</li><li>Finish with butter and chaat masala.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Under-boil the potatoes slightly. Fully soft ones fall off the skewer.</p>
-</article><article class="rec page" id="bhutta">
+</article><article class="rec page" id="bhutta"><img class="ph" src="img/bhutta.jpg" alt="" loading="lazy">
   <h3>Bhutta</h3><p class="line">Corn on the cob, street style.</p><p class="meta">Serves 4 · 5 min · 6–8 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>4 ears of corn, husked</li><li>1 lemon, halved</li><li>Salt and red chili powder, mixed on a plate</li><li>Butter (optional)</li></ul></div>
   <div><h4>Method</h4><ol><li>Push each cob lengthwise onto a skewer.</li><li>Cook 6 to 8 minutes, turning every couple of minutes, until spotted black.</li><li>Dip the cut lemon in the salt and chili.</li><li>Rub it all over the hot corn.</li><li>Butter if you like.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Chaat masala instead of plain salt is the upgrade.</p>
-</article></section><section class="sec" id="sides"><h2 class="page">On the side</h2><article class="rec page" id="chutney">
+</article></section><section class="sec" id="sides"><h2 class="page">On the side</h2><article class="rec page" id="chutney"><img class="ph" src="img/chutney.jpg" alt="" loading="lazy">
   <h3>Mint chutney</h3><p class="line">Green, sharp, goes on everything.</p><p class="meta">Makes 1 cup · 5 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>1 cup cilantro, packed</li><li>½ cup mint leaves</li><li>1–2 green chilies</li><li>1 small piece of ginger</li><li>Juice of 1 lemon</li><li>½ tsp salt</li><li>2–3 tbsp water</li><li>3 tbsp yogurt (optional, for a creamy dip)</li></ul></div>
   <div><h4>Method</h4><ol><li>Blend everything except yogurt until smooth.</li><li>Taste. Add lemon or salt to balance.</li><li>Stir in yogurt for a dip.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> An ice cube in the blender keeps it bright green.</p>
-</article><article class="rec page" id="pyaz">
+</article><article class="rec page" id="pyaz"><img class="ph" src="img/pyaz.jpg" alt="" loading="lazy">
   <h3>Lachha pyaz</h3><p class="line">Restaurant onion salad at home.</p><p class="meta">Serves 4 · 15 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>2 red onions, sliced into thin rings</li><li>Juice of 1 lemon</li><li>½ tsp chaat masala</li><li>¼ tsp red chili powder</li><li>Salt</li><li>Cilantro</li></ul></div>
   <div><h4>Method</h4><ol><li>Soak onion rings in ice water 10 minutes. It takes the bite out.</li><li>Drain and dry well.</li><li>Toss with lemon, spices and salt. Top with cilantro.</li></ol></div></div>
@@ -209,7 +216,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px soli
   <div class="cols"><div><h4>You need</h4><ul><li>2 cups (480 g) plain yogurt</li><li>1 small cucumber, grated, squeezed</li><li>½ tsp roasted cumin, ground</li><li>Salt</li><li>A few mint leaves</li></ul></div>
   <div><h4>Method</h4><ol><li>Whisk the yogurt smooth.</li><li>Stir in cucumber, cumin and salt.</li><li>Top with mint.</li></ol></div></div>
   <p class="tip"><b>Bhaiji tip.</b> Roast cumin seeds in a dry pan until they smell nutty, then crush. Shop-ground doesn&#x27;t come close.</p>
-</article><article class="rec page" id="chaat">
+</article><article class="rec page" id="chaat"><img class="ph" src="img/chaat.jpg" alt="" loading="lazy">
   <h3>House chaat masala</h3><p class="line">The sprinkle that finishes everything.</p><p class="meta">Makes ½ cup · 10 min</p>
   <div class="cols"><div><h4>You need</h4><ul><li>3 tbsp amchur (dry mango powder)</li><li>2 tbsp cumin seeds, dry-roasted</li><li>1 tbsp black salt (kala namak)</li><li>1 tsp black pepper</li><li>1 tsp ajwain</li><li>1 tsp dried mint</li><li>1 tsp red chili powder</li><li>Pinch of hing (asafoetida)</li></ul></div>
   <div><h4>Method</h4><ol><li>Roast cumin and ajwain in a dry pan until fragrant. Cool.</li><li>Grind everything to a fine powder.</li><li>Keep in a sealed jar, away from light.</li></ol></div></div>
@@ -221,6 +228,6 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px soli
   <p class="tip"><b>Bhaiji tip.</b> Never slap a topped naan onto the wall. Cheese and gravity don&#x27;t get along.</p>
 </article></section>
 </main>
-<footer><div class="wrap">© 2026 Gogi &amp; Co. LLC · <a href="mailto:order@gogiandco.com">order@gogiandco.com</a> · Grill's got company.</div></footer>
+<footer><div class="wrap">© 2026 Gogi &amp; Co. LLC · <a href="mailto:order@gogiandco.com">order@gogiandco.com</a> · Grill's got company.<br>Food photos are free-licence images from Unsplash, shown for serving ideas.</div></footer>
 </body>
 </html>
