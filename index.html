@@ -11,12 +11,12 @@
 <meta property="og:url" content="https://gogiandco.com/">
 <meta property="og:title" content="Gogi &amp; Co. | Grill’s got company">
 <meta property="og:description" content="Home and commercial tandoors, plus clay pots and liners. Join the waitlist to hear first when orders open across North America.">
-<meta property="og:image" content="https://gogiandco.com/share.jpg?v=2">
+<meta property="og:image" content="https://gogiandco.com/share.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Gogi &amp; Co. stainless steel tandoors and a clay tandoor pot on a dark background">
+<meta property="og:image:alt" content="Gogi &amp; Co. square commercial tandoor, round home tandoor, copper tandoor and clay pot on a dark background">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://gogiandco.com/share.jpg?v=2">
+<meta name="twitter:image" content="https://gogiandco.com/share.jpg?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -49,7 +49,7 @@
   .pillars p{color:#cfc6b4}
   .range{padding-bottom:80px}
   .range h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,4.5vw,48px);font-weight:600;line-height:1.1;margin:12px 0 36px}
-  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
   .card{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
   .card .pic{height:260px;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 75%,rgba(226,120,40,.28),transparent 65%)}
   .card .pic img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
@@ -71,11 +71,13 @@
   .thanks{display:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:var(--gold-light)}
   footer{padding:40px 0 56px;font-size:13px;color:var(--muted)}
   footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  @media (max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:520px){.cards{grid-template-columns:1fr!important}}
   @media (max-width:820px){
     .hero{grid-template-columns:1fr;padding-top:56px;padding-bottom:64px;gap:40px}
     .pillars{grid-template-columns:1fr;gap:28px;padding-top:56px;padding-bottom:56px}
     .tag{display:none}
-    .cards{grid-template-columns:1fr}
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 </style>
 </head>
@@ -132,11 +134,19 @@
         </div>
       </div>
       <div class="card">
-        <div class="pic"><img src="commercial.webp" alt="Stainless steel commercial tandoors with clay pots" loading="lazy"></div>
+        <div class="pic"><img src="square.webp" alt="Large square stainless steel commercial tandoor on castors" loading="lazy"></div>
         <div class="txt">
           <h3>Commercial tandoors</h3>
-          <p>Bigger, heavier tandoors for restaurants and caterers, in round and square bodies and several sizes. Built to order for your kitchen.</p>
+          <p>Big square and round tandoors for restaurants and caterers, on heavy castors and in several sizes. Built to order for your kitchen.</p>
           <a href="mailto:order@gogiandco.com?subject=Commercial%20tandoor%20quote">Ask for a quote</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pic"><img src="copper.webp" alt="Hammered copper tandoor with steel bands" loading="lazy"></div>
+        <div class="txt">
+          <h3>Copper editions</h3>
+          <p>Our showpiece: a hammered copper tandoor with steel bands, made to order for open kitchens, restaurants and backyards that want to impress.</p>
+          <a href="mailto:order@gogiandco.com?subject=Copper%20tandoor%20enquiry">Ask about copper</a>
         </div>
       </div>
       <div class="card">
@@ -150,7 +160,7 @@
     </div>
   </section>
 
-  <p class="wrap copper">Premium copper editions and custom builds are also available on request. <a href="mailto:order@gogiandco.com">Ask us</a> (order@gogiandco.com).</p>
+  <p class="wrap copper">Custom builds are also available on request. <a href="mailto:order@gogiandco.com">Ask us</a> (order@gogiandco.com).</p>
 
   <section class="join" id="join">
     <div class="wrap">
