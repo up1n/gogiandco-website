@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탄두르 요리책 | Gogi &amp; Co.</title>
+<link rel="canonical" href="https://gogiandco.com/cookbook/ko/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0c0b09;--panel:#15130f;--gold:#c9a34e;--gold-light:#e6c97a;--cream:#f3ead8;--muted:#a89f8d;--line:rgba(201,163,78,.28);--fire:#e0592a;--body:"Noto Sans KR",Inter,system-ui,sans-serif;--head:"Noto Serif KR","Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-padding-top:16px}
+body{background:var(--black);color:var(--cream);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:anywhere}
+a{color:var(--gold-light)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,4vw)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:72px}
+.logo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:26px;letter-spacing:.14em;color:var(--gold);text-decoration:none}
+.tag{font-size:13px;color:var(--muted)}
+.tag a{margin-inline-start:10px}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.15}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;padding:48px 0 40px}
+.hero h1{font-size:clamp(40px,7vw,72px)}
+.hero .kick{color:var(--gold-light);font-size:20px;margin:14px 0 6px;font-family:var(--head);}
+.hero p{max-width:34em}
+.hero img{width:100%;max-width:380px;justify-self:center;filter:drop-shadow(0 24px 40px rgba(224,89,42,.25))}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;margin-top:22px;background:var(--gold);color:var(--black);font-weight:600;text-decoration:none;border-radius:2px}
+.btn:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.plink{margin-inline-start:14px;display:inline-block;margin-top:12px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0;border-block:1px solid var(--line)}
+nav.toc a{text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:99px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.sec{padding-top:40px}
+.sec>h2{font-size:clamp(34px,5vw,50px);color:var(--gold);margin-bottom:18px}
+.rec{background:var(--panel);border:1px solid var(--line);padding:clamp(18px,3vw,32px);margin-bottom:18px}
+.rec h3{font-size:clamp(28px,4vw,38px)}
+.line{font-family:var(--head);font-size:20px;color:var(--gold-light);margin-top:4px}
+.meta{font-size:14px;color:var(--muted);margin:8px 0 16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px}
+h4{font-size:14px;font-weight:600;color:var(--gold);margin-bottom:8px}
+ul,ol{padding-inline-start:22px}
+li{margin-bottom:6px}
+ol li::marker{color:var(--gold);font-weight:700}
+.two{columns:2;column-gap:32px}
+.ph{display:block;width:calc(100% + 2*clamp(18px,3vw,32px));max-width:none;margin:calc(-1*clamp(18px,3vw,32px)) calc(-1*clamp(18px,3vw,32px)) 20px;aspect-ratio:16/9;object-fit:cover}
+.tip{margin-top:16px;padding:12px 14px;border-inline-start:3px solid var(--fire);background:rgba(224,89,42,.08)}
+.tip b{color:var(--fire)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.grid div{border-top:1px solid var(--line);padding-top:10px}
+.grid b{display:block;color:var(--gold-light)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:end;color:var(--gold-light);white-space:nowrap;padding-inline-start:12px}
+.src{font-size:13px;color:var(--muted);margin-top:10px}
+footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:40px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero img{max-width:260px;order:-1}.cols{grid-template-columns:1fr;gap:12px}.two{columns:1}}
+@page{size:120mm 213mm;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:var(--black);font-size:9.2pt;line-height:1.42}
+  .noprint,nav.toc,header .tag{display:none}
+  header{padding:6mm 7mm 0;border:0}
+  .hero{grid-template-columns:1fr;padding:0 7mm;min-height:165mm;align-content:center;text-align:center}
+  .hero h1{font-size:36pt}.hero p{margin:0 auto}
+  .hero img{max-width:62mm;order:-1}
+  .page{break-before:page}
+  .rec{border:0;padding:7mm;background:none;margin:0}
+  .rec h3{font-size:24pt}
+  .ph{width:calc(100% + 14mm);margin:-7mm -7mm 3mm;aspect-ratio:3/1}
+  .cols{grid-template-columns:1fr;gap:6px}
+  .two{columns:1}
+  .cols ul{columns:2;column-gap:5mm}
+  .cols ul li{break-inside:avoid}
+  .grid div{padding-top:4px}
+  li{margin-bottom:2px}
+  .sec{padding:0}
+  .sec>h2{font-size:40pt;min-height:180mm;display:flex;align-items:center;justify-content:center;margin:0}
+  .grid{grid-template-columns:1fr;gap:6px}
+  .g2{grid-template-columns:1fr 1fr;gap:4px 5mm}
+  .wrap{padding:0}
+  footer{padding:4mm 7mm}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">GOGI &amp; CO.</a><div class="tag">미국 회사 · 2026년 설립<a href="../">언어 ▾</a></div></div></header>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <h1>Grill&#x27;s Got Company</h1>
+    <p class="kick">Gogi &amp; Co. 탄두르 북. 탄두리 파라타는 로켓 과학이 아닙니다.</p>
+    <p>불 붙이는 법, 달구는 법, 한 무리를 배불리 먹이는 법: 빵, 티카, 시크 케밥, 채소. 숯불, 집밥, 번거로움 없이.</p>
+    <a class="btn noprint" href="gogi-tandoor-cookbook.pdf">PDF 다운로드</a> <a class="noprint plink" href="gogi-tandoor-cookbook-print.pdf">인쇄용 버전 (Letter)</a>
+  </div>
+  <img src="../../home.webp" alt="Gogi &amp; Co. tandoor">
+</section>
+<nav class="toc"><a href="#new">탄두르가 처음이세요?</a><a href="#safety">안전</a><a href="#light">불 붙이기</a><a href="#tools">도구와 꼬챙이</a><a href="#breads">빵</a><a href="#meat">고기와 생선</a><a href="#veg">채소</a><a href="#sides">곁들이</a></nav>
+<section class="sec" id="new"><h2 class="page">탄두르가 처음이세요?</h2>
+<article class="rec page"><p class="line" style="margin-bottom:14px">한 번도 본 적 없나요? 여기서 시작하세요.</p><div class="grid"><div><b>탄두르란</b>탄두르는 안에 진흙 항아리가 들어 있는 깊고 둥근 화덕입니다. 바닥에서 숯을 피웁니다. 진흙 벽이 열을 머금었다가 되돌려 주기 때문에, 안쪽은 주방 오븐이나 그릴보다 훨씬 뜨거워집니다.</div><div><b>어디서 왔나</b>이런 화덕은 수백 년 전부터 남아시아, 중앙아시아, 중동에서 탄두르, 탄디르, 토니르 같은 이름으로 쓰여 왔습니다. 인도와 파키스탄에서는 난, 로티, 티카를 굽는 바로 그 화덕입니다.</div><div><b>어떻게 굽나</b>두 가지 방식을 동시에. 납작하게 편 반죽을 뜨거운 진흙 벽에 붙이면 1~2분 만에 구워집니다. 고기와 채소는 긴 꼬챙이에 꽂아 안으로 내리면, 열기와 빨갛게 달아오른 숯이 빠르게 익히며 불향 가득한 그을림을 입힙니다.</div><div><b>왜 집에서</b>식당 같은 난과 티카에는 주방에서는 낼 수 없는 열이 필요합니다. Gogi &amp; Co. 탄두르는 뒷마당용으로 만들었습니다: 겉은 스틸, 속은 진흙, 바퀴 달림.</div><div><b>첫 요리</b>쉬운 것부터: 탄두리 로티, 치킨 티카, 옥수수. 하룻저녁이면 감이 옵니다.</div></div></article>
+<article class="rec page" id="words"><h3>자주 나오는 말</h3><div class="grid g2"><div><b>아타</b>로티용 통밀가루. 흔히 차파티 가루로 팝니다.</div><div><b>마이다</b>일반 흰 밀가루(중력분).</div><div><b>기</b>정제 버터.</div><div><b>파니르</b>그릴에서도 모양이 유지되는 단단한 인도식 생치즈.</div><div><b>베산</b>병아리콩 가루.</div><div><b>아즈와인</b>캐럼 씨. 진한 타임 같은 맛.</div><div><b>카수리 메티</b>말린 호로파 잎.</div><div><b>암추르</b>말린 풋망고 가루. 새콤함.</div><div><b>가람 마살라</b>미리 섞어 둔 따뜻한 향신료 블렌드.</div><div><b>칼라 나막</b>블랙 솔트. 달걀 냄새가 나지만 맛은 끝내줍니다.</div><div><b>힝</b>아위. 냄새가 강한 향신료라 한 꼬집만.</div><div><b>재거리(구르)</b>정제하지 않은 사탕수수 설탕.</div><div><b>티카</b>뼈 없는 덩어리를 양념에 재워 구운 것.</div><div><b>시크</b>꼬챙이. 시크 케밥은 다진 고기를 꼬챙이에 붙여 모양을 낸 것.</div><div><b>로티, 난, 파라타</b>인도식 빵: 매일 먹는 통밀 빵, 부드러운 흰 빵, 겹겹이 결이 있거나 속을 채운 빵.</div></div><p class="note">인도 식료품점, 여러 대형 마트, 온라인에서 구할 수 있습니다.</p></article>
+</section>
+<section class="sec" id="safety"><h2 class="page">요리하기 전에</h2>
+<article class="rec page"><h3>화재 안전이 먼저</h3><p class="line">탄두르는 그 안에서 요리하는 불입니다. 존중하세요.</p><div class="grid"><div><b>실외에서만.</b>차고, 현관, 텐트 등 지붕이 있는 곳에서는 절대 안 됩니다. 타는 숯은 일산화탄소를 내뿜는데, 눈에 보이지도 냄새가 나지도 않습니다.</div><div><b>공간을 두세요.</b>벽, 울타리, 데크에서 최소 10 ft(3 m) 떨어뜨리고, 나뭇가지나 처마 아래에는 두지 마세요.</div><div><b>평평하고 단단한 바닥.</b>수평이고 불에 타지 않는 바닥에 놓고, 불 붙이기 전에 바퀴를 잠그세요.</div><div><b>아이와 반려동물은 멀리.</b>최소 3 ft(1 m) 떨어뜨리세요. 입구만이 아니라 스틸 몸체도 뜨거워집니다.</div><div><b>휘발유 금지. 등유 금지.</b>불붙은 숯이나 뜨거운 숯에 착화제를 절대 뿌리지 마세요. 확 타오를 수 있습니다. 우리는 착화제를 아예 쓰지 않습니다(다음 페이지 참고).</div><div><b>불에 맞는 옷차림.</b>팔꿈치까지 오는 내열 장갑을 끼고, 늘어지지 않는 반소매나 걷은 소매를 입으세요. 입구 위로 숙이지 말고 몸을 뒤로 빼세요.</div><div><b>물은 가까이.</b>호스, 물 한 양동이, 또는 소화기를 손 닿는 곳에 두세요.</div><div><b>규정을 확인하세요.</b>건조하거나 바람 부는 날에는 야외 불을 금지하는 지역도 있습니다. 사는 곳을 확인하세요.</div><div><b>재가 식는 데는 며칠이 걸립니다.</b>숯이 다 타게 둔 뒤 48시간 그대로 두세요. 급하다면 재를 물에 적신 뒤 뚜껑 있는 금속 통에 담으세요.</div><div><b>가스 쪽.</b>이 책은 숯불만 다룹니다. 가스로 요리한다면 제품에 동봉된 설명서를 따르세요.</div></div><p class="src">공개된 그릴 안전 지침(Massachusetts Dept. of Fire Services)에 기반합니다. 제품에 동봉된 설명서도 따르세요.</p></article>
+<article class="rec page" id="cure"><h3>새 진흙 항아리 길들이기</h3><p class="line">첫 불은 천천히. 요리 전에 한 번만 하면 됩니다.</p><h4>준비물</h4><ul class=two><li>겨자유 또는 식용유 약 2컵(500 ml)</li><li>재거리(구르) 약 12 oz(330 g)</li><li>시금치 약 12 oz(330 g)</li><li>소금 3작은술</li><li>강황 3작은술</li></ul><p class="note">업소용 탄두르 제조사 레시피의 약 3분의 1: 가정용 항아리에 네 번 바르기에 충분한 양.</p><h4 style="margin-top:14px">만드는 법</h4><ol><li>이제부터 항아리는 바짝 마른 상태로 두세요. 물과 진흙은 상극입니다.</li><li>기름, 재거리, 시금치, 소금, 강황을 갈아 묽은 페이스트로 만드세요.</li><li>천으로 안쪽 진흙 벽에 문질러 바르세요. 30분간 스며들게 두세요. 이걸 네 번 하세요.</li><li>작은 불을 피우세요: 숯 조금이나 불쏘시개. 벽이 고르게 데워지도록 처음 30~40분은 작게 유지하세요.</li><li>연료는 천천히 넣고 불은 은은하게, 절대 활활 타지 않게. 한 대형 탄두르 제조사는 48시간의 약한 불을 권합니다. 가능한 한 오래 하세요.</li><li>벽이 그을음으로 검게 변했다가 충분히 뜨거워지면 하얗게 밝아집니다. 식힌 뒤 남은 페이스트를 닦아내세요. 2~3개월마다 다시 길들이세요.</li></ol><div style="margin-top:14px"><div class="grid"><div><b>머리카락 같은 실금은 정상입니다.</b>첫 몇 번의 불에서 가는 금이 생길 수 있습니다. 천천히 달구면 적게 생깁니다.</div><div><b>추운 날엔 천천히 시작.</b>오래 쉬었거나 추운 날에는 작은 불로 시작하세요. 차가운 항아리를 급하게 달구면 깨질 수 있습니다.</div><div><b>덮어 두세요.</b>비가 최대의 적입니다. 쓰지 않을 땐 탄두르를 덮거나 지붕 아래 두세요.</div></div></div><p class="src">Tandoor Morni와 Artisan Tandoors 설명서에 기반합니다.</p></article>
+<article class="rec page" id="light"><img class="ph" src="../img/light.jpg" alt="" loading="lazy"><h3>불 붙이기</h3><p class="line">덩어리 숯, 침니 스타터, 그리고 인내심.</p><ol><li>묵은 재를 퍼내세요. 아래쪽 공기 문을 여세요.</li><li>침니 스타터에 덩어리 숯을 채우세요. 아래에서 신문지나 천연 착화 큐브로 불을 붙이세요.</li><li>위쪽 숯이 회색으로 변하고 빨갛게 달아오를 때까지 15~20분 기다리세요.</li><li>장갑을 끼고 숯을 탄두르 바닥에 쏟으세요. 고르게 펴고 그 위에 새 숯을 몇 줌 올리세요.</li><li>45~60분 달구세요. 진흙이 열을 머금는 데 시간이 걸리니 여기선 서두르지 마세요.</li><li>요리하는 동안 20~30분마다 숯을 한 줌씩 넣으세요.</li></ol><p class="tip"><b>바이지 팁.</b> 착화제는 빼세요. 진흙은 안에서 태운 건 뭐든 빨아들이고, 화학약품 맛 나는 난은 아무도 원하지 않습니다.</p></article>
+<article class="rec page" id="heat"><h3>불 읽기</h3><p class="line">다이얼은 없습니다. 당신과 불뿐.</p><div class="grid"><div><b>빵 굽기 좋은 온도</b>벽에 물을 조금 튀기세요. 1~2초 만에 치익 하고 마르면 됩니다. 로티는 1~2분이면 기포가 올라옵니다.</div><div><b>너무 뜨거움</b>빵이 부풀기도 전에 새까맣게 탑니다. 공기 문을 반쯤 닫고 10분 기다리세요.</div><div><b>너무 미지근함</b>빵이 벽에서 미끄러지거나 하얗게 남습니다. 공기 문을 열고 숯을 넣으세요.</div><div><b>고기와 채소</b>숯이 빨갛게 빛나고 불꽃은 작은 상태. 꼬치는 복사열로 익습니다.</div></div><p class="note">탄두르도 숯도 저마다 다릅니다. 이 책의 시간은 출발점일 뿐입니다. 눈과 온도계를 믿으세요.</p><h4 style="margin-top:18px">온도계가 이 온도를 가리키면 완성</h4><table><tr><td>닭고기 및 모든 가금류, 통째 또는 다진 것</td><td dir='ltr'>165°F / 74°C</td></tr><tr><td>다진 양고기 또는 소고기(시크)</td><td dir='ltr'>160°F / 71°C</td></tr><tr><td>양갈비와 스테이크</td><td dir='ltr'>145°F / 63°C, 3분 레스팅</td></tr><tr><td>생선</td><td dir='ltr'>145°F / 63°C</td></tr></table><p class="src">FoodSafety.gov(USDA)의 안전 최저 내부 온도. 뼈에서 떨어진 가장 두꺼운 부분을 재세요.</p></article>
+<article class="rec page" id="tools"><h3>기본 장비</h3><p class="line">여섯 가지. 이게 전부입니다.</p><div class="grid"><div><b>긴 스틸 시크 꼬챙이</b>Gogi &amp; Co. 타입: 끝을 바닥 근처에 대고 손잡이를 입구 테두리에 기댈 수 있을 만큼 긴 것. 둥근 것보다 사각이나 납작한 꼬챙이가 고기를 더 잘 잡아 줍니다.</div><div><b>로티 쿠션(가디)</b>속을 채운 쿠션. 반죽을 올려 손을 데지 않고 뜨거운 벽에 눌러 붙입니다.</div><div><b>갈고리와 스크레이퍼 막대</b>긴 막대 한 쌍. 하나로 빵을 벽에서 떼고, 다른 하나로 걸어 꺼냅니다.</div><div><b>내열 장갑</b>긴 것, 팔꿈치까지.</div><div><b>즉석 온도계</b>고기가 익었는지 아는 유일하게 정직한 방법.</div><div><b>붓과 기 한 그릇</b>마지막 윤기용.</div></div></article>
+<article class="rec page" id="skewers"><img class="ph" src="../img/skewers.jpg" alt="" loading="lazy"><h3>긴 꼬챙이 쓰는 법</h3><p class="line">시크는 꼬챙이라는 뜻. 이렇게 다루세요.</p><ol><li>꽂기 전에 꼬챙이에 기름을 살짝 바르세요.</li><li>끝에 4 in(10 cm), 손잡이 쪽에 손바닥 한 폭을 비워 두세요.</li><li>재료가 서로 받쳐 주도록 촘촘히 꽂되, 꽉 끼우지는 마세요. 가운데가 설익습니다.</li><li>꼬챙이는 끝부터 내리세요. 끝은 숯을 피해 바닥에 대고, 손잡이는 테두리에 기대세요.</li><li>한두 번 돌리세요. 마지막 2분은 꺼내서 버터를 바르세요.</li><li>음식은 포크나 난 조각으로 밀어 빼고, 절대 손가락으로 하지 마세요. 스틸이 매우 뜨겁습니다.</li></ol><p class="tip"><b>바이지 팁.</b> 뜨거운 꼬챙이를 잔디, 플라스틱 테이블, 데크에 절대 내려놓지 마세요. 테두리나 금속 쟁반에 걸쳐 두세요.</p></article>
+</section>
+<section class="sec" id="breads"><h2 class="page">빵</h2><article class="rec page" id="roti"><img class="ph" src="../img/roti.jpg" alt="" loading="lazy"><h3>탄두리 로티</h3><p class="line">매일 먹는 빵. 통밀, 스모키, 2분이면 완성.</p><p class="meta">8장 · 10분 + 휴지 20분 · 빵 굽기 좋은 온도</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>통밀 아타 가루 2컵(250 g)</li><li>소금 ½작은술</li><li>물 약 ¾컵(180 ml)</li><li>마무리용 기 또는 버터</li></ul></div><div><h4>만드는 법</h4><ol><li>가루와 소금을 섞으세요. 물을 조금씩 넣으며 5분간 치대 부드럽고 살짝 끈적한 반죽을 만드세요.</li><li>덮어서 20분 휴지하세요.</li><li>8등분해 둥글리세요. 각각 손이나 밀대로 6 in(15 cm)로 펴세요.</li><li>로티 쿠션에 올리세요. 윗면을 손가락으로 적시세요. 젖은 면이 벽에 붙습니다.</li><li>벽 위쪽에 힘껏 눌러 붙이세요. 갈색 반점이 생기고 가장자리가 들릴 때까지 1~2분 구우세요.</li><li>막대로 떼어 내세요. 기를 바르세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 숯 속으로 떨어지면 반죽이 너무 말랐거나 벽이 덜 뜨거운 겁니다. 반죽은 촉촉하게, 탄두르는 뜨겁게, 붙이는 손은 빠르게.</p></article><article class="rec page" id="naan"><img class="ph" src="../img/naan.jpg" alt="" loading="lazy"><h3>버터 난</h3><p class="line">이스트 없이, 스트레스 없이. 요거트와 베이킹파우더가 다 합니다.</p><p class="meta">8장 · 20분 + 휴지 2시간 · 빵 굽기 좋은 온도</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>중력분 3컵(375 g)</li><li>베이킹파우더 1작은술</li><li>베이킹소다 ¼작은술</li><li>설탕 1작은술</li><li>소금 1작은술</li><li>플레인 요거트 ½컵(120 g)</li><li>따뜻한 우유 ½컵(120 ml)</li><li>기름 2큰술</li><li>물 적당량</li><li>마무리용 버터</li></ul></div><div><h4>만드는 법</h4><ol><li>가루 재료를 섞으세요. 요거트, 우유, 기름을 넣으세요. 물을 한 숟갈씩 넣으며 부드럽고 매끈한 반죽으로 치대세요.</li><li>기름을 바르고 덮어서 따뜻한 곳에 2시간 두세요.</li><li>8등분해 둥글리세요. 각각 두께 약 ¼ in(6 mm)의 눈물방울 모양으로 늘이세요.</li><li>뒷면을 적시세요. 로티 쿠션으로 벽에 철썩 붙이세요.</li><li>그을린 기포와 함께 부풀 때까지 2~3분 구우세요.</li><li>갈고리로 꺼내 버터를 듬뿍 바르세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 넣기 전에 윗면에 니젤라 씨(칼론지)를 뿌리세요. 근사해 보이고, 2초면 됩니다.</p></article><article class="rec page" id="garlic"><img class="ph" src="../img/garlic.jpg" alt="" loading="lazy"><h3>갈릭 난</h3><p class="line">버터 난의 목소리 큰 사촌.</p><p class="meta">8장 · 버터 난 반죽 사용</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>버터 난 반죽 1회분</li><li>마늘 6쪽, 곱게 다진 것</li><li>다진 고수 2큰술</li><li>마무리용 버터</li></ul></div><div><h4>만드는 법</h4><ol><li>평소처럼 난 모양을 잡으세요.</li><li>마늘과 고수를 윗면에 눌러 붙이세요.</li><li>뒷면(아무것도 없는 면)을 적셔 붙이세요.</li><li>2~3분 구우세요.</li><li>뜨거울 때 버터를 바르세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 녹인 버터에도 마늘을 조금 섞으세요. 마늘이 너무 많다고 불평한 사람은 지금껏 없었습니다.</p></article><article class="rec page" id="aloo"><img class="ph" src="../img/aloo.jpg" alt="" loading="lazy"><h3>알루 파라타</h3><p class="line">탄두리 파라타는 로켓 과학이 아닙니다. 그 증거가 여기 있습니다.</p><p class="meta">6장 · 30분 · 빵 굽기 좋은 온도</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>탄두리 로티 반죽 1회분</li><li>중간 크기 감자 3개, 삶아서 껍질 벗겨 으깬 것</li><li>풋고추 1개, 곱게 다진 것</li><li>다진 고수 2큰술</li><li>아즈와인 ½작은술</li><li>가람 마살라 ½작은술</li><li>암추르(말린 망고 가루) ½작은술</li><li>소금 적당량</li><li>마무리용 버터</li></ul></div><div><h4>만드는 법</h4><ol><li>감자에 고추, 고수, 향신료를 섞으세요. 간을 보세요. 6개로 둥글리세요.</li><li>소 덩어리보다 조금 큰 반죽 덩어리 6개를 만드세요.</li><li>반죽을 납작하게 펴고 가운데 소를 올린 뒤, 가장자리를 끌어올려 꼭 여미세요.</li><li>살살 밀어 7 in(18 cm)로 펴세요. 소가 삐져나오면 밀가루 한 꼬집으로 막으세요.</li><li>한 면을 적셔 붙이세요. 3~4분 구우세요.</li><li>갈고리로 꺼내 위에 버터 한 조각을 올리세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 감자는 따뜻할 때 으깨고 완전히 식히세요. 따뜻한 소는 반죽을 질척하게 해서 찢어지게 합니다.</p></article><article class="rec page" id="lachha"><img class="ph" src="../img/lachha.jpg" alt="" loading="lazy"><h3>라차 파라타</h3><p class="line">바삭한 결, 바삭한 가장자리. 내기 전에 구겨 풀어 주세요.</p><p class="meta">6장 · 30분 · 빵 굽기 좋은 온도</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>탄두리 로티 반죽 1회분</li><li>부드러운 기 4큰술</li><li>덧가루 약간</li></ul></div><div><h4>만드는 법</h4><ol><li>반죽 한 덩이를 지름 9 in(23 cm)의 얇은 원으로 미세요.</li><li>기를 바르고 가루를 뿌리세요.</li><li>종이부채처럼 주름 접기를 한 다음, 그 띠를 달팽이처럼 돌돌 마세요.</li><li>끝을 아래로 밀어 넣으세요. 10분 휴지하세요.</li><li>말린 반죽을 살살 밀어 6 in(15 cm)로 펴세요. 뒷면을 적셔 붙이세요. 3~4분 구우세요.</li><li>기를 바르고, 양손 사이에서 구겨 결을 벌려 주세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 더운 날엔 말린 반죽을 냉장고에 15분 두세요. 결이 더 선명해집니다.</p></article><article class="rec page" id="missi"><h3>미시 로티</h3><p class="line">병아리콩 가루, 양파, 향신료. 추운 날 펀자브 사람들의 최애.</p><p class="meta">8장 · 15분 + 휴지 20분 · 빵 굽기 좋은 온도</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>베산(병아리콩 가루) 1컵(100 g)</li><li>통밀 아타 가루 1컵(125 g)</li><li>작은 양파 1개, 곱게 다진 것</li><li>풋고추 1개, 곱게 다진 것</li><li>다진 고수 2큰술</li><li>아즈와인 ½작은술</li><li>카수리 메티(말린 호로파 잎) 1작은술</li><li>고춧가루 ½작은술</li><li>소금 ½작은술</li><li>기름 1큰술</li><li>물 적당량</li></ul></div><div><h4>만드는 법</h4><ol><li>물을 뺀 나머지를 전부 섞으세요.</li><li>물을 천천히 넣어 단단하지만 부드러운 반죽으로 치대세요. 20분 휴지하세요.</li><li>8개로 둥글려 6 in(15 cm)로 펴세요. 일반 로티보다 두꺼워도 괜찮습니다.</li><li>뒷면을 적셔 붙이세요.</li><li>2~3분 구우세요.</li><li>버터와 생양파를 곁들이세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 베산 반죽은 더 부드럽고 덜 달라붙으니 조금 더 세게 누르세요.</p></article></section><section class="sec" id="meat"><h2 class="page">고기와 생선</h2><article class="rec page" id="marinade"><h3>티카 양념(아래에서 사용)</h3><p class="line">양념 하나로 이 책 대부분을. 그릇에 전부 섞으세요.</p><ul class=two><li>진한 그릭 요거트 1컵(240 g)</li><li>생강마늘 페이스트 2큰술</li><li>카슈미르 고춧가루 2작은술(색감, 순한 매운맛)</li><li>가람 마살라 1작은술</li><li>커민 가루 1작은술</li><li>카수리 메티 1작은술, 비벼 부순 것</li><li>레몬 1개 즙</li><li>향 없는 기름 2큰술(식용유 또는 카놀라유)</li><li>소금 1½작은술</li></ul><p class="tip"><b>바이지 팁.</b> 진한 그릭 요거트가 없으면 플레인 요거트를 면포에 1시간 걸러 쓰세요. 묽은 요거트는 고기에서 흘러내립니다.</p></article><article class="rec page" id="tandoori"><img class="ph" src="../img/tandoori.jpg" alt="" loading="lazy"><h3>탄두리 치킨</h3><p class="line">모두가 이걸 먹으러 왔습니다.</p><p class="meta">4인분 · 4시간 이상 재우기 · 20–25분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>뼈 있는 닭다리와 허벅지 2 lb(900 g), 껍질 제거</li><li>티카 양념 1회분</li><li>바를 버터</li><li>곁들일 레몬 조각과 라차 피아즈</li></ul></div><div><h4>만드는 법</h4><ol><li>고기에 뼈까지 깊게 칼집을 내세요.</li><li>먼저 레몬즙과 소금을 문질러 바르고 20분 두세요.</li><li>티카 양념을 입히세요. 냉장고에서 최소 4시간, 하룻밤이면 더 좋습니다.</li><li>가장 두꺼운 부분을 꿰어 꼬챙이 하나에 3~4조각.</li><li>중간에 한 번 뒤집으며 20~25분 구우세요. 마지막 2분은 버터를 바르세요.</li><li>뼈에서 떨어진 가장 두꺼운 조각을 재세요: 165°F / 74°C.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 꿰기 전에 남는 양념을 털어 내세요. 방울이 숯에 떨어지면 연기가 나고 가끔 불길이 치솟습니다.</p></article><article class="rec page" id="tikka"><img class="ph" src="../img/tikka.jpg" alt="" loading="lazy"><h3>치킨 티카</h3><p class="line">뼈 없고, 촉촉하고, 빠르다. 허벅지살은 언제나 가슴살을 이깁니다.</p><p class="meta">4인분 · 2시간 이상 재우기 · 10–14분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>뼈 없는 닭허벅지살 1½ lb(700 g), 1½ in(4 cm) 크기로 썬 것</li><li>티카 양념 1회분</li><li>피망 1개와 양파 1개, 큼직하게 썬 것(선택)</li><li>바를 버터</li></ul></div><div><h4>만드는 법</h4><ol><li>닭고기에 양념을 입히세요. 냉장고에서 2시간 또는 하룻밤.</li><li>꼬챙이에 꿰세요. 채소를 쓴다면 피망, 양파와 번갈아. 크기를 맞추세요.</li><li>한 번 뒤집으며 10~14분 구우세요.</li><li>마지막 1분에 버터를 바르세요.</li><li>가운데 조각을 재세요: 165°F / 74°C.</li><li>차트 마살라를 뿌리고 레몬을 짜서 마무리하세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 꼬챙이마다 맨 아래에 양파 한 조각을 꽂으세요. 마개 역할을 해서 티카가 아래로 미끄러지지 않습니다.</p></article><article class="rec page" id="seekh"><img class="ph" src="../img/seekh.jpg" alt="" loading="lazy"><h3>시크 케밥</h3><p class="line">긴 꼬챙이는 바로 이걸 위해 태어났습니다.</p><p class="meta">8개 · 20분 + 냉장 30분 · 8–12분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>다진 양고기 또는 닭고기 1 lb(450 g)(너무 기름기 없지 않은 것: 지방 15–20%)</li><li>작은 양파 1개, 갈아서 면포로 물기를 짠 것</li><li>생강마늘 페이스트 1큰술</li><li>풋고추 1–2개, 아주 곱게 다진 것</li><li>다진 고수와 민트 3큰술</li><li>가람 마살라 1작은술</li><li>커민 가루 1작은술</li><li>카슈미르 고춧가루 1작은술</li><li>베산 1큰술, 마른 팬에 볶은 것</li><li>소금 1작은술</li></ul></div><div><h4>만드는 법</h4><ol><li>전부 섞고, 끈기가 생길 때까지 다진 고기를 3~4분 치대세요.</li><li>30분 차갑게 두세요. 차가운 고기가 꼬챙이에 잘 붙습니다.</li><li>손을 적시세요. 오렌지만 한 덩이를 집어 꼬챙이에 감싸고, 두께 약 1 in(2.5 cm)의 길고 고른 소시지 모양으로 쥐어 내리세요.</li><li>양 끝을 스틸에 단단히 눌러 붙이세요.</li><li>한 번 뒤집으며 전체가 노릇해질 때까지 8~12분 구우세요.</li><li>양고기: 160°F / 71°C. 닭고기: 165°F / 74°C.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 미끄러지면 너무 질거나 너무 따뜻한 겁니다. 양파를 더 짜고, 볶은 베산 한 숟갈을 넣고, 다시 차갑게 두세요.</p></article><article class="rec page" id="wings"><img class="ph" src="../img/wings.jpg" alt="" loading="lazy"><h3>탄두리 윙</h3><p class="line">경기 날 먹거리, 데시 여권을 들고.</p><p class="meta">4인분 · 2시간 이상 재우기 · 15–20분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>닭 날개 2 lb(900 g), 마디별로 나눈 것</li><li>티카 양념 1회분</li><li>꿀 1큰술(선택)</li><li>찍어 먹을 민트 처트니</li></ul></div><div><h4>만드는 법</h4><ol><li>날개의 물기를 두드려 닦으세요. 꿀을 쓴다면 양념에 섞으세요.</li><li>양념을 입혀 냉장고에서 2시간 또는 하룻밤.</li><li>꼬챙이마다 두 뼈 사이로 5~6조각을 꿰세요.</li><li>한 번 뒤집으며 가장자리가 그을릴 때까지 15~20분 구우세요.</li><li>가장 두꺼운 날개를 재세요: 165°F / 74°C.</li><li>랜치 대신 민트 처트니와 함께. 아니면 랜치와 함께. 비밀로 해 드릴게요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 꿀은 빨리 탑니다. 쓴다면 꼬챙이를 숯에서 몇 인치 들어 올리세요.</p></article><article class="rec page" id="fish"><h3>암리차르식 생선 티카</h3><p class="line">아즈와인, 레몬, 그을림. 살이 단단한 생선만.</p><p class="meta">4인분 · 30분 재우기 · 8–10분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>살이 단단한 생선 1½ lb(700 g)(넙치, 만새기 또는 연어), 2 in(5 cm) 크기로 썬 것</li><li>티카 양념 ½회분</li><li>아즈와인 1작은술</li><li>베산 1큰술</li><li>여분의 레몬</li></ul></div><div><h4>만드는 법</h4><ol><li>생선에 레몬과 소금을 문지르세요. 10분 둔 뒤 물기를 두드려 닦으세요.</li><li>양념에 아즈와인과 베산을 섞으세요. 생선에 살살 입히세요.</li><li>냉장고에서 30분. 그 이상은 안 됩니다: 레몬이 생선을 익히기 시작합니다.</li><li>꼬챙이에 기름을 넉넉히 바르고, 조각마다 한가운데를 조심스럽게 꿰세요.</li><li>8~10분 굽고, 아주 살살 한 번만 뒤집으세요.</li><li>145°F / 63°C, 또는 포크로 결대로 부서지면 완성.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 생선은 연약합니다. 큰 조각이 더 잘 버팁니다. 불안하면 꼬챙이 두 개를 사다리처럼 나란히 쓰세요.</p></article></section><section class="sec" id="veg"><h2 class="page">채소</h2><article class="rec page" id="paneer"><img class="ph" src="../img/paneer.jpg" alt="" loading="lazy"><h3>파니르 티카</h3><p class="line">주인공 자리를 빼앗는 채소 요리.</p><p class="meta">4인분 · 1시간 재우기 · 6–8분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>파니르 14 oz(400 g), 1½ in(4 cm) 깍둑썰기</li><li>티카 양념 1회분, 여기에 마른 팬에 볶은 베산 1큰술</li><li>피망 1개와 적양파 1개, 큼직하게 썬 것</li><li>마무리용 차트 마살라와 레몬</li></ul></div><div><h4>만드는 법</h4><ol><li>볶은 베산을 양념에 섞으세요. 양념이 잘 붙게 도와줍니다.</li><li>파니르, 피망, 양파에 살살 양념을 입히세요.</li><li>냉장고에서 1시간 두세요.</li><li>파니르와 피망·양파를 번갈아 꿰세요.</li><li>가장자리가 그을릴 때까지 6~8분 구우세요. 파니르는 데우기만 하면 되고, 속까지 익힐 필요는 없습니다.</li><li>버터, 차트 마살라, 레몬. 끝.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 시판 파니르는 먼저 뜨거운 물에 10분 담가 두세요. 부드러워지고 양념을 더 잘 빨아들입니다.</p></article><article class="rec page" id="gobhi"><h3>탄두리 고비(콜리플라워)</h3><p class="line">사람들이 진짜로 쟁탈전을 벌이는 콜리플라워.</p><p class="meta">4인분 · 30분 재우기 · 10–12분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>중간 크기 콜리플라워 1개, 큼직한 송이로</li><li>티카 양념 1회분</li><li>마무리용 버터</li></ul></div><div><h4>만드는 법</h4><ol><li>송이를 소금물에 3분 데치세요. 물기를 빼고 김으로 말리세요.</li><li>양념을 입히세요. 30분 두세요.</li><li>줄기 쪽으로 꿰세요.</li><li>한 번 뒤집으며 끝이 그을릴 때까지 10~12분 구우세요.</li><li>버터를 바르세요.</li><li>민트 처트니와 함께 내세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 마른 송이가 양념을 더 잘 잡습니다. 젖어 있으면 미끄러져 내립니다.</p></article><article class="rec page" id="bharwan"><h3>바르완 알루</h3><p class="line">속을 채운 탄두리 감자. 메인처럼 구는 곁들이.</p><p class="meta">4인분 · 30분 · 10분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>중간 크기 감자 4개, 막 부드러워질 때까지 삶아 껍질 벗긴 것</li><li>간 파니르 ½컵(60 g)</li><li>다진 캐슈너트 또는 건포도 2큰술</li><li>풋고추 1개와 고수 2큰술, 다진 것</li><li>가람 마살라 ½작은술과 소금</li><li>티카 양념 ½회분</li></ul></div><div><h4>만드는 법</h4><ol><li>감자를 반으로 잘라 각각 속을 파내세요.</li><li>파낸 감자를 파니르, 캐슈너트, 고추, 고수, 가람 마살라, 소금과 함께 으깨세요.</li><li>소를 다시 구멍에 채우세요.</li><li>반쪽마다 바깥에 양념을 입히세요.</li><li>옆면으로 조심스럽게 꿰세요. 바삭하게 그을릴 때까지 약 10분 구우세요.</li><li>버터와 차트 마살라로 마무리하세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 감자는 살짝 덜 삶으세요. 완전히 무른 감자는 꼬챙이에서 떨어집니다.</p></article><article class="rec page" id="bhutta"><img class="ph" src="../img/bhutta.jpg" alt="" loading="lazy"><h3>부타(구운 옥수수)</h3><p class="line">길거리 스타일 옥수수.</p><p class="meta">4인분 · 5분 · 6–8분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>옥수수 4개, 껍질 벗긴 것</li><li>레몬 1개, 반으로 자른 것</li><li>소금과 고춧가루, 접시에 섞은 것</li><li>버터(선택)</li></ul></div><div><h4>만드는 법</h4><ol><li>옥수수를 길게 꼬챙이에 꽂으세요.</li><li>2분마다 돌려 가며 검은 반점이 생길 때까지 6~8분 구우세요.</li><li>자른 레몬을 소금·고춧가루에 찍으세요.</li><li>뜨거운 옥수수 전체에 문지르세요.</li><li>원하면 버터도.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 그냥 소금 대신 차트 마살라를 쓰면 업그레이드.</p></article></section><section class="sec" id="sides"><h2 class="page">곁들이</h2><article class="rec page" id="chutney"><img class="ph" src="../img/chutney.jpg" alt="" loading="lazy"><h3>민트 처트니</h3><p class="line">초록색, 톡 쏘는 맛, 어디에나 어울림.</p><p class="meta">1컵 · 5분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>고수 1컵, 꾹꾹 눌러 담은 것</li><li>민트 잎 ½컵</li><li>풋고추 1–2개</li><li>생강 작은 조각 1개</li><li>레몬 1개 즙</li><li>소금 ½작은술</li><li>물 2–3큰술</li><li>요거트 3큰술(선택, 크리미한 딥용)</li></ul></div><div><h4>만드는 법</h4><ol><li>요거트를 뺀 나머지를 매끈하게 가세요.</li><li>맛을 보고 레몬이나 소금으로 맞추세요.</li><li>딥으로 쓰려면 요거트를 섞으세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 믹서에 얼음 한 조각을 넣으면 선명한 초록색이 유지됩니다.</p></article><article class="rec page" id="pyaz"><img class="ph" src="../img/pyaz.jpg" alt="" loading="lazy"><h3>라차 피아즈</h3><p class="line">식당 양파 샐러드를 집에서.</p><p class="meta">4인분 · 15분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>적양파 2개, 얇은 링으로 썬 것</li><li>레몬 1개 즙</li><li>차트 마살라 ½작은술</li><li>고춧가루 ¼작은술</li><li>소금</li><li>고수</li></ul></div><div><h4>만드는 법</h4><ol><li>양파 링을 얼음물에 10분 담가 두세요. 매운맛이 빠집니다.</li><li>물기를 빼고 잘 말리세요.</li><li>레몬, 향신료, 소금과 버무리세요. 고수를 올리세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 아삭함이 살도록 맨 마지막, 내기 직전에 만드세요.</p></article><article class="rec page" id="raita"><h3>라이타</h3><p class="line">입안을 식혀 주는 것.</p><p class="meta">4인분 · 5분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>플레인 요거트 2컵(480 g)</li><li>작은 오이 1개, 갈아서 물기를 짠 것</li><li>볶은 커민 가루 ½작은술</li><li>소금</li><li>민트 잎 몇 장</li></ul></div><div><h4>만드는 법</h4><ol><li>요거트를 매끈하게 저으세요.</li><li>오이, 커민, 소금을 섞으세요.</li><li>민트를 올리세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 커민 씨를 마른 팬에서 고소한 냄새가 날 때까지 볶은 뒤 빻으세요. 시판 가루와는 비교가 안 됩니다.</p></article><article class="rec page" id="chaat"><img class="ph" src="../img/chaat.jpg" alt="" loading="lazy"><h3>홈메이드 차트 마살라</h3><p class="line">모든 요리를 완성하는 한 꼬집.</p><p class="meta">½컵 · 10분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>암추르(말린 망고 가루) 3큰술</li><li>커민 씨 2큰술, 마른 팬에 볶은 것</li><li>블랙 솔트(칼라 나막) 1큰술</li><li>흑후추 1작은술</li><li>아즈와인 1작은술</li><li>말린 민트 1작은술</li><li>고춧가루 1작은술</li><li>힝(아위) 한 꼬집</li></ul></div><div><h4>만드는 법</h4><ol><li>커민과 아즈와인을 마른 팬에서 향이 날 때까지 볶으세요. 식히세요.</li><li>전부 곱게 가루 내세요.</li><li>밀폐 병에 담아 빛을 피해 보관하세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 병 속 블랙 솔트는 달걀 냄새가 납니다. 믿으세요. 음식에 뿌리면 마법 같은 맛이 납니다.</p></article><article class="rec page" id="pizza"><h3>보너스: 난 피자</h3><p class="line">아이들을 위해. 그리고 당신 안의 아이를 위해.</p><p class="meta">4개 · 개당 5분</p>
+<div class="cols"><div><h4>준비물</h4><ul><li>구워서 살짝 식힌 버터 난 4장</li><li>피자 소스 또는 마카니 소스</li><li>슈레드 모차렐라</li><li>남은 치킨 티카 또는 파니르 티카</li><li>얇게 썬 양파, 피망, 풋고추</li></ul></div><div><h4>만드는 법</h4><ol><li>난마다 소스를 바르고 치즈와 티카를 올리세요.</li><li>쟁반이나 피자 스톤에 올리세요.</li><li>뜨거운 오븐에서, 또는 뚜껑을 덮은 그릴에서 치즈가 보글거릴 때까지 약 3~5분 구우세요.</li></ol></div></div><p class="tip"><b>바이지 팁.</b> 토핑 올린 난을 탄두르 벽에 붙이는 건 절대 금지. 치즈와 중력은 사이가 나쁩니다.</p></article></section>
+</main>
+<footer><div class="wrap">© 2026 Gogi &amp; Co. LLC · <a href="mailto:order@gogiandco.com">order@gogiandco.com</a> · Grill&#x27;s got company.<br>음식 사진은 Unsplash의 무료 라이선스 이미지이며, 담음새 참고용입니다.<br>영어에서 번역했습니다. 불분명한 부분이 있으면 영어판이 우선합니다.</div></footer>
+</body>
+</html>
