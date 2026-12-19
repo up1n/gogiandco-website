@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タンドール料理ブック | Gogi &amp; Co.</title>
+<link rel="canonical" href="https://gogiandco.com/cookbook/ja/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0c0b09;--panel:#15130f;--gold:#c9a34e;--gold-light:#e6c97a;--cream:#f3ead8;--muted:#a89f8d;--line:rgba(201,163,78,.28);--fire:#e0592a;--body:"Noto Sans JP",Inter,system-ui,sans-serif;--head:"Noto Serif JP","Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-padding-top:16px}
+body{background:var(--black);color:var(--cream);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:anywhere}
+a{color:var(--gold-light)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,4vw)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:72px}
+.logo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:26px;letter-spacing:.14em;color:var(--gold);text-decoration:none}
+.tag{font-size:13px;color:var(--muted)}
+.tag a{margin-inline-start:10px}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.15}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;padding:48px 0 40px}
+.hero h1{font-size:clamp(40px,7vw,72px)}
+.hero .kick{color:var(--gold-light);font-size:20px;margin:14px 0 6px;font-family:var(--head);}
+.hero p{max-width:34em}
+.hero img{width:100%;max-width:380px;justify-self:center;filter:drop-shadow(0 24px 40px rgba(224,89,42,.25))}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;margin-top:22px;background:var(--gold);color:var(--black);font-weight:600;text-decoration:none;border-radius:2px}
+.btn:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.plink{margin-inline-start:14px;display:inline-block;margin-top:12px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0;border-block:1px solid var(--line)}
+nav.toc a{text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:99px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.sec{padding-top:40px}
+.sec>h2{font-size:clamp(34px,5vw,50px);color:var(--gold);margin-bottom:18px}
+.rec{background:var(--panel);border:1px solid var(--line);padding:clamp(18px,3vw,32px);margin-bottom:18px}
+.rec h3{font-size:clamp(28px,4vw,38px)}
+.line{font-family:var(--head);font-size:20px;color:var(--gold-light);margin-top:4px}
+.meta{font-size:14px;color:var(--muted);margin:8px 0 16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px}
+h4{font-size:14px;font-weight:600;color:var(--gold);margin-bottom:8px}
+ul,ol{padding-inline-start:22px}
+li{margin-bottom:6px}
+ol li::marker{color:var(--gold);font-weight:700}
+.two{columns:2;column-gap:32px}
+.ph{display:block;width:calc(100% + 2*clamp(18px,3vw,32px));max-width:none;margin:calc(-1*clamp(18px,3vw,32px)) calc(-1*clamp(18px,3vw,32px)) 20px;aspect-ratio:16/9;object-fit:cover}
+.tip{margin-top:16px;padding:12px 14px;border-inline-start:3px solid var(--fire);background:rgba(224,89,42,.08)}
+.tip b{color:var(--fire)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.grid div{border-top:1px solid var(--line);padding-top:10px}
+.grid b{display:block;color:var(--gold-light)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:end;color:var(--gold-light);white-space:nowrap;padding-inline-start:12px}
+.src{font-size:13px;color:var(--muted);margin-top:10px}
+footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:40px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero img{max-width:260px;order:-1}.cols{grid-template-columns:1fr;gap:12px}.two{columns:1}}
+@page{size:120mm 213mm;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:var(--black);font-size:9.2pt;line-height:1.42}
+  .noprint,nav.toc,header .tag{display:none}
+  header{padding:6mm 7mm 0;border:0}
+  .hero{grid-template-columns:1fr;padding:0 7mm;min-height:165mm;align-content:center;text-align:center}
+  .hero h1{font-size:36pt}.hero p{margin:0 auto}
+  .hero img{max-width:62mm;order:-1}
+  .page{break-before:page}
+  .rec{border:0;padding:7mm;background:none;margin:0}
+  .rec h3{font-size:24pt}
+  .ph{width:calc(100% + 14mm);margin:-7mm -7mm 3mm;aspect-ratio:3/1}
+  .cols{grid-template-columns:1fr;gap:6px}
+  .two{columns:1}
+  .cols ul{columns:2;column-gap:5mm}
+  .cols ul li{break-inside:avoid}
+  .grid div{padding-top:4px}
+  li{margin-bottom:2px}
+  .sec{padding:0}
+  .sec>h2{font-size:40pt;min-height:180mm;display:flex;align-items:center;justify-content:center;margin:0}
+  .grid{grid-template-columns:1fr;gap:6px}
+  .g2{grid-template-columns:1fr 1fr;gap:4px 5mm}
+  .wrap{padding:0}
+  footer{padding:4mm 7mm}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">GOGI &amp; CO.</a><div class="tag">アメリカの会社 · 2026年創業<a href="../">言語 ▾</a></div></div></header>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <h1>Grill&#x27;s Got Company</h1>
+    <p class="kick">Gogi &amp; Co. のタンドールブック。タンドール・パラータはロケット科学じゃない。</p>
+    <p>火のつけ方、温め方、大人数をまるごと満足させる方法：パン、ティッカ、シークカバブ、野菜。炭火、家庭料理、気取らずに。</p>
+    <a class="btn noprint" href="gogi-tandoor-cookbook.pdf">PDFをダウンロード</a> <a class="noprint plink" href="gogi-tandoor-cookbook-print.pdf">印刷用（Letter）</a>
+  </div>
+  <img src="../../home.webp" alt="Gogi &amp; Co. tandoor">
+</section>
+<nav class="toc"><a href="#new">タンドールは初めて？</a><a href="#safety">安全</a><a href="#light">火をつける</a><a href="#tools">道具と串</a><a href="#breads">パン</a><a href="#meat">肉と魚</a><a href="#veg">野菜</a><a href="#sides">付け合わせ</a></nav>
+<section class="sec" id="new"><h2 class="page">タンドールは初めて？</h2>
+<article class="rec page"><p class="line" style="margin-bottom:14px">見たこともない？ここから始めましょう。</p><div class="grid"><div><b>タンドールとは</b>タンドールは、内側に素焼きの壺が入った深くて丸いかまどです。底で炭をおこします。粘土の壁が熱をため込んで跳ね返すので、中はキッチンのオーブンやグリルよりずっと高温になります。</div><div><b>ルーツ</b>このようなかまどは、南アジア、中央アジア、中東で何百年も前から、タンドール、タンディル、トニルなどの名で使われてきました。インドやパキスタンでは、ナン、ロティ、ティッカを焼くのがこのかまどです。</div><div><b>焼き方</b>二つの方法を同時に。平たく伸ばした生地を熱い粘土の壁に貼り付けると、1〜2分で焼き上がります。肉や野菜は長い串に刺して中に下ろし、熱と真っ赤な炭で一気に焼いて、香ばしいスモーキーな焦げ目をつけます。</div><div><b>なぜ家で</b>お店のようなナンやティッカには、家庭のキッチンでは出せない高温が必要です。Gogi &amp; Co. のタンドールは裏庭用：外はスチール、中は粘土、キャスター付き。</div><div><b>最初の一回</b>簡単なものから：タンドール・ロティ、チキンティッカ、焼きとうもろこし。ひと晩でコツがつかめます。</div></div></article>
+<article class="rec page" id="words"><h3>よく出てくる言葉</h3><div class="grid g2"><div><b>アタ</b>ロティ用の全粒粉。チャパティ粉として売られていることが多い。</div><div><b>マイダ</b>普通の白い小麦粉（中力粉）。</div><div><b>ギー</b>澄ましバター。</div><div><b>パニール</b>グリルしても形が崩れない、しっかりしたインドのフレッシュチーズ。</div><div><b>ベサン</b>ひよこ豆の粉。</div><div><b>アジョワン</b>アジョワンシード。強いタイムのような風味。</div><div><b>カスリメティ</b>乾燥フェヌグリークの葉。</div><div><b>アムチュール</b>乾燥した青マンゴーの粉。酸味がある。</div><div><b>ガラムマサラ</b>温かみのある、ミックス済みのスパイス。</div><div><b>カラナマック</b>ブラックソルト。卵のような香りだが、味は最高。</div><div><b>ヒング</b>アサフェティダ。香りの強いスパイス。ひとつまみで十分。</div><div><b>ジャガリー（グル）</b>精製していないサトウキビ糖。</div><div><b>ティッカ</b>骨なしの肉などをマリネして焼いたもの。</div><div><b>シーク</b>串。シークカバブは、ひき肉を串に巻きつけて焼いたもの。</div><div><b>ロティ、ナン、パラータ</b>インドのパン：毎日の全粒粉、ふんわり白いもの、層になったものや具入りのもの。</div></div><p class="note">インド食材店、多くの大型スーパー、ネットで手に入ります。</p></article>
+</section>
+<section class="sec" id="safety"><h2 class="page">調理の前に</h2>
+<article class="rec page"><h3>まずは火の安全</h3><p class="line">タンドールは、その中で料理をする火です。敬意を払いましょう。</p><div class="grid"><div><b>屋外専用。</b>ガレージ、ポーチ、テントなど屋根のある場所では絶対に使わないでください。燃えている炭は一酸化炭素を出します。目にも見えず、においもしません。</div><div><b>距離をとる。</b>壁、フェンス、ウッドデッキから少なくとも 10 ft（3 m）離し、木の枝や軒の下には置かないでください。</div><div><b>平らで固い地面に。</b>水平で燃えない面に置き、火をつける前にキャスターをロックしてください。</div><div><b>子どもとペットは離れて。</b>少なくとも 3 ft（1 m）離してください。口の部分だけでなく、スチールの本体も熱くなります。</div><div><b>ガソリン禁止。灯油禁止。</b>火のついた炭や熱い炭に着火剤をかけないでください。一気に燃え上がることがあります。私たちは着火剤をまったく使いません（次のページ参照）。</div><div><b>火に合った服装を。</b>ひじまである耐熱手袋をつけ、垂れ下がらない半袖か袖をまくってください。口の上にかがまず、後ろに体を引いて。</div><div><b>水を近くに。</b>ホース、バケツの水、または消火器を手の届くところに。</div><div><b>地域のルールを確認。</b>乾燥した日や風の強い日に屋外の火を禁止している自治体もあります。お住まいの地域を確認してください。</div><div><b>灰が冷めるには数日かかる。</b>炭は燃え尽きさせ、その後 48 時間置きます。急ぐ場合は灰を水に浸し、ふた付きの金属缶に入れてください。</div><div><b>ガスについて。</b>この本は炭火のみを扱います。ガスで調理する場合は、製品付属の説明書に従ってください。</div></div><p class="src">公開されているグリル安全ガイド（Massachusetts Dept. of Fire Services）に基づきます。製品付属の説明書にも従ってください。</p></article>
+<article class="rec page" id="cure"><h3>新しい粘土の壺を慣らす</h3><p class="line">最初の火はゆっくりと。調理の前に一度だけ行います。</p><h4>材料</h4><ul class=two><li>マスタードオイルまたはサラダ油 約2カップ（500 ml）</li><li>ジャガリー（グル）約 12 oz（330 g）</li><li>ほうれん草 約 12 oz（330 g）</li><li>塩 小さじ3</li><li>ターメリック 小さじ3</li></ul><p class="note">業務用タンドールメーカーのレシピのおよそ3分の1：家庭用の壺に4回塗るのに十分な量です。</p><h4 style="margin-top:14px">作り方</h4><ol><li>これ以降、壺は常に乾いた状態に。水と粘土は相性が悪いのです。</li><li>油、ジャガリー、ほうれん草、塩、ターメリックをミキサーにかけ、ゆるいペーストにします。</li><li>布で内側の粘土の壁に塗り込みます。30分なじませます。これを4回繰り返します。</li><li>小さな火をおこします：炭少量か焚き付け。壁が均一に温まるよう、最初の30〜40分は小さいまま保ちます。</li><li>燃料はゆっくり足し、火は穏やかに。決して燃え盛らせないこと。ある大手タンドールメーカーは48時間の弱火を推奨しています。できるだけ長く続けてください。</li><li>壁はすすで黒くなり、十分に熱くなると白っぽく変わります。冷ましてから残ったペーストを拭き取ります。2〜3か月ごとに慣らし直してください。</li></ol><div style="margin-top:14px"><div class="grid"><div><b>髪の毛ほどのひびは正常です。</b>最初の数回の火で細いひびが入ることがあります。ゆっくり温めればひびは少なくなります。</div><div><b>寒い日はゆっくり始める。</b>長く使わなかった後や寒い日は、小さな火から始めてください。冷えた壺を急に熱するとひびが入ることがあります。</div><div><b>カバーをかける。</b>雨は大敵です。使わないときはカバーをかけるか、屋根の下に置いてください。</div></div></div><p class="src">Tandoor Morni と Artisan Tandoors の説明書に基づきます。</p></article>
+<article class="rec page" id="light"><img class="ph" src="../img/light.jpg" alt="" loading="lazy"><h3>火のつけ方</h3><p class="line">塊炭、チムニースターター、そして忍耐。</p><ol><li>古い灰をかき出します。下の空気口を開けます。</li><li>チムニースターターに塊炭を詰めます。下から新聞紙か天然の着火キューブで火をつけます。</li><li>上の炭が灰色になって赤く光るまで、15〜20分待ちます。</li><li>手袋をして、炭をタンドールの底にあけます。平らに広げ、上に新しい炭を数つかみ足します。</li><li>45〜60分温めます。粘土が熱をため込むには時間がかかるので、ここは焦らないで。</li><li>調理中は20〜30分ごとに炭をひとつかみ足します。</li></ol><p class="tip"><b>バイジーのコツ。</b> 着火剤は使わないこと。粘土は中で燃やしたものを何でも吸い込みます。薬品の味のするナンなんて誰も食べたくありません。</p></article>
+<article class="rec page" id="heat"><h3>火加減の見方</h3><p class="line">目盛りはありません。あなたと火だけ。</p><div class="grid"><div><b>パン向きの温度</b>壁に少し水をはねかけます。1〜2秒でジュッと音を立てて乾けばOK。ロティは1〜2分でぷくっと膨らみます。</div><div><b>熱すぎ</b>パンが膨らむ前に真っ黒に焦げます。空気口を半分閉めて10分待ちます。</div><div><b>ぬるすぎ</b>パンが壁から滑り落ちる、または白いまま。空気口を開けて炭を足します。</div><div><b>肉と野菜</b>炭が赤く光り、炎は小さい状態。串は放射熱で焼けます。</div></div><p class="note">タンドールも炭もそれぞれ違います。この本の時間は目安です。自分の目と温度計を信じて。</p><h4 style="margin-top:18px">温度計がこの温度を示したら完成</h4><table><tr><td>鶏肉やその他の家禽、塊でもひき肉でも</td><td dir='ltr'>165°F / 74°C</td></tr><tr><td>ラムまたは牛のひき肉（シーク）</td><td dir='ltr'>160°F / 71°C</td></tr><tr><td>ラムチョップとステーキ</td><td dir='ltr'>145°F / 63°C、3分休ませる</td></tr><tr><td>魚</td><td dir='ltr'>145°F / 63°C</td></tr></table><p class="src">安全な最低中心温度は FoodSafety.gov（USDA）による。骨から離れた一番厚い部分で測ってください。</p></article>
+<article class="rec page" id="tools"><h3>商売道具</h3><p class="line">6つだけ。これで全部です。</p><div class="grid"><div><b>長いスチール製シーク串</b>Gogi &amp; Co. のもの：先端を底の近くに置き、持ち手を縁に立てかけられる長さ。丸い串より四角や平たい串のほうが肉をしっかり保持します。</div><div><b>ロティ用クッション（ガッディ）</b>詰め物入りのクッション。生地をのせて、手をやけどせずに熱い壁へ押し付けます。</div><div><b>フックとスクレーパー棒</b>長い棒2本組。1本でパンを壁からはがし、もう1本で引っかけて取り出します。</div><div><b>耐熱手袋</b>長いもの、ひじまで。</div><div><b>即読み温度計</b>肉に火が通ったかを知る、唯一の確かな方法。</div><div><b>はけとギーを入れた器</b>仕上げのツヤ出しに。</div></div></article>
+<article class="rec page" id="skewers"><img class="ph" src="../img/skewers.jpg" alt="" loading="lazy"><h3>長い串の使い方</h3><p class="line">シークは串のこと。使い方はこう。</p><ol><li>刺す前に串に薄く油を塗ります。</li><li>先端に 4 in（10 cm）、持ち手側に手のひら1枚分の余白を残します。</li><li>具は互いに支え合うよう詰めて刺しますが、ぎゅうぎゅうにはしないこと。中が生焼けになります。</li><li>串は先端から下ろします。先端を炭から離して底に置き、持ち手を縁に立てかけます。</li><li>1〜2回回します。最後の2分は取り出してバターを塗ります。</li><li>料理はフォークかナンのかけらで外し、絶対に指で触らないこと。スチールはとても熱くなっています。</li></ol><p class="tip"><b>バイジーのコツ。</b> 熱い串を芝生、プラスチックのテーブル、ウッドデッキに置かないこと。縁か金属トレイに置いてください。</p></article>
+</section>
+<section class="sec" id="breads"><h2 class="page">パン</h2><article class="rec page" id="roti"><img class="ph" src="../img/roti.jpg" alt="" loading="lazy"><h3>タンドール・ロティ</h3><p class="line">毎日のパン。全粒粉、スモーキー、2分で完成。</p><p class="meta">8枚分 · 10分＋休ませ20分 · パン向きの温度</p>
+<div class="cols"><div><h4>材料</h4><ul><li>全粒粉（アタ）2カップ（250 g）</li><li>塩 小さじ½</li><li>水 約¾カップ（180 ml）</li><li>仕上げ用のギーまたはバター</li></ul></div><div><h4>作り方</h4><ol><li>粉と塩を混ぜます。水を少しずつ加えて5分こね、柔らかく少しべたつく生地にします。</li><li>覆いをして20分休ませます。</li><li>8等分して丸めます。それぞれ手か麺棒で 6 in（15 cm）に伸ばします。</li><li>ロティ用クッションにのせます。上の面を指で濡らします。濡れた面を壁に貼ります。</li><li>壁の上の方にしっかり押し付けます。茶色い焼き目がつき、縁が浮いてくるまで1〜2分焼きます。</li><li>棒ではがします。ギーを塗ります。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 炭の中に落ちたら、生地が乾きすぎか、壁の温度が低すぎます。生地は湿らせ気味に、タンドールは熱く、手早く貼ること。</p></article><article class="rec page" id="naan"><img class="ph" src="../img/naan.jpg" alt="" loading="lazy"><h3>バターナン</h3><p class="line">イースト不要、ストレスなし。ヨーグルトとベーキングパウダーにおまかせ。</p><p class="meta">8枚分 · 20分＋休ませ2時間 · パン向きの温度</p>
+<div class="cols"><div><h4>材料</h4><ul><li>中力粉 3カップ（375 g）</li><li>ベーキングパウダー 小さじ1</li><li>重曹 小さじ¼</li><li>砂糖 小さじ1</li><li>塩 小さじ1</li><li>プレーンヨーグルト ½カップ（120 g）</li><li>温かい牛乳 ½カップ（120 ml）</li><li>油 大さじ2</li><li>水 適量</li><li>仕上げ用のバター</li></ul></div><div><h4>作り方</h4><ol><li>粉類を混ぜます。ヨーグルト、牛乳、油を加えます。水をスプーン1杯ずつ加えながら、柔らかくなめらかな生地にこねます。</li><li>油を塗って覆い、暖かい場所で2時間休ませます。</li><li>8等分して丸めます。それぞれ厚さ約 ¼ in（6 mm）のしずく形に伸ばします。</li><li>裏面を濡らします。ロティ用クッションで壁に叩きつけて貼ります。</li><li>焦げた気泡ができてぷっくり膨らむまで、2〜3分焼きます。</li><li>フックで取り出し、バターをたっぷり塗ります。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 入れる前にニゲラシード（カロンジ）を表面に散らすと、見た目がぐっと良くなります。かかるのは2秒。</p></article><article class="rec page" id="garlic"><img class="ph" src="../img/garlic.jpg" alt="" loading="lazy"><h3>ガーリックナン</h3><p class="line">バターナンの、声の大きいいとこ。</p><p class="meta">8枚分 · バターナンの生地を使用</p>
+<div class="cols"><div><h4>材料</h4><ul><li>バターナンの生地 1回分</li><li>にんにく 6片（みじん切り）</li><li>刻んだパクチー 大さじ2</li><li>仕上げ用のバター</li></ul></div><div><h4>作り方</h4><ol><li>ナンをいつも通りに成形します。</li><li>にんにくとパクチーを上の面に押し付けてくっつけます。</li><li>裏面（何ものっていない面）を濡らして貼ります。</li><li>2〜3分焼きます。</li><li>熱いうちにバターを塗ります。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 溶かしバターにもにんにくを少し混ぜて。にんにくが多すぎると文句を言った人は、いまだかつていません。</p></article><article class="rec page" id="aloo"><img class="ph" src="../img/aloo.jpg" alt="" loading="lazy"><h3>アルー・パラータ</h3><p class="line">タンドール・パラータはロケット科学じゃない。その証拠がこれ。</p><p class="meta">6枚分 · 30分 · パン向きの温度</p>
+<div class="cols"><div><h4>材料</h4><ul><li>タンドール・ロティの生地 1回分</li><li>じゃがいも 中3個（ゆでて皮をむき、つぶす）</li><li>青唐辛子 1本（みじん切り）</li><li>刻んだパクチー 大さじ2</li><li>アジョワン 小さじ½</li><li>ガラムマサラ 小さじ½</li><li>アムチュール（ドライマンゴーパウダー）小さじ½</li><li>塩 適量</li><li>仕上げ用のバター</li></ul></div><div><h4>作り方</h4><ol><li>じゃがいもに唐辛子、パクチー、スパイスを混ぜます。塩加減を確認。6個に丸めます。</li><li>具の玉より少し大きい生地玉を6個作ります。</li><li>生地を平らにし、真ん中に具をのせ、縁を寄せてつまんで閉じます。</li><li>7 in（18 cm）までそっと伸ばします。具がはみ出たら、ひとつまみの粉でふさぎます。</li><li>片面を濡らして貼ります。3〜4分焼きます。</li><li>フックで取り出し、上にバターをひとかけのせます。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> じゃがいもは温かいうちにつぶし、完全に冷まします。温かい具だと生地がべちゃっとして破れます。</p></article><article class="rec page" id="lachha"><img class="ph" src="../img/lachha.jpg" alt="" loading="lazy"><h3>ラッチャ・パラータ</h3><p class="line">サクサクの層とカリッとした縁。出す前にくしゃっとほぐして。</p><p class="meta">6枚分 · 30分 · パン向きの温度</p>
+<div class="cols"><div><h4>材料</h4><ul><li>タンドール・ロティの生地 1回分</li><li>柔らかくしたギー 大さじ4</li><li>打ち粉 少々</li></ul></div><div><h4>作り方</h4><ol><li>生地玉を直径 9 in（23 cm）の薄い円に伸ばします。</li><li>ギーを塗り、粉をふります。</li><li>紙の扇子のようにじゃばら折りにし、その帯をカタツムリのように巻きます。</li><li>端を下に入れ込みます。10分休ませます。</li><li>渦巻きを 6 in（15 cm）までそっと伸ばします。裏を濡らして貼ります。3〜4分焼きます。</li><li>ギーを塗り、両手でくしゃっとつぶして層を開きます。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 暑い日は渦巻きを冷蔵庫で15分休ませると、層がくっきりします。</p></article><article class="rec page" id="missi"><h3>ミッシー・ロティ</h3><p class="line">ひよこ豆粉、玉ねぎ、スパイス。寒い日のパンジャーブの定番。</p><p class="meta">8枚分 · 15分＋休ませ20分 · パン向きの温度</p>
+<div class="cols"><div><h4>材料</h4><ul><li>ベサン（ひよこ豆粉）1カップ（100 g）</li><li>全粒粉（アタ）1カップ（125 g）</li><li>小玉ねぎ 1個（みじん切り）</li><li>青唐辛子 1本（みじん切り）</li><li>刻んだパクチー 大さじ2</li><li>アジョワン 小さじ½</li><li>カスリメティ（乾燥フェヌグリークの葉）小さじ1</li><li>レッドチリパウダー 小さじ½</li><li>塩 小さじ½</li><li>油 大さじ1</li><li>水 適量</li></ul></div><div><h4>作り方</h4><ol><li>水以外をすべて混ぜます。</li><li>水を少しずつ加え、しっかりしつつ柔らかい生地にこねます。20分休ませます。</li><li>8個に丸め、6 in（15 cm）に伸ばします。普通のロティより厚くてもOK。</li><li>裏を濡らして貼ります。</li><li>2〜3分焼きます。</li><li>バターと生の玉ねぎを添えて。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> ベサンの生地は柔らかく、くっつきにくいので、少し強めに押し付けてください。</p></article></section><section class="sec" id="meat"><h2 class="page">肉と魚</h2><article class="rec page" id="marinade"><h3>ティッカのマリネ液（以下で使用）</h3><p class="line">マリネ液はひとつで、この本の大半に使えます。全部ボウルで混ぜるだけ。</p><ul class=two><li>濃厚なギリシャヨーグルト 1カップ（240 g）</li><li>しょうが・にんにくペースト 大さじ2</li><li>カシミールチリパウダー 小さじ2（色付け、マイルドな辛さ）</li><li>ガラムマサラ 小さじ1</li><li>クミンパウダー 小さじ1</li><li>カスリメティ 小さじ1（もんで砕く）</li><li>レモン汁 1個分</li><li>クセのない油 大さじ2（サラダ油またはキャノーラ油）</li><li>塩 小さじ1½</li></ul><p class="tip"><b>バイジーのコツ。</b> 濃厚なギリシャヨーグルトがなければ、プレーンヨーグルトを布で1時間水切りしてください。ゆるいヨーグルトは肉から流れ落ちます。</p></article><article class="rec page" id="tandoori"><img class="ph" src="../img/tandoori.jpg" alt="" loading="lazy"><h3>タンドリーチキン</h3><p class="line">みんなのお目当てはこれ。</p><p class="meta">4人分 · マリネ4時間以上 · 20〜25分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>骨付き鶏もも肉とドラムスティック 2 lb（900 g）、皮なし</li><li>ティッカのマリネ液 1回分</li><li>塗る用のバター</li><li>添え物にレモンのくし切りとラッチャ・ピャーズ</li></ul></div><div><h4>作り方</h4><ol><li>骨に届くまで深く切り込みを入れます。</li><li>まずレモン汁と塩をすり込み、20分置きます。</li><li>ティッカのマリネ液をからめます。冷蔵庫で最低4時間、ひと晩ならなお良し。</li><li>一番厚い部分に串を通し、1本につき3〜4切れ。</li><li>途中1回返して20〜25分焼きます。最後の2分はバターを塗ります。</li><li>骨から離れた一番厚い部分で測ります：165°F / 74°C。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 串に刺す前に余分なマリネ液を落とします。しずくが炭に落ちると煙が出て、ときに炎が上がります。</p></article><article class="rec page" id="tikka"><img class="ph" src="../img/tikka.jpg" alt="" loading="lazy"><h3>チキンティッカ</h3><p class="line">骨なし、ジューシー、早い。もも肉はいつだってむね肉に勝ちます。</p><p class="meta">4人分 · マリネ2時間以上 · 10〜14分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>骨なし鶏もも肉 1½ lb（700 g）、1½ in（4 cm）角に切る</li><li>ティッカのマリネ液 1回分</li><li>ピーマン（パプリカ）1個と玉ねぎ1個、角切り（お好みで）</li><li>塗る用のバター</li></ul></div><div><h4>作り方</h4><ol><li>鶏肉にマリネ液をからめます。冷蔵庫で2時間かひと晩。</li><li>串に刺します。野菜を使うならピーマンと玉ねぎを交互に。大きさをそろえます。</li><li>途中1回返して10〜14分焼きます。</li><li>最後の1分はバターを塗ります。</li><li>真ん中の1切れで測ります：165°F / 74°C。</li><li>仕上げにチャートマサラをふり、レモンを搾ります。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 各串の一番下に玉ねぎをひとかけ刺しておきます。ストッパー代わりになり、ティッカがずり落ちません。</p></article><article class="rec page" id="seekh"><img class="ph" src="../img/seekh.jpg" alt="" loading="lazy"><h3>シークカバブ</h3><p class="line">長い串はこのためにある。</p><p class="meta">8本分 · 20分＋冷やし30分 · 8〜12分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>ラムまたは鶏のひき肉 1 lb（450 g）（赤身すぎないもの：脂肪15〜20%）</li><li>小玉ねぎ 1個（すりおろし、布で水気を絞る）</li><li>しょうが・にんにくペースト 大さじ1</li><li>青唐辛子 1〜2本（ごく細かいみじん切り）</li><li>刻んだパクチーとミント 大さじ3</li><li>ガラムマサラ 小さじ1</li><li>クミンパウダー 小さじ1</li><li>カシミールチリパウダー 小さじ1</li><li>ベサン 大さじ1（フライパンで乾煎り）</li><li>塩 小さじ1</li></ul></div><div><h4>作り方</h4><ol><li>すべて混ぜ、粘りが出るまでひき肉を3〜4分こねます。</li><li>30分冷やします。冷えたひき肉は串によくつきます。</li><li>手を濡らします。オレンジ大の肉だねを取って串に巻きつけ、厚さ約 1 in（2.5 cm）の長く均一なソーセージ状に握り下ろします。</li><li>両端を串にしっかり押し付けます。</li><li>途中1回返して、全体に焼き色がつくまで8〜12分焼きます。</li><li>ラム：160°F / 71°C。鶏：165°F / 74°C。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> ずり落ちるなら、水分が多いか温まりすぎです。玉ねぎをさらに絞り、乾煎りベサンをひとさじ足して、もう一度冷やします。</p></article><article class="rec page" id="wings"><img class="ph" src="../img/wings.jpg" alt="" loading="lazy"><h3>タンドリーウィング</h3><p class="line">試合観戦の日のおつまみ、デシ（南アジア）パスポート付き。</p><p class="meta">4人分 · マリネ2時間以上 · 15〜20分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>手羽 2 lb（900 g）、手羽先と手羽元に分ける</li><li>ティッカのマリネ液 1回分</li><li>はちみつ 大さじ1（お好みで）</li><li>つけだれ用のミントチャトニ</li></ul></div><div><h4>作り方</h4><ol><li>手羽の水気を拭きます。使うならはちみつをマリネ液に混ぜます。</li><li>からめて冷蔵庫で2時間かひと晩。</li><li>1本の串に5〜6個、2本の骨の間を通して刺します。</li><li>途中1回返して、縁が焦げるまで15〜20分焼きます。</li><li>一番太いものを測ります：165°F / 74°C。</li><li>ランチドレッシングの代わりにミントチャトニで。もちろんランチでも。内緒にしておきます。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> はちみつは焦げやすいので、使う場合は串を炭から数インチ持ち上げてください。</p></article><article class="rec page" id="fish"><h3>アムリトサル風フィッシュティッカ</h3><p class="line">アジョワン、レモン、焦げ目。身のしまった魚だけで。</p><p class="meta">4人分 · マリネ30分 · 8〜10分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>身のしまった魚 1½ lb（700 g）（オヒョウ、シイラ、またはサーモン）、2 in（5 cm）角に切る</li><li>ティッカのマリネ液 ½回分</li><li>アジョワン 小さじ1</li><li>ベサン 大さじ1</li><li>追加のレモン</li></ul></div><div><h4>作り方</h4><ol><li>魚にレモンと塩をすり込み、10分置いてから水気を拭きます。</li><li>マリネ液にアジョワンとベサンを混ぜ、魚にやさしくからめます。</li><li>冷蔵庫で30分。それ以上は置かないこと：レモンが魚に火を通し始めます。</li><li>串にしっかり油を塗り、各切り身の真ん中に慎重に通します。</li><li>8〜10分焼き、とてもそっと1回だけ返します。</li><li>145°F / 63°C、またはフォークでほろっとほぐれたら完成。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 魚は崩れやすいもの。大きめの切り身のほうが持ちます。不安なら、はしごのように2本の串を並べて使いましょう。</p></article></section><section class="sec" id="veg"><h2 class="page">野菜</h2><article class="rec page" id="paneer"><img class="ph" src="../img/paneer.jpg" alt="" loading="lazy"><h3>パニールティッカ</h3><p class="line">主役を奪う野菜料理。</p><p class="meta">4人分 · マリネ1時間 · 6〜8分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>パニール 14 oz（400 g）、1½ in（4 cm）角に切る</li><li>ティッカのマリネ液 1回分＋乾煎りしたベサン 大さじ1</li><li>ピーマン（パプリカ）1個と紫玉ねぎ1個、角切り</li><li>仕上げ用のチャートマサラとレモン</li></ul></div><div><h4>作り方</h4><ol><li>乾煎りベサンをマリネ液に混ぜます。からみが良くなります。</li><li>パニール、ピーマン、玉ねぎにやさしくからめます。</li><li>冷蔵庫で1時間休ませます。</li><li>パニールと野菜を交互に串に刺します。</li><li>縁に焦げ目がつくまで6〜8分焼きます。パニールは温めるだけでよく、中まで火を通す必要はありません。</li><li>バター、チャートマサラ、レモン。完成。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 市販のパニールは先にお湯に10分浸けると、柔らかくなってマリネ液をよく吸います。</p></article><article class="rec page" id="gobhi"><h3>タンドリー・ゴビ（カリフラワー）</h3><p class="line">本当に取り合いになるカリフラワー。</p><p class="meta">4人分 · マリネ30分 · 10〜12分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>カリフラワー 中1個、大きめの房に分ける</li><li>ティッカのマリネ液 1回分</li><li>仕上げ用のバター</li></ul></div><div><h4>作り方</h4><ol><li>房を塩水で3分ゆでます。湯を切り、余熱で水気を飛ばします。</li><li>マリネ液をからめ、30分置きます。</li><li>茎側から串に刺します。</li><li>途中1回返して、先端に焦げ目がつくまで10〜12分焼きます。</li><li>バターを塗ります。</li><li>ミントチャトニを添えて。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 乾いた房のほうがマリネ液がよくからみます。濡れていると滑り落ちます。</p></article><article class="rec page" id="bharwan"><h3>バルワン・アルー</h3><p class="line">具を詰めたタンドリーポテト。主菜級の付け合わせ。</p><p class="meta">4人分 · 30分 · 10分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>じゃがいも 中4個（柔らかくなる直前までゆで、皮をむく）</li><li>すりおろしたパニール ½カップ（60 g）</li><li>刻んだカシューナッツまたはレーズン 大さじ2</li><li>青唐辛子1本とパクチー大さじ2（刻む）</li><li>ガラムマサラ小さじ½と塩</li><li>ティッカのマリネ液 ½回分</li></ul></div><div><h4>作り方</h4><ol><li>じゃがいもを半分に切り、それぞれくり抜いてくぼみを作ります。</li><li>くり抜いたじゃがいもを、パニール、カシューナッツ、唐辛子、パクチー、ガラムマサラ、塩とつぶし混ぜます。</li><li>具をくぼみに詰め戻します。</li><li>それぞれの外側にマリネ液を塗ります。</li><li>横から慎重に串を通します。カリッと焦げ目がつくまで約10分焼きます。</li><li>仕上げにバターとチャートマサラ。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> じゃがいもはやや固めにゆでること。柔らかすぎると串から落ちます。</p></article><article class="rec page" id="bhutta"><img class="ph" src="../img/bhutta.jpg" alt="" loading="lazy"><h3>ブッタ（焼きとうもろこし）</h3><p class="line">屋台スタイルの焼きとうもろこし。</p><p class="meta">4人分 · 5分 · 6〜8分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>とうもろこし 4本、皮をむく</li><li>レモン 1個、半分に切る</li><li>塩とレッドチリパウダー、皿で混ぜておく</li><li>バター（お好みで）</li></ul></div><div><h4>作り方</h4><ol><li>とうもろこしを縦に串に刺します。</li><li>2分ごとに回しながら、黒い焼き目がつくまで6〜8分焼きます。</li><li>切ったレモンの断面を塩とチリにつけます。</li><li>熱いとうもろこし全体にこすりつけます。</li><li>お好みでバターを。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 普通の塩の代わりにチャートマサラを使えば格上げ。</p></article></section><section class="sec" id="sides"><h2 class="page">付け合わせ</h2><article class="rec page" id="chutney"><img class="ph" src="../img/chutney.jpg" alt="" loading="lazy"><h3>ミントチャトニ</h3><p class="line">緑色でキリッと辛く、何にでも合う。</p><p class="meta">約1カップ分 · 5分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>パクチー 1カップ（ぎゅっと詰めて）</li><li>ミントの葉 ½カップ</li><li>青唐辛子 1〜2本</li><li>しょうが 小1かけ</li><li>レモン汁 1個分</li><li>塩 小さじ½</li><li>水 大さじ2〜3</li><li>ヨーグルト 大さじ3（お好みで、クリーミーなディップに）</li></ul></div><div><h4>作り方</h4><ol><li>ヨーグルト以外をなめらかになるまでミキサーにかけます。</li><li>味見をして、レモンか塩で調えます。</li><li>ディップにするならヨーグルトを混ぜます。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> ミキサーに氷をひとつ入れると、鮮やかな緑色が保てます。</p></article><article class="rec page" id="pyaz"><img class="ph" src="../img/pyaz.jpg" alt="" loading="lazy"><h3>ラッチャ・ピャーズ</h3><p class="line">お店の玉ねぎサラダを家で。</p><p class="meta">4人分 · 15分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>紫玉ねぎ 2個、薄い輪切り</li><li>レモン汁 1個分</li><li>チャートマサラ 小さじ½</li><li>レッドチリパウダー 小さじ¼</li><li>塩</li><li>パクチー</li></ul></div><div><h4>作り方</h4><ol><li>玉ねぎを氷水に10分さらします。辛みが抜けます。</li><li>水を切り、しっかり水気を取ります。</li><li>レモン、スパイス、塩であえます。パクチーをのせます。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> シャキッと仕上げるため、出す直前、最後に作りましょう。</p></article><article class="rec page" id="raita"><h3>ライタ</h3><p class="line">口の中をクールダウン。</p><p class="meta">4人分 · 5分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>プレーンヨーグルト 2カップ（480 g）</li><li>小さめのきゅうり 1本、すりおろして絞る</li><li>ローストクミン（挽いたもの）小さじ½</li><li>塩</li><li>ミントの葉 数枚</li></ul></div><div><h4>作り方</h4><ol><li>ヨーグルトをなめらかになるまで混ぜます。</li><li>きゅうり、クミン、塩を混ぜます。</li><li>ミントをのせます。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> クミンシードを油をひかないフライパンで香ばしくなるまで煎ってから砕きます。市販のパウダーとは別物です。</p></article><article class="rec page" id="chaat"><img class="ph" src="../img/chaat.jpg" alt="" loading="lazy"><h3>自家製チャートマサラ</h3><p class="line">すべてを仕上げるひとふり。</p><p class="meta">約½カップ分 · 10分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>アムチュール（ドライマンゴーパウダー）大さじ3</li><li>クミンシード 大さじ2（乾煎り）</li><li>ブラックソルト（カラナマック）大さじ1</li><li>黒こしょう 小さじ1</li><li>アジョワン 小さじ1</li><li>乾燥ミント 小さじ1</li><li>レッドチリパウダー 小さじ1</li><li>ヒング（アサフェティダ）ひとつまみ</li></ul></div><div><h4>作り方</h4><ol><li>クミンとアジョワンを、香りが立つまで乾煎りします。冷まします。</li><li>すべてを細かい粉に挽きます。</li><li>密閉びんに入れ、光の当たらない場所で保存します。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> びんの中のブラックソルトは卵のようなにおいがします。信じて。料理にかけると魔法のような味です。</p></article><article class="rec page" id="pizza"><h3>おまけ：ナンピザ</h3><p class="line">子どものために。そしてあなたの中の子どものために。</p><p class="meta">4枚分 · 1枚5分</p>
+<div class="cols"><div><h4>材料</h4><ul><li>焼いて少し冷ましたバターナン 4枚</li><li>ピザソースまたはマッカーニソース</li><li>シュレッドモッツァレラ</li><li>残りもののチキンティッカまたはパニールティッカ</li><li>薄切りの玉ねぎ、ピーマン、青唐辛子</li></ul></div><div><h4>作り方</h4><ol><li>それぞれのナンにソースを塗り、チーズとティッカをのせます。</li><li>天板かピザストーンに並べます。</li><li>熱いオーブンで、またはふたを閉めたグリルで、チーズがぐつぐつするまで約3〜5分焼きます。</li></ol></div></div><p class="tip"><b>バイジーのコツ。</b> 具をのせたナンをタンドールの壁に貼るのは絶対にNG。チーズと重力は仲良くできません。</p></article></section>
+</main>
+<footer><div class="wrap">© 2026 Gogi &amp; Co. LLC · <a href="mailto:order@gogiandco.com">order@gogiandco.com</a> · Grill&#x27;s got company.<br>料理写真は Unsplash の無料ライセンス画像で、盛り付けのイメージとして掲載しています。<br>英語からの翻訳です。不明な点がある場合は英語版が優先されます。</div></footer>
+</body>
+</html>

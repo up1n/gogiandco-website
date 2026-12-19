@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>饢坑烤爐食譜 | Gogi &amp; Co.</title>
+<link rel="canonical" href="https://gogiandco.com/cookbook/zh-Hant/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0c0b09;--panel:#15130f;--gold:#c9a34e;--gold-light:#e6c97a;--cream:#f3ead8;--muted:#a89f8d;--line:rgba(201,163,78,.28);--fire:#e0592a;--body:"Noto Sans TC",Inter,system-ui,sans-serif;--head:"Noto Serif TC","Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-padding-top:16px}
+body{background:var(--black);color:var(--cream);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:anywhere}
+a{color:var(--gold-light)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,4vw)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:72px}
+.logo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:26px;letter-spacing:.14em;color:var(--gold);text-decoration:none}
+.tag{font-size:13px;color:var(--muted)}
+.tag a{margin-inline-start:10px}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.15}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;padding:48px 0 40px}
+.hero h1{font-size:clamp(40px,7vw,72px)}
+.hero .kick{color:var(--gold-light);font-size:20px;margin:14px 0 6px;font-family:var(--head);}
+.hero p{max-width:34em}
+.hero img{width:100%;max-width:380px;justify-self:center;filter:drop-shadow(0 24px 40px rgba(224,89,42,.25))}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;margin-top:22px;background:var(--gold);color:var(--black);font-weight:600;text-decoration:none;border-radius:2px}
+.btn:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.plink{margin-inline-start:14px;display:inline-block;margin-top:12px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0;border-block:1px solid var(--line)}
+nav.toc a{text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:99px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.sec{padding-top:40px}
+.sec>h2{font-size:clamp(34px,5vw,50px);color:var(--gold);margin-bottom:18px}
+.rec{background:var(--panel);border:1px solid var(--line);padding:clamp(18px,3vw,32px);margin-bottom:18px}
+.rec h3{font-size:clamp(28px,4vw,38px)}
+.line{font-family:var(--head);font-size:20px;color:var(--gold-light);margin-top:4px}
+.meta{font-size:14px;color:var(--muted);margin:8px 0 16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px}
+h4{font-size:14px;font-weight:600;color:var(--gold);margin-bottom:8px}
+ul,ol{padding-inline-start:22px}
+li{margin-bottom:6px}
+ol li::marker{color:var(--gold);font-weight:700}
+.two{columns:2;column-gap:32px}
+.ph{display:block;width:calc(100% + 2*clamp(18px,3vw,32px));max-width:none;margin:calc(-1*clamp(18px,3vw,32px)) calc(-1*clamp(18px,3vw,32px)) 20px;aspect-ratio:16/9;object-fit:cover}
+.tip{margin-top:16px;padding:12px 14px;border-inline-start:3px solid var(--fire);background:rgba(224,89,42,.08)}
+.tip b{color:var(--fire)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.grid div{border-top:1px solid var(--line);padding-top:10px}
+.grid b{display:block;color:var(--gold-light)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:end;color:var(--gold-light);white-space:nowrap;padding-inline-start:12px}
+.src{font-size:13px;color:var(--muted);margin-top:10px}
+footer{padding:40px 0 56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:40px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero img{max-width:260px;order:-1}.cols{grid-template-columns:1fr;gap:12px}.two{columns:1}}
+@page{size:120mm 213mm;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:var(--black);font-size:9.2pt;line-height:1.42}
+  .noprint,nav.toc,header .tag{display:none}
+  header{padding:6mm 7mm 0;border:0}
+  .hero{grid-template-columns:1fr;padding:0 7mm;min-height:165mm;align-content:center;text-align:center}
+  .hero h1{font-size:36pt}.hero p{margin:0 auto}
+  .hero img{max-width:62mm;order:-1}
+  .page{break-before:page}
+  .rec{border:0;padding:7mm;background:none;margin:0}
+  .rec h3{font-size:24pt}
+  .ph{width:calc(100% + 14mm);margin:-7mm -7mm 3mm;aspect-ratio:3/1}
+  .cols{grid-template-columns:1fr;gap:6px}
+  .two{columns:1}
+  .cols ul{columns:2;column-gap:5mm}
+  .cols ul li{break-inside:avoid}
+  .grid div{padding-top:4px}
+  li{margin-bottom:2px}
+  .sec{padding:0}
+  .sec>h2{font-size:40pt;min-height:180mm;display:flex;align-items:center;justify-content:center;margin:0}
+  .grid{grid-template-columns:1fr;gap:6px}
+  .g2{grid-template-columns:1fr 1fr;gap:4px 5mm}
+  .wrap{padding:0}
+  footer{padding:4mm 7mm}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">GOGI &amp; CO.</a><div class="tag">一家美國公司 · 創立於 2026<a href="../">語言 ▾</a></div></div></header>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <h1>Grill&#x27;s Got Company</h1>
+    <p class="kick">Gogi &amp; Co. 饢坑烤爐手冊。烤拋餅，不是什麼火箭科學。</p>
+    <p>怎麼點火、怎麼燒熱、怎麼用它餵飽一大群人：餅、烤肉塊（tikka）、烤肉串和蔬菜。木炭、家常、不折騰。</p>
+    <a class="btn noprint" href="gogi-tandoor-cookbook.pdf">下載 PDF</a> <a class="noprint plink" href="gogi-tandoor-cookbook-print.pdf">列印版（Letter）</a>
+  </div>
+  <img src="../../home.webp" alt="Gogi &amp; Co. tandoor">
+</section>
+<nav class="toc"><a href="#new">第一次接觸 tandoor？</a><a href="#safety">安全</a><a href="#light">點火</a><a href="#tools">工具與長籤</a><a href="#breads">餅類</a><a href="#meat">肉和魚</a><a href="#veg">素食</a><a href="#sides">配菜</a></nav>
+<section class="sec" id="new"><h2 class="page">第一次接觸 tandoor？</h2>
+<article class="rec page"><p class="line" style="margin-bottom:14px">從沒見過？從這裡開始。</p><div class="grid"><div><b>它是什麼</b>Tandoor（坦都爐，類似新疆的饢坑）是一種又深又圓的爐子，裡面有一個陶土內膽。木炭在底部點燃。陶土壁吸收熱量再輻射回來，所以爐內比廚房烤箱或烤架熱得多。</div><div><b>它從哪裡來</b>這樣的爐子在南亞、中亞和中東已經用了好幾百年，叫法有 tandoor、tandir、tonir 等。在印度和巴基斯坦，饢（naan）、印度薄餅（roti）和 tikka 都出自這種爐子。</div><div><b>它怎麼烤</b>兩種方式同時進行。擀開的麵餅貼在滾燙的陶壁上，一兩分鐘就烤好。肉和蔬菜穿在長簽上放進爐內，熱量和通紅的炭火讓它們很快熟透，帶出煙燻焦香。</div><div><b>為什麼在家用</b>餐廳級的饢和 tikka 需要廚房達不到的高溫。Gogi &amp; Co. 的爐子為後院而造：外層不鏽鋼，內層陶土，帶輪子。</div><div><b>你的第一次</b>從簡單的開始：烤 roti、雞肉 tikka 和烤玉米。一個晚上就能上手。</div></div></article>
+<article class="rec page" id="words"><h3>你會看到的詞</h3><div class="grid g2"><div><b>Atta</b>做 roti 的全麥麵粉。常以&quot;chapati 麵粉&quot;出售。</div><div><b>Maida</b>普通白麵粉（中筋/通用麵粉）。</div><div><b>Ghee</b>澄清黃油（印度酥油）。</div><div><b>Paneer</b>一種結實的印度鮮乳酪，烤的時候不會化開。</div><div><b>Besan</b>鷹嘴豆粉。</div><div><b>Ajwain</b>印度藏茴香籽。味道像濃烈的百里香。</div><div><b>Kasuri methi</b>幹葫蘆巴葉。</div><div><b>Amchur</b>青芒果乾粉。酸味。</div><div><b>Garam masala</b>一種調好的溫熱型混合香料。</div><div><b>Kala namak</b>印度黑鹽。聞著像雞蛋，吃著很棒。</div><div><b>Hing</b>阿魏。氣味很衝的香料，用一小撮就夠。</div><div><b>Jaggery（gur）</b>未精製的蔗糖（類似紅糖塊）。</div><div><b>Tikka</b>去骨肉塊，醃好後烤制。</div><div><b>Seekh</b>籤子。Seekh kebab 就是裹在籤子上的肉餡烤串。</div><div><b>Roti、naan、paratha</b>印度餅：日常全麥餅、鬆軟白麵饢，以及千層或帶餡的拋餅。</div></div><p class="note">這些在印度超市、很多大型超市和網上都能買到。</p></article>
+</section>
+<section class="sec" id="safety"><h2 class="page">開烤之前</h2>
+<article class="rec page"><h3>防火安全第一</h3><p class="line">Tandoor 是一團你在裡面做飯的火。要敬畏它。</p><div class="grid"><div><b>只在戶外。</b>絕不能在車庫、門廊、帳篷或任何有頂的空間裡使用。燃燒的木炭會產生一氧化碳，看不見也聞不到。</div><div><b>留出空間。</b>離牆、圍欄和木平臺至少 10 英尺（3 米），不要放在樹枝或屋簷下面。</div><div><b>平整、堅實的地面。</b>放在水平、不可燃的表面上，點火前鎖好輪子。</div><div><b>孩子和寵物遠離。</b>讓他們保持至少 3 英尺（1 米）距離。不光是爐口，不鏽鋼外殼也會發燙。</div><div><b>不用汽油。不用煤油。</b>絕不要往燃著或還熱的炭上噴引火液，可能會突然竄火。我們乾脆完全不用引火液（見下頁）。</div><div><b>穿著要防火。</b>戴長款耐熱手套，袖子要短或捲起來，別垂下來。身體往後靠離開爐口，不要探到爐口上方。</div><div><b>手邊備水。</b>把水管、一桶水或滅火器放在伸手可及的地方。</div><div><b>查一下規定。</b>有些城鎮在乾燥或大風天禁止明火。查查你所在地的規定。</div><div><b>灰燼要好幾天才涼透。</b>讓炭燒盡，然後放 48 小時。趕時間？把灰澆水浸透，再裝進帶蓋的金屬桶。</div><div><b>燃氣版。</b>本書只講木炭。如果你用燃氣，請按照爐子附帶的說明操作。</div></div><p class="src">基於公開的燒烤安全指南（Massachusetts Dept. of Fire Services）。也請遵守爐子附帶的說明。</p></article>
+<article class="rec page" id="cure"><h3>養護新的陶土內膽</h3><p class="line">第一次生火要慢。開烤前做一次。</p><h4>你需要</h4><ul class=two><li>約 2 杯（500 毫升）芥末油或植物油</li><li>約 12 盎司（330 克）jaggery（粗蔗糖）</li><li>約 12 盎司（330 克）菠菜</li><li>3 茶匙鹽</li><li>3 茶匙薑黃粉</li></ul><p class="note">大約是一家餐廳爐製造商配方的三分之一：夠在家用內膽上塗四遍。</p><h4 style="margin-top:14px">做法</h4><ol><li>從現在起讓內膽保持乾燥。水和陶土合不來。</li><li>把油、粗蔗糖、菠菜、鹽和薑黃打成稀糊。</li><li>用布把它擦在內膽陶壁上。讓它吸收 30 分鐘。重複四次。</li><li>生一小堆火：一點炭或引火柴。前 30 到 40 分鐘保持小火，讓爐壁均勻受熱。</li><li>慢慢添燃料，火保持溫和，千萬別燒旺。一家大型爐具製造商說要 48 小時慢火。能燒多久燒多久。</li><li>爐壁會先被燻黑，燒透後再變淺。冷卻後擦掉殘留的糊。每 2 到 3 個月重新養護一次。</li></ol><div style="margin-top:14px"><div class="grid"><div><b>髮絲般的細裂紋是正常的。</b>最初幾次生火可能出現細裂紋。慢慢加熱能讓裂紋少一些。</div><div><b>天冷，起步慢。</b>長時間沒用或天冷時，先生小火。冷的陶膽被急火加熱可能會裂。</div><div><b>蓋好。</b>雨是天敵。不用時蓋上爐子或放在屋簷下。</div></div></div><p class="src">基於 Tandoor Morni 和 Artisan Tandoors 的使用說明。</p></article>
+<article class="rec page" id="light"><img class="ph" src="../img/light.jpg" alt="" loading="lazy"><h3>點火</h3><p class="line">塊狀木炭、引火桶，加上耐心。</p><ol><li>清出舊灰。開啟底部風門。</li><li>把塊狀木炭裝滿引火桶。用報紙或天然引火塊從下面點燃。</li><li>等 15 到 20 分鐘，直到上層的炭變灰髮紅。</li><li>戴上手套，把炭倒進爐底。鋪成均勻的一層，上面再加幾把新炭。</li><li>加熱 45 到 60 分鐘。陶土吸熱需要時間，這一步彆著急。</li><li>烤的過程中每 20 到 30 分鐘添一把炭。</li></ol><p class="tip"><b>Bhaiji 小貼士。</b> 別用引火液。陶土會吸收爐裡燒的一切，誰都不想吃有化學味的饢。</p></article>
+<article class="rec page" id="heat"><h3>判斷火候</h3><p class="line">沒有刻度盤。只有你和火。</p><div class="grid"><div><b>烤餅火候</b>往爐壁上灑點水。一兩秒內滋滋作響就幹了。Roti 在 1 到 2 分鐘內起泡。</div><div><b>太熱</b>餅還沒鼓起來就燒黑了。把風門關一半，等 10 分鐘。</div><div><b>太涼</b>餅從爐壁上滑下來，或者一直髮白。開啟風門，加炭。</div><div><b>肉和蔬菜</b>炭火通紅，明火很小。肉串靠輻射熱烤熟。</div></div><p class="note">每個爐子、每種炭都不一樣。書裡的時間只是起點。相信你的眼睛和溫度計。</p><h4 style="margin-top:18px">溫度計顯示以下溫度即熟</h4><table><tr><td>雞肉及所有禽肉，整塊或絞肉</td><td dir='ltr'>165°F / 74°C</td></tr><tr><td>羊肉或牛肉餡（seekh）</td><td dir='ltr'>160°F / 71°C</td></tr><tr><td>羊排和牛排</td><td dir='ltr'>145°F / 63°C，靜置 3 分鐘</td></tr><tr><td>魚</td><td dir='ltr'>145°F / 63°C</td></tr></table><p class="src">安全最低中心溫度，來自 FoodSafety.gov（USDA）。測最厚的部位，避開骨頭。</p></article>
+<article class="rec page" id="tools"><h3>吃飯的傢伙</h3><p class="line">六樣東西。全套就這些。</p><div class="grid"><div><b>不鏽鋼長籤</b>Gogi &amp; Co. 款：夠長，籤尖能抵在爐底附近，籤柄靠在爐口邊上。方形或扁形籤比圓籤更能掛住肉。</div><div><b>貼餅墊（gaddi）</b>一個帶襯墊的墊子。把麵餅放上去，再按到滾燙的爐壁上，手不會燙著。</div><div><b>鉤杆和鏟杆</b>一對長杆。一根把餅從壁上剷下來，另一根把它鉤出來。</div><div><b>耐熱手套</b>長款，到手肘。</div><div><b>速讀溫度計</b>唯一靠譜的判斷肉熟沒熟的方法。</div><div><b>刷子和一碗 ghee</b>最後刷亮用。</div></div></article>
+<article class="rec page" id="skewers"><img class="ph" src="../img/skewers.jpg" alt="" loading="lazy"><h3>使用長籤</h3><p class="line">Seekh 就是籤子。這樣用。</p><ol><li>穿肉前給籤子薄薄抹一層油。</li><li>籤尖留 4 英寸（10 釐米）空，籤柄處留一掌寬。</li><li>肉塊挨著穿，互相撐住，但別塞太緊，否則中間不熟。</li><li>籤尖朝下放進爐裡。籤尖抵在爐底、避開炭火，籤柄靠在爐口邊上。</li><li>翻一兩次。最後 2 分鐘拿出來刷黃油。</li><li>用叉子或一塊饢把食物推下來，千萬別用手指。鋼籤非常燙。</li></ol><p class="tip"><b>Bhaiji 小貼士。</b> 熱籤子絕不要放在草地、塑膠桌或木平臺上。靠在爐口邊或放在金屬託盤上。</p></article>
+</section>
+<section class="sec" id="breads"><h2 class="page">餅類</h2><article class="rec page" id="roti"><img class="ph" src="../img/roti.jpg" alt="" loading="lazy"><h3>烤 roti</h3><p class="line">天天吃的那種。全麥、帶煙燻味、兩分鐘就好。</p><p class="meta">做 8 張 · 10 分鐘 + 醒 20 分鐘 · 烤餅火候</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>2 杯（250 克）全麥 atta 麵粉</li><li>½ 茶匙鹽</li><li>約 ¾ 杯（180 毫升）水</li><li>收尾用 ghee 或黃油</li></ul></div><div><h4>做法</h4><ol><li>麵粉和鹽混合。一點點加水，揉 5 分鐘，成柔軟略粘手的麵糰。</li><li>蓋上醒 20 分鐘。</li><li>分成 8 個劑子。每個拍或擀成 6 英寸（15 釐米）。</li><li>放到貼餅墊上。用手指把上面一面沾溼。溼的那面貼到爐壁上。</li><li>用力按到爐壁上部。烤 1 到 2 分鐘，直到出現焦斑、邊緣翹起。</li><li>用杆子剷下來。刷 ghee。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 如果掉進炭裡，說明面太乾或爐壁不夠熱。麵糰溼一點，爐子熱一點，貼得快一點。</p></article><article class="rec page" id="naan"><img class="ph" src="../img/naan.jpg" alt="" loading="lazy"><h3>黃油饢</h3><p class="line">不用酵母，不用發愁。優格和泡打粉搞定一切。</p><p class="meta">做 8 張 · 20 分鐘 + 醒 2 小時 · 烤餅火候</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>3 杯（375 克）中筋麵粉</li><li>1 茶匙泡打粉</li><li>¼ 茶匙小蘇打</li><li>1 茶匙糖</li><li>1 茶匙鹽</li><li>½ 杯（120 克）原味優格</li><li>½ 杯（120 毫升）溫牛奶</li><li>2 湯匙油</li><li>適量水</li><li>收尾用黃油</li></ul></div><div><h4>做法</h4><ol><li>乾料混合。加入優格、牛奶和油。一勺一勺加水，揉成柔軟光滑的麵糰。</li><li>抹油，蓋好，放在溫暖處醒 2 小時。</li><li>分成 8 個劑子。每個拉成約 ¼ 英寸（6 毫米）厚的淚滴形。</li><li>把背面沾溼。用貼餅墊拍到爐壁上。</li><li>烤 2 到 3 分鐘，直到鼓起、表面起焦泡。</li><li>用鉤子取出，刷上大量黃油。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 放進去之前在表面撒點黑種草籽（kalonji）。看著高階，只要兩秒鐘。</p></article><article class="rec page" id="garlic"><img class="ph" src="../img/garlic.jpg" alt="" loading="lazy"><h3>蒜香饢</h3><p class="line">黃油饢那個嗓門更大的表親。</p><p class="meta">做 8 張 · 用黃油饢麵糰</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1 份黃油饢麵糰</li><li>6 瓣蒜，切末</li><li>2 湯匙切碎的香菜</li><li>收尾用黃油</li></ul></div><div><h4>做法</h4><ol><li>像平常一樣做好饢的形狀。</li><li>把蒜末和香菜按在上面一面，讓它粘住。</li><li>背面（光的那面）沾溼，拍上去。</li><li>烤 2 到 3 分鐘。</li><li>趁熱刷黃油。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 融化的黃油裡也拌點蒜末。從來沒人嫌蒜多。</p></article><article class="rec page" id="aloo"><img class="ph" src="../img/aloo.jpg" alt="" loading="lazy"><h3>馬鈴薯拋餅（aloo paratha）</h3><p class="line">烤拋餅不是什麼火箭科學。證據在此。</p><p class="meta">做 6 張 · 30 分鐘 · 烤餅火候</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1 份烤 roti 麵糰</li><li>3 個中等馬鈴薯，煮熟、去皮、壓成泥</li><li>1 個青辣椒，切碎</li><li>2 湯匙切碎的香菜</li><li>½ 茶匙 ajwain（藏茴香籽）</li><li>½ 茶匙 garam masala</li><li>½ 茶匙 amchur（芒果乾粉）</li><li>鹽適量</li><li>收尾用黃油</li></ul></div><div><h4>做法</h4><ol><li>馬鈴薯泥和辣椒、香菜、香料拌勻。嚐嚐鹹淡。團成 6 個球。</li><li>做 6 個比餡球稍大的面劑子。</li><li>把面劑按扁，餡放中間，邊緣往上收攏捏緊。</li><li>輕輕擀成 7 英寸（18 釐米）。如果露餡，撒一撮麵粉補上。</li><li>一面沾溼，拍上去。烤 3 到 4 分鐘。</li><li>用鉤子取出，上面放一小塊黃油。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 馬鈴薯趁熱壓泥，然後完全放涼。熱餡會讓麵糰變軟、一擀就破。</p></article><article class="rec page" id="lachha"><img class="ph" src="../img/lachha.jpg" alt="" loading="lazy"><h3>千層拋餅（lachha paratha）</h3><p class="line">層層酥脆，邊緣焦脆。上桌前揉散。</p><p class="meta">做 6 張 · 30 分鐘 · 烤餅火候</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1 份烤 roti 麵糰</li><li>4 湯匙軟化的 ghee</li><li>少許麵粉做手粉</li></ul></div><div><h4>做法</h4><ol><li>把一個劑子擀成直徑 9 英寸（23 釐米）的薄圓片。</li><li>抹上 ghee，撒麵粉。</li><li>像摺紙扇一樣折起來，再把長條盤成蝸牛狀。</li><li>收口壓到底下。醒 10 分鐘。</li><li>把盤好的面輕輕擀到 6 英寸（15 釐米）。背面沾溼拍上去。烤 3 到 4 分鐘。</li><li>刷 ghee，然後用雙手一擠，讓層次散開。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 天熱時把盤好的面放冰箱 15 分鐘。層次會更分明。</p></article><article class="rec page" id="missi"><h3>Missi roti</h3><p class="line">鷹嘴豆粉、洋蔥加香料。旁遮普人冷天的最愛。</p><p class="meta">做 8 張 · 15 分鐘 + 醒 20 分鐘 · 烤餅火候</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1 杯（100 克）besan（鷹嘴豆粉）</li><li>1 杯（125 克）全麥 atta 麵粉</li><li>1 個小洋蔥，切碎</li><li>1 個青辣椒，切碎</li><li>2 湯匙切碎的香菜</li><li>½ 茶匙 ajwain</li><li>1 茶匙 kasuri methi（幹葫蘆巴葉）</li><li>½ 茶匙紅辣椒粉</li><li>½ 茶匙鹽</li><li>1 湯匙油</li><li>適量水</li></ul></div><div><h4>做法</h4><ol><li>除了水，其他全部混合。</li><li>慢慢加水，揉成結實又柔軟的麵糰。醒 20 分鐘。</li><li>分 8 個劑子，拍成 6 英寸（15 釐米）。比普通 roti 厚一點沒關係。</li><li>背面沾溼，拍上去。</li><li>烤 2 到 3 分鐘。</li><li>配黃油和生洋蔥吃。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 鷹嘴豆麵團更軟、不太容易粘，所以要按得用力一點。</p></article></section><section class="sec" id="meat"><h2 class="page">肉和魚</h2><article class="rec page" id="marinade"><h3>Tikka 醃料（下面會用到）</h3><p class="line">一份醃料，用於本書大部分菜。全部倒進碗裡拌勻。</p><ul class=two><li>1 杯（240 克）濃稠希臘優格</li><li>2 湯匙姜蒜泥</li><li>2 茶匙克什米爾辣椒粉（上色，微辣）</li><li>1 茶匙 garam masala</li><li>1 茶匙孜然粉</li><li>1 茶匙 kasuri methi，捏碎</li><li>1 個檸檬的汁</li><li>2 湯匙無味油（植物油或芥花油）</li><li>1½ 茶匙鹽</li></ul><p class="tip"><b>Bhaiji 小貼士。</b> 買不到濃稠希臘優格的話，把普通優格用布吊著瀝一小時。太稀的優格會從肉上流走。</p></article><article class="rec page" id="tandoori"><img class="ph" src="../img/tandoori.jpg" alt="" loading="lazy"><h3>坦都烤雞</h3><p class="line">大家其實都是衝它來的。</p><p class="meta">4 人份 · 醃 4 小時以上 · 20–25 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>2 磅（900 克）帶骨雞腿和雞大腿，去皮</li><li>1 份 tikka 醃料</li><li>刷的黃油</li><li>上桌配檸檬角和洋蔥圈沙拉（lachha pyaz）</li></ul></div><div><h4>做法</h4><ol><li>在肉上劃深刀口，一直劃到骨頭。</li><li>先抹檸檬汁和鹽。放 20 分鐘。</li><li>裹上 tikka 醃料。冷藏至少 4 小時，過夜更好。</li><li>從最厚的地方穿籤，每籤 3 到 4 塊。</li><li>烤 20 到 25 分鐘，中間翻一次。最後 2 分鐘刷黃油。</li><li>測最厚的一塊、避開骨頭：165°F / 74°C。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 穿籤前把多餘醃料抖掉。滴到炭上會冒煙，有時會竄火。</p></article><article class="rec page" id="tikka"><img class="ph" src="../img/tikka.jpg" alt="" loading="lazy"><h3>雞肉 tikka</h3><p class="line">去骨、多汁、快。雞腿肉每次都勝過雞胸。</p><p class="meta">4 人份 · 醃 2 小時以上 · 10–14 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1½ 磅（700 克）去骨雞腿肉，切 1½ 英寸（4 釐米）塊</li><li>1 份 tikka 醃料</li><li>1 個甜椒和 1 個洋蔥，切塊（可選）</li><li>刷的黃油</li></ul></div><div><h4>做法</h4><ol><li>雞肉裹上醃料。冷藏 2 小時或過夜。</li><li>穿到籤子上，如果用甜椒和洋蔥就交替穿。肉塊大小一致。</li><li>烤 10 到 14 分鐘，翻一次。</li><li>最後一分鐘刷黃油。</li><li>測中間的一塊：165°F / 74°C。</li><li>最後撒 chaat masala，擠點檸檬汁。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 每根籤子最下面穿一塊洋蔥。它就像個塞子，tikka 不會往下滑。</p></article><article class="rec page" id="seekh"><img class="ph" src="../img/seekh.jpg" alt="" loading="lazy"><h3>Seekh 烤肉串</h3><p class="line">長籤就是為它而生的。</p><p class="meta">做 8 串 · 20 分鐘 + 冷藏 30 分鐘 · 8–12 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1 磅（450 克）羊肉或雞肉餡（別太瘦：15–20% 脂肪）</li><li>1 個小洋蔥，擦成蓉，用布擠幹</li><li>1 湯匙姜蒜泥</li><li>1–2 個青辣椒，切得很碎</li><li>3 湯匙切碎的香菜和薄荷</li><li>1 茶匙 garam masala</li><li>1 茶匙孜然粉</li><li>1 茶匙克什米爾辣椒粉</li><li>1 湯匙 besan，乾鍋炒過</li><li>1 茶匙鹽</li></ul></div><div><h4>做法</h4><ol><li>全部混合，把肉餡揉 3 到 4 分鐘，直到發粘。</li><li>冷藏 30 分鐘。冰涼的肉餡才抓得住籤子。</li><li>手沾溼。取一個橙子大小的肉團，裹在籤子上，往下捏成約 1 英寸（2.5 釐米）粗、長而均勻的腸形。</li><li>兩頭緊緊捏在鋼簽上。</li><li>烤 8 到 12 分鐘，翻一次，直到整體上色。</li><li>羊肉：160°F / 71°C。雞肉：165°F / 74°C。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 如果滑落，說明太溼或太熱。把洋蔥再擠幹些，加一勺炒過的 besan，再冷藏。</p></article><article class="rec page" id="wings"><img class="ph" src="../img/wings.jpg" alt="" loading="lazy"><h3>坦都烤雞翅</h3><p class="line">看球日的小吃，拿著南亞護照。</p><p class="meta">4 人份 · 醃 2 小時以上 · 15–20 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>2 磅（900 克）雞翅，分成翅中和翅根</li><li>1 份 tikka 醃料</li><li>1 湯匙蜂蜜（可選）</li><li>蘸薄荷酸辣醬</li></ul></div><div><h4>做法</h4><ol><li>雞翅拍幹。用蜂蜜的話拌進醃料裡。</li><li>裹好，冷藏 2 小時或過夜。</li><li>每根籤子穿 5 到 6 塊，從兩根骨頭中間穿過去。</li><li>烤 15 到 20 分鐘，翻一次，直到邊緣焦黑。</li><li>測最厚的一個：165°F / 74°C。</li><li>用薄荷酸辣醬代替田園醬。或者就用田園醬。我們不說。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 蜂蜜容易烤焦。用了的話，把籤子往上提，離炭幾英寸。</p></article><article class="rec page" id="fish"><h3>阿姆利則風味烤魚 tikka</h3><p class="line">藏茴香、檸檬、焦香。只用肉質緊實的魚。</p><p class="meta">4 人份 · 醃 30 分鐘 · 8–10 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1½ 磅（700 克）肉質緊實的魚（大比目魚、鬼頭刀或鮭魚），切 2 英寸（5 釐米）塊</li><li>半份 tikka 醃料</li><li>1 茶匙 ajwain</li><li>1 湯匙 besan</li><li>多備點檸檬</li></ul></div><div><h4>做法</h4><ol><li>魚塊抹檸檬和鹽。放 10 分鐘，然後拍幹。</li><li>把 ajwain 和 besan 拌進醃料。輕輕裹住魚塊。</li><li>冷藏 30 分鐘。別更久：檸檬會把魚&quot;醃熟&quot;。</li><li>籤子多抹油，從每塊魚的正中小心穿過。</li><li>烤 8 到 10 分鐘，只翻一次，動作要非常輕。</li><li>145°F / 63°C 即熟，或用叉子一撥就成片散開。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 魚很嬌氣。塊大一點更牢。拿不準就並排用兩根籤，像梯子一樣。</p></article></section><section class="sec" id="veg"><h2 class="page">素食</h2><article class="rec page" id="paneer"><img class="ph" src="../img/paneer.jpg" alt="" loading="lazy"><h3>Paneer tikka（烤印度乳酪）</h3><p class="line">搶盡風頭的素菜。</p><p class="meta">4 人份 · 醃 1 小時 · 6–8 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>14 盎司（400 克）paneer，切 1½ 英寸（4 釐米）方塊</li><li>1 份 tikka 醃料，另加 1 湯匙幹炒過的 besan</li><li>1 個甜椒和 1 個紫洋蔥，切塊</li><li>收尾用 chaat masala 和檸檬</li></ul></div><div><h4>做法</h4><ol><li>把炒過的 besan 拌進醃料。能讓醃料掛得住。</li><li>輕輕裹好 paneer、甜椒和洋蔥。</li><li>冷藏 1 小時。</li><li>穿籤，paneer 和甜椒、洋蔥交替。</li><li>烤 6 到 8 分鐘，直到邊緣焦黃。Paneer 只需要熱透，不用烤熟。</li><li>黃油、chaat masala、檸檬。完事。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 超市買的 paneer 先在熱水裡泡 10 分鐘。會變軟，也更吸醃料。</p></article><article class="rec page" id="gobhi"><h3>坦都烤花椰菜（gobhi）</h3><p class="line">真的會被搶光的花椰菜。</p><p class="meta">4 人份 · 醃 30 分鐘 · 10–12 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1 個中等花椰菜，掰成大朵</li><li>1 份 tikka 醃料</li><li>收尾用黃油</li></ul></div><div><h4>做法</h4><ol><li>花椰菜在鹽水裡煮 3 分鐘。瀝乾，讓它靠餘熱把水汽散幹。</li><li>裹上醃料。放 30 分鐘。</li><li>從菜梗那頭穿籤。</li><li>烤 10 到 12 分鐘，翻一次，直到頂端焦黑。</li><li>刷黃油。</li><li>配薄荷酸辣醬。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 乾的花椰菜更掛醃料。溼的會讓醃料滑掉。</p></article><article class="rec page" id="bharwan"><h3>釀馬鈴薯（bharwan aloo）</h3><p class="line">填餡的坦都烤馬鈴薯。一道像主菜的配菜。</p><p class="meta">4 人份 · 30 分鐘 · 10 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>4 個中等馬鈴薯，煮到剛變軟，去皮</li><li>½ 杯（60 克）擦碎的 paneer</li><li>2 湯匙切碎的腰果或葡萄乾</li><li>1 個青辣椒和 2 湯匙香菜，切碎</li><li>½ 茶匙 garam masala 和鹽</li><li>半份 tikka 醃料</li></ul></div><div><h4>做法</h4><ol><li>馬鈴薯對半切開，每半挖出一個坑。</li><li>把挖出的馬鈴薯和 paneer、腰果、辣椒、香菜、garam masala、鹽一起壓成泥。</li><li>把餡填回坑裡。</li><li>每半個馬鈴薯外面裹上醃料。</li><li>從側面小心穿籤。烤約 10 分鐘，直到焦脆。</li><li>最後放黃油和 chaat masala。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 馬鈴薯稍微煮生一點。煮得太軟會從籤子上掉下來。</p></article><article class="rec page" id="bhutta"><img class="ph" src="../img/bhutta.jpg" alt="" loading="lazy"><h3>烤玉米（bhutta）</h3><p class="line">玉米棒，街頭風味。</p><p class="meta">4 人份 · 5 分鐘 · 6–8 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>4 根玉米，去皮</li><li>1 個檸檬，對半切</li><li>鹽和紅辣椒粉，在盤子裡拌勻</li><li>黃油（可選）</li></ul></div><div><h4>做法</h4><ol><li>每根玉米縱向穿到籤子上。</li><li>烤 6 到 8 分鐘，每兩分鐘轉一次，直到出現黑斑。</li><li>切開的檸檬蘸上鹽和辣椒粉。</li><li>在熱玉米上抹個遍。</li><li>喜歡的話加黃油。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 用 chaat masala 代替普通鹽，這就是升級版。</p></article></section><section class="sec" id="sides"><h2 class="page">配菜</h2><article class="rec page" id="chutney"><img class="ph" src="../img/chutney.jpg" alt="" loading="lazy"><h3>薄荷酸辣醬（chutney）</h3><p class="line">綠油油、夠衝，配什麼都行。</p><p class="meta">做 1 杯 · 5 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>1 杯香菜，壓實</li><li>½ 杯薄荷葉</li><li>1–2 個青辣椒</li><li>1 小塊姜</li><li>1 個檸檬的汁</li><li>½ 茶匙鹽</li><li>2–3 湯匙水</li><li>3 湯匙優格（可選，做奶油蘸醬）</li></ul></div><div><h4>做法</h4><ol><li>除優格外全部打至順滑。</li><li>嘗一下。加檸檬或鹽調味。</li><li>做蘸醬就拌入優格。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 攪拌機裡放一塊冰，顏色能保持鮮綠。</p></article><article class="rec page" id="pyaz"><img class="ph" src="../img/pyaz.jpg" alt="" loading="lazy"><h3>洋蔥圈沙拉（lachha pyaz）</h3><p class="line">餐廳那種洋蔥沙拉，在家做。</p><p class="meta">4 人份 · 15 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>2 個紫洋蔥，切細圈</li><li>1 個檸檬的汁</li><li>½ 茶匙 chaat masala</li><li>¼ 茶匙紅辣椒粉</li><li>鹽</li><li>香菜</li></ul></div><div><h4>做法</h4><ol><li>洋蔥圈泡冰水 10 分鐘。去掉衝味。</li><li>瀝乾，徹底擦乾。</li><li>加檸檬、香料和鹽拌勻。撒香菜。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 最後做，上桌前再拌，才會脆。</p></article><article class="rec page" id="raita"><h3>Raita（黃瓜優格）</h3><p class="line">降火神器。</p><p class="meta">4 人份 · 5 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>2 杯（480 克）原味優格</li><li>1 根小黃瓜，擦絲，擠幹</li><li>½ 茶匙炒孜然，磨碎</li><li>鹽</li><li>幾片薄荷葉</li></ul></div><div><h4>做法</h4><ol><li>優格攪打順滑。</li><li>拌入黃瓜、孜然和鹽。</li><li>頂上放薄荷。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 孜然籽乾鍋炒到有堅果香，再壓碎。現成的孜然粉根本比不上。</p></article><article class="rec page" id="chaat"><img class="ph" src="../img/chaat.jpg" alt="" loading="lazy"><h3>自制 chaat masala</h3><p class="line">收尾必撒的那一把。</p><p class="meta">做 ½ 杯 · 10 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>3 湯匙 amchur（芒果乾粉）</li><li>2 湯匙孜然籽，幹炒</li><li>1 湯匙印度黑鹽（kala namak）</li><li>1 茶匙黑胡椒</li><li>1 茶匙 ajwain</li><li>1 茶匙幹薄荷</li><li>1 茶匙紅辣椒粉</li><li>一小撮 hing（阿魏）</li></ul></div><div><h4>做法</h4><ol><li>孜然和 ajwain 乾鍋炒香。放涼。</li><li>全部磨成細粉。</li><li>裝進密封罐，避光儲存。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 黑鹽在罐子裡聞著像雞蛋。相信它。撒在食物上味道神奇。</p></article><article class="rec page" id="pizza"><h3>彩蛋：饢披薩</h3><p class="line">給孩子做的。也給你心裡那個孩子。</p><p class="meta">做 4 個 · 每個 5 分鐘</p>
+<div class="cols"><div><h4>你需要</h4><ul><li>4 張黃油饢，烤好並稍微放涼</li><li>披薩醬或 makhani 醬</li><li>馬蘇裡拉乳酪碎</li><li>剩下的雞肉 tikka 或 paneer tikka</li><li>洋蔥、甜椒、青辣椒切片</li></ul></div><div><h4>做法</h4><ol><li>每張饢抹上醬，鋪乳酪和 tikka。</li><li>放在烤盤或披薩石上。</li><li>放進熱烤箱，或蓋上蓋子放在烤架上，烤到乳酪冒泡，約 3 到 5 分鐘。</li></ol></div></div><p class="tip"><b>Bhaiji 小貼士。</b> 千萬別把放了配料的饢貼到爐壁上。乳酪和地心引力合不來。</p></article></section>
+</main>
+<footer><div class="wrap">© 2026 Gogi &amp; Co. LLC · <a href="mailto:order@gogiandco.com">order@gogiandco.com</a> · Grill&#x27;s got company.<br>食物照片來自 Unsplash 的免費授權圖片，僅作擺盤參考。<br>由英文翻譯。如有不清楚之處，以英文版為準。</div></footer>
+</body>
+</html>
