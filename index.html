@@ -264,7 +264,7 @@
           </div>
         </div>
         <div class="cart-total"><span>Subtotal</span><strong id="subtotal">$799</strong></div>
-        <p class="cart-tax">Ohio sales tax added where it applies. Free pickup in Hilliard, Ohio, or free delivery within 50 miles. Further away, we'll quote delivery to your ZIP code before you pay.</p>
+        <p class="cart-tax">Delivery only. <span class="js-delfee">$65</span> flat delivery within <span class="js-delarea">100 miles of Columbus, Ohio</span>. Further away, we'll quote delivery to your ZIP code before you pay. Ohio sales tax added where it applies.</p>
         <p class="cart-tax">Only 4 tandoors in this batch. Freight and tariffs keep moving, so later batches may cost more.</p>
 
         <div class="cart-details">
@@ -272,10 +272,9 @@
           <label>Email<input name="entry.2017669193" type="email" required autocomplete="email"></label>
           <label>Phone<input name="entry.1101337000" type="tel" required autocomplete="tel"></label>
           <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
-          <label class="full">Pickup or delivery<select id="c_deliv">
-            <option>Pickup in Hilliard, Ohio (free)</option>
-            <option>Delivery within 50 miles of Hilliard (free)</option>
-            <option>Delivery further away (quote first)</option>
+          <label class="full">Delivery<select id="c_deliv">
+            <option data-del="near">Within 100 miles of Columbus, Ohio ($65 flat)</option>
+            <option data-del="far">Further away (we quote by ZIP code first)</option>
           </select></label>
         </div>
         <input type="hidden" name="entry.1627820304" value="PRE-ORDER (cart)">
@@ -310,6 +309,11 @@
     // EASY SWAPS (one place): delivery line, payment opening date, Stripe link.
     var SHIP_TEXT='Ships within 90 days';
     var PAY_OPENS='1 January 2027';
+    var DELIVERY_FEE='$65';                       // flat fee inside the delivery area
+    var DELIVERY_AREA='100 miles of Columbus, Ohio';
+    document.querySelectorAll('.js-delfee').forEach(function(e){e.textContent=DELIVERY_FEE;});
+    document.querySelectorAll('.js-delarea').forEach(function(e){e.textContent=DELIVERY_AREA;});
+    var near=document.querySelector('#c_deliv option[data-del=near]'); near.textContent='Within '+DELIVERY_AREA+' ('+DELIVERY_FEE+' flat)';
     document.querySelectorAll('.js-ship').forEach(function(e){e.textContent=SHIP_TEXT;});
     document.querySelectorAll('.js-payopen').forEach(function(e){e.textContent=PAY_OPENS;});
     var PAY_URL='';
