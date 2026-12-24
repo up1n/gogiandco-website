@@ -103,10 +103,7 @@
   .ci-ship{font-size:13px;color:var(--gold-light);margin-top:8px;letter-spacing:.02em}
   .ci-price{text-align:right}
   .ci-price .unit{display:block;font-size:22px;font-weight:600;color:var(--cream);margin-bottom:10px}
-  .qty{display:inline-flex;align-items:center;border:1px solid var(--line)}
-  .qty .qbtn{padding:8px 14px;background:transparent;color:var(--cream);font-size:18px;letter-spacing:0}
-  .qty .qbtn:hover{background:var(--panel)}
-  .qty output{min-width:34px;text-align:center;font-weight:600}
+  .ci-price .per{font-size:12px;color:var(--muted);letter-spacing:.04em}
   .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 6px;font-size:16px}
   .cart-total strong{font-size:24px}
   .cart-tax{font-size:13px;color:var(--muted)}
@@ -235,9 +232,9 @@
 
   <section class="join" id="join">
     <div class="wrap">
-      <p class="eyebrow">Batch 1 · 4 tandoors</p>
+      <p class="eyebrow">Batch 1 · Only 4 tandoors · One per household</p>
       <h2>Pre-order now.</h2>
-      <p class="sub">Put your tandoor in the cart and reserve it. <strong>No payment is taken yet.</strong> We'll email you a secure payment link to confirm your order.</p>
+      <p class="sub" id="cartsub">Pay $799 in full to secure your tandoor from our first batch. <strong>Payments open on 1 January 2027.</strong> Leave your details today and you'll get the payment link first.</p>
 
       <form class="cart" id="cart" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink">
         <div class="cart-item">
@@ -249,15 +246,12 @@
           </div>
           <div class="ci-price">
             <span class="unit">$799</span>
-            <div class="qty" aria-label="Quantity">
-              <button type="button" class="qbtn" id="qminus" aria-label="One less">&minus;</button>
-              <output id="qval" aria-live="polite">1</output>
-              <button type="button" class="qbtn" id="qplus" aria-label="One more">+</button>
-            </div>
+            <span class="per">One per household</span>
           </div>
         </div>
         <div class="cart-total"><span>Subtotal</span><strong id="subtotal">$799</strong></div>
         <p class="cart-tax">Ohio sales tax added where it applies. Free pickup in Hilliard, Ohio, or free delivery within 50 miles. Further away, we'll quote delivery to your ZIP code before you pay.</p>
+        <p class="cart-tax">Only 4 tandoors in this batch. Freight and tariffs keep moving, so later batches may cost more.</p>
 
         <div class="cart-details">
           <label>Full name<input name="entry.677654624" required autocomplete="name"></label>
@@ -273,15 +267,15 @@
         <input type="hidden" name="entry.1627820304" value="PRE-ORDER (cart)">
         <input type="hidden" name="entry.2014535693" value="United States">
         <input type="hidden" name="entry.784951016" value="Home round tandoor">
-        <input type="hidden" name="entry.355841303" id="c_qty" value="1">
+        <input type="hidden" name="entry.355841303" value="1">
         <input type="hidden" name="entry.1143454721" id="c_msg" value="">
 
-        <label class="agree"><input type="checkbox" id="c_agree" required><span>I have read the <a href="/preorder-terms.html" target="_blank" rel="noopener">pre-order terms</a>. Reserving is free and commits me to nothing. Once I pay, all sales are final: if I cancel before my tandoor leaves India, Gogi &amp; Co. keeps $200 plus costs already paid.</span></label>
-        <button type="submit">Reserve my order</button>
-        <p class="fine">No payment is taken yet. We'll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
+        <label class="agree"><input type="checkbox" id="c_agree" required><span>I have read the <a href="/preorder-terms.html" target="_blank" rel="noopener">pre-order terms</a>. I understand the price is $799 paid in full (plus tax where it applies), one tandoor per household, and that all sales are final: if I cancel before my tandoor leaves India, Gogi &amp; Co. keeps $200 plus costs already paid.</span></label>
+        <button type="submit" id="paybtn">Send me the payment link</button>
+        <p class="fine" id="payfine">No payment is taken today. We'll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
         <p class="asterisk">*An estimate, not a guarantee. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it slips, you choose to wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
-      <div class="thanks" id="thanks">Thank you. Your tandoor is reserved. We'll email you a secure payment link to confirm your order. No payment has been taken.</div>
+      <div class="thanks" id="thanks">Thank you. You're on the Batch 1 list. Payments open on 1 January 2027 and you'll get the payment link first. No payment has been taken.</div>
     </div>
   </section>
 </main>
@@ -295,18 +289,24 @@
 
 <iframe name="gf_sink" title="" style="display:none"></iframe>
 <script>
-  // Pre-order cart: held orders post to the "Gogi & Co. pricing requests" Google Form (sheet + email alert).
-  // No payment is taken here; the Stripe payment link is emailed later.
+  // Pre-order cart: every order is logged to the "Gogi & Co. pricing requests" Google Form (sheet + email alert).
+  // PAY_URL stays empty until payments open (not before 1 Jan 2027, Upvan's yes). When it is set, the button
+  // becomes "Pay now" and the buyer goes on to Stripe after the order is logged.
   (function(){
-    var q=1, max=4, price=799;
-    var val=document.getElementById('qval'), sub=document.getElementById('subtotal');
-    function draw(){ val.textContent=q; sub.textContent='$'+(q*price).toLocaleString('en-US'); document.getElementById('c_qty').value=q; }
-    document.getElementById('qminus').addEventListener('click',function(){ if(q>1){q--;draw();} });
-    document.getElementById('qplus').addEventListener('click',function(){ if(q<max){q++;draw();} });
+    var PAY_URL='';
+    var btn=document.getElementById('paybtn');
+    if(PAY_URL){
+      btn.textContent='Pay now · $799';
+      document.getElementById('payfine').textContent='Secure checkout by Stripe. We\'ll only email you about Gogi & Co.';
+      document.getElementById('cartsub').innerHTML='Pay $799 in full to secure your tandoor from our first batch.';
+    }
     document.getElementById('cart').addEventListener('submit',function(){
-      document.getElementById('c_msg').value='PRE-ORDER CART | Home Tandoor x '+q+' | subtotal $'+(q*price).toLocaleString('en-US')+' + tax | '+document.getElementById('c_deliv').value+' | pre-order terms ticked';
-      var f=this;
-      setTimeout(function(){ f.style.display='none'; document.querySelector('.join p.sub').style.display='none'; document.getElementById('thanks').style.display='block'; },400);
+      document.getElementById('c_msg').value='PRE-ORDER CART | Home Tandoor x 1 | $799 + tax | '+document.getElementById('c_deliv').value+' | terms ticked | '+(PAY_URL?'sent to Stripe':'wants payment link (opens 1 Jan)');
+      var f=this, email=f.querySelector('input[type=email]').value;
+      setTimeout(function(){
+        if(PAY_URL){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
+        f.style.display='none'; document.getElementById('cartsub').style.display='none'; document.getElementById('thanks').style.display='block';
+      },600);
     });
   })();
   document.querySelectorAll('a[data-product]').forEach(function(a){
