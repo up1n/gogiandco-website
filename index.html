@@ -17,166 +17,169 @@
 <meta property="og:image:alt" content="Gogi &amp; Co. square commercial tandoor, round home tandoor, copper tandoor and clay pot on a dark background">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://gogiandco.com/share.jpg?v=3">
-<meta name="theme-color" content="#0e4d33">
-<link rel="preload" href="fonts/rozha-one.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#005c41">
+<link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face{font-family:"Rozha One";src:url(fonts/rozha-one.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
   @font-face{font-family:Hind;font-weight:400;src:url(fonts/hind-400.woff2) format("woff2");font-display:swap}
   @font-face{font-family:Hind;font-weight:600;src:url(fonts/hind-600.woff2) format("woff2");font-display:swap}
-  /* --panel, --line and --muted are also used by the chat button */
+  /* The whole look is set here. --panel, --line and --muted are also used by the chat button. */
   :root{
-    --green:#0e4d33; --green-deep:#08331f; --panel:#0a3f29; --facet:#115a3c; --facet-2:#0b4229;
-    --gold:#e0b550; --gold-light:#f0cf7c; --gold-dark:#b8902b;
-    --cream:#f4f1e4; --mist:#e3ebe2; --ink:#10271c; --ink-soft:#40564a; --muted:#b9cbbd; --line:rgba(224,181,80,.38);
-    --display:"Rozha One",Georgia,serif;
+    --bright:#009468; --base:#006c4d; --deep:#004f39; --panel:#005c42; --night:#003426;
+    --gold:#e8bd5f; --gold-light:#f9e3a4; --foil:linear-gradient(168deg,#fdedbb 8%,#ecc367 48%,#d6a240 88%);
+    --cream:#f8f3e3; --paper:#fffcf4; --ink:#14251d; --ink-soft:#4a5a51; --muted:#c3d3c8; --line:rgba(240,204,120,.42);
+    --glow:radial-gradient(ellipse 74% 62% at 50% 56%,#fff6d6 0,#fbe3a0 36%,#e9ba58 70%,#bd8730 100%);
+    --display:Gloock,Georgia,serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;min-width:0}
   html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
-  body{background:#fff;color:var(--ink);font:17px/1.6 Hind,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  body{background:var(--deep);color:var(--cream);font:17px/1.62 Hind,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
   img{display:block;max-width:100%;height:auto}
   a{color:inherit;text-underline-offset:3px}
-  :focus-visible{outline:3px solid var(--gold-dark);outline-offset:3px}
-  .green :focus-visible{outline-color:var(--gold-light)}
+  :focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}
+  .cart :focus-visible{outline-color:var(--base)}
   .wrap{max-width:1288px;margin:0 auto;padding-inline:clamp(20px,4vw,48px)}
-  h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.02;text-wrap:balance}
-  h2{font-size:clamp(38px,5.2vw,72px)}
-  h3{font-size:clamp(28px,2.6vw,38px)}
-  .green{background:var(--green);color:var(--cream)}
-  .green h2,.green h3{color:var(--gold)}
-  .cta,button{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 30px;background:var(--gold);color:var(--green-deep);border:0;border-radius:4px;font:600 18px/1.2 Hind,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .15s}
-  .cta:hover,button:hover{background:var(--gold-light)}
+  p{text-wrap:pretty}
+  h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.04;text-wrap:balance}
+  h1,h2,.price,.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.14em}
+  h2{font-size:clamp(38px,5vw,70px)}
+  h3{font-size:clamp(28px,2.6vw,38px);color:var(--gold-light)}
+  .cta,button{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 32px;background:linear-gradient(170deg,#fbe6a8,#e8bd5f 55%,#d9a845);color:#1d1503;border:0;border-radius:999px;font:600 18px/1.2 Hind,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:filter .15s}
+  .cta:hover,button:hover{filter:brightness(1.08)}
+  .cta.line{background:none;color:var(--gold-light);box-shadow:inset 0 0 0 1.5px var(--gold)}
+  .cta.line:hover{background:var(--gold);color:#1d1503}
 
-  header{position:relative;z-index:2}
-  header .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:92px}
-  /* LOGO SLOT: temporary star + name. Replace the contents of .logo with the final logo file. */
-  .logo{display:flex;align-items:center;gap:12px;font:400 30px/1 var(--display);color:var(--gold);text-decoration:none;white-space:nowrap}
-  .logo svg{width:38px;height:38px;flex:none}
+  /* arch: the shape every picture sits in */
+  .arch{position:relative;isolation:isolate}
+  .arch>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--gold);overflow:visible}
+  .arch .lit{position:absolute;inset:0;z-index:-1;clip-path:url(#arch);background:var(--glow)}
+  .dim .lit{background:radial-gradient(ellipse 70% 62% at 50% 58%,var(--bright),var(--panel) 80%)}
+  .arch>.photo{width:100%;height:100%;object-fit:cover;clip-path:url(#arch)}
+  .arch>svg.out{inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);opacity:.55}
+
+  .top{background:radial-gradient(ellipse 66% 88% at 74% 50%,var(--bright),var(--base) 56%,var(--deep) 100%)}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:96px}
+  /* LOGO SLOT: plain name for now. Replace the contents of .logo with the final logo file. */
+  .logo{font:400 32px/1 var(--display);letter-spacing:.03em;color:var(--gold);text-decoration:none;white-space:nowrap}
   nav{display:flex;gap:34px;align-items:center}
   nav a{text-decoration:none;padding:10px 0}
   nav a:hover{color:var(--gold-light)}
+  nav .cta{padding:10px 26px;min-height:48px}
+  nav .cta:hover{color:#1d1503}
 
-  .hero{position:relative;z-index:1}
-  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:24px;padding-top:clamp(20px,3vw,48px)}
-  .hero h1{font-size:clamp(62px,9.7vw,148px);line-height:.92;color:var(--gold);margin-top:14px;letter-spacing:-.01em}
-  .subline{font:400 clamp(23px,2.3vw,33px)/1.2 var(--display);margin-top:24px}
-  .story{padding-bottom:88px}
-  .story p{max-width:34em;font-size:18px;margin:22px 0 30px}
-  .shot{position:relative;grid-column:2;grid-row:1/3;align-self:end;margin-bottom:-72px}
-  .shot .star{position:absolute;z-index:-1;width:146%;left:-23%;bottom:72px;max-width:none}
-  .shot img{position:relative;width:100%;height:auto;max-height:720px;object-fit:contain;object-position:bottom}
-  .shot::after{content:"";position:absolute;z-index:-1;left:12%;right:12%;bottom:-8px;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(4,24,14,.6),transparent)}
+  .hero{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(24px,4vw,64px);padding-block:clamp(16px,2vw,32px) clamp(64px,7vw,104px)}
+  .say{grid-row:2}.story{grid-row:3}
+  .hero h1{font-size:clamp(60px,8.6vw,130px);line-height:.96;margin-top:12px}
+  .soon{color:var(--gold-light);font-size:18px}
+  .subline{font:400 clamp(23px,2.2vw,32px)/1.25 var(--display);margin-top:12px}
+  .story p{max-width:33em;font-size:18px;margin:20px 0 32px}
+  .shot{grid-column:2;grid-row:1/5;align-self:center;aspect-ratio:1/1.2;margin:12px}
+  .shot .unit{position:absolute;left:50%;bottom:5%;width:78%;max-width:none;transform:translateX(-50%)}
+  .shot .floor{position:absolute;left:16%;right:16%;bottom:2.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,24,0,.62),transparent)}
 
-  .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.6vw,36px);padding-block:clamp(120px,11vw,164px) clamp(64px,7vw,104px)}
-  .pillars .pic{aspect-ratio:4/3;overflow:hidden;background:var(--green);border-radius:4px;margin-bottom:22px}
-  .pillars .pic img{width:100%;height:100%;object-fit:cover}
-  .pillars .mouth{padding:9% 0 0;display:flex;align-items:flex-end}
-  .pillars .mouth img{height:auto;width:114%;max-width:none;margin-left:-7%}
-  .pillars h3{color:var(--green);margin-bottom:10px}
-  .pillars p{color:var(--ink-soft)}
+  .pillars{background:var(--deep)}
+  .pillars .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4.4vw,64px);padding-block:clamp(72px,8vw,116px)}
+  .pillars .arch{aspect-ratio:1/1.08;margin-bottom:30px}
+  .pillars .mouth{position:absolute;inset:0;clip-path:url(#arch);display:flex;align-items:flex-end;justify-content:center}
+  .pillars .mouth img{flex:none;width:121%;max-width:none}
+  .pillars h3{margin-bottom:10px}
+  .pillars p{color:var(--cream)}
+  .pillars .wrap>div{text-align:center}
 
-  .only{background:var(--gold);color:var(--green-deep);overflow:hidden;position:relative}
-  .only .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 64px;align-items:end;padding-block:clamp(64px,8vw,120px)}
-  .only h2{font-size:clamp(46px,7.4vw,108px);line-height:.95}
-  .only p{font-size:19px}
-  .only .kicker{font:400 clamp(24px,2.3vw,32px)/1.2 var(--display);margin-top:22px}
-  .only .star{position:absolute;right:-9%;top:-34%;height:170%;opacity:.5}
+  .only{background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503;text-align:center}
+  .only .wrap{padding-block:clamp(72px,8.5vw,128px)}
+  .only h2{background:none;color:#1d1503;font-size:clamp(44px,6.6vw,96px);line-height:1;max-width:11em;margin:0 auto 20px}
+  .only p{font-size:20px;max-width:34em;margin:0 auto}
+  .only .kicker{font:400 clamp(24px,2.5vw,36px)/1.25 var(--display);margin-top:26px}
 
-  .range{padding-block:clamp(64px,8vw,112px)}
-  .range h2{color:var(--green);max-width:17em;margin-bottom:clamp(28px,4vw,52px)}
+  .range{background:radial-gradient(ellipse 80% 50% at 50% 30%,var(--base),var(--deep))}
+  .range .wrap{padding-block:clamp(72px,8vw,120px)}
+  .range h2{text-align:center;max-width:15em;margin:0 auto clamp(36px,4.5vw,64px)}
   .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
-  .card{border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
-  .card .pic{display:flex;justify-content:center}
-  .card .txt{padding:28px clamp(22px,2.8vw,40px) clamp(28px,3vw,40px);flex:1;display:flex;flex-direction:column;align-items:flex-start}
-  .card h3{margin-bottom:12px}
-  .card .price{font:400 clamp(40px,4vw,58px)/1 var(--display);margin-bottom:14px;color:var(--cream)}
+  .card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--panel),var(--night));display:flex;flex-direction:column;padding:clamp(24px,3vw,44px)}
+  .card .txt{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+  .card h3{margin-bottom:10px}
+  .card .price{font:400 clamp(42px,4vw,58px)/1 var(--display);margin-bottom:8px;color:transparent}
   .card .pnote{font-size:15px;margin-top:10px;color:var(--muted)}
   .card .cta{margin-top:auto}
   .card p:nth-last-of-type(1){margin-bottom:26px}
-  .steel .pic{height:clamp(320px,37vw,500px);padding:36px 24px 0}
-  .steel .pic img,.wide .pic img{height:100%;width:auto;object-fit:contain}
-  .copper{background:var(--green-deep);color:var(--cream)}
-  .copper h3{color:#eda877}
-  .copper .pic{height:clamp(320px,37vw,500px);align-items:flex-start}
-  .copper .pic img{width:100%;height:100%;object-fit:contain;object-position:top}
-  .wide{background:var(--mist);flex-direction:row;align-items:center}
-  .wide h3{color:var(--green)}
-  .wide .pic{flex:0 0 40%;height:300px;padding:24px 0 24px 24px}
-  .wide .pic img{max-width:100%}
-  .wide .cta{background:var(--green);color:var(--gold-light)}
-  .wide .cta:hover{background:var(--green-deep)}
-  .custom{text-align:center;margin-top:36px}
-  .custom a{white-space:nowrap;color:var(--green);font-weight:600}
+  .big .arch{width:min(100%,400px);aspect-ratio:1/1.12;margin:4px auto 36px}
+  .big .unit{position:absolute;left:50%;bottom:5%;width:74%;transform:translateX(-50%)}
+  .big .cu{position:absolute;inset:0;clip-path:url(#arch)}
+  .big .cu img{position:absolute;bottom:4%;left:50%;width:108%;max-width:none;transform:translateX(-50%)}
+  .wide{flex-direction:row;align-items:center;gap:clamp(20px,2.6vw,36px)}
+  .wide .arch{flex:0 0 38%;aspect-ratio:1/1.24}
+  .wide .unit{position:absolute;left:50%;bottom:7%;width:84%;transform:translateX(-50%)}
+  .wide .pot{width:66%}
+  .custom{text-align:center;margin-top:40px}
+  .custom a{white-space:nowrap;color:var(--gold-light);font-weight:600}
 
   form label{display:flex;flex-direction:column;gap:6px;font-size:16px;font-weight:600}
-  form input,form select,form textarea{width:100%;min-height:52px;padding:12px 14px;border:1px solid #7f9587;border-radius:4px;background:#fff;color:var(--ink);font:17px/1.4 Hind,system-ui,sans-serif}
+  form input,form select,form textarea{width:100%;min-height:52px;padding:12px 14px;border:1px solid #8a968e;border-radius:10px;background:#fff;color:var(--ink);font:17px/1.4 Hind,system-ui,sans-serif}
   form textarea{min-height:120px;resize:vertical}
   form .full{grid-column:1/-1}
-  .join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px clamp(32px,6vw,88px);align-items:start;padding-block:clamp(64px,8vw,112px)}
-  .join h2{font-size:clamp(50px,7vw,100px);margin-bottom:22px}
+  .join{background:radial-gradient(ellipse 60% 70% at 24% 62%,var(--bright),var(--base) 46%,var(--deep))}
+  .join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px clamp(32px,6vw,88px);align-items:start;padding-block:clamp(72px,8vw,120px)}
+  .join h2{font-size:clamp(48px,6.4vw,92px);margin-bottom:10px}
   .join .batch{font-weight:600;color:var(--gold-light);margin-bottom:12px}
   .join .sub{font-size:19px;max-width:28em}
-  .join .big{width:min(100%,400px);margin:40px auto 0}
-  .cart{background:#fff;color:var(--ink);border-radius:4px;padding:clamp(20px,3vw,40px)}
-  .green .cart h3{color:var(--green)}
-  .cart-item{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:20px;align-items:start;padding-bottom:22px;border-bottom:2px solid var(--green)}
-  .cart-item img{width:104px;height:120px;object-fit:contain;padding:8px;background:var(--green);border-radius:4px}
+  .join .shot{width:min(86%,400px);margin:56px auto 0}
+  .cart{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(20px,3vw,40px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .cart h3{color:var(--ink)}
+  .cart-item{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:20px;align-items:start;padding-bottom:22px;border-bottom:2px solid var(--gold)}
+  .cart-item img{width:104px;height:120px;object-fit:contain;padding:8px;background:radial-gradient(#ffeeb4,#e8bd5f);border-radius:10px}
   .cart-item h3{font-size:27px}
   .ci-spec{font-size:16px;line-height:1.5;color:var(--ink-soft);margin-top:8px}
-  .ci-ship{font-weight:600;color:var(--green);margin-top:8px}
+  .ci-ship{font-weight:600;margin-top:8px}
   .ci-price{text-align:right}
-  .ci-price .unit{display:block;font:400 34px/1 var(--display);color:var(--green)}
+  .ci-price .unit{display:block;font:400 34px/1 var(--display)}
   .ci-price .per{font-size:14px;color:var(--ink-soft)}
   .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 8px;font-size:18px}
-  .cart-total strong{font:400 34px/1 var(--display);color:var(--green)}
+  .cart-total strong{font:400 34px/1 var(--display)}
   .cart-tax{font-size:15px;line-height:1.5;color:var(--ink-soft);margin-top:6px}
   .cart-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px 0 20px}
   .cart .agree{flex-direction:row;gap:12px;align-items:flex-start;font-size:16px;font-weight:400;line-height:1.5;margin-bottom:22px}
-  .agree input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--green)}
+  .agree input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--base)}
   .cart button{width:100%;min-height:60px;font-size:20px}
   .fine,.asterisk{font-size:15px;line-height:1.5;color:var(--ink-soft);margin-top:14px}
   .thanks{display:none;font:400 30px/1.25 var(--display);color:var(--gold-light)}
 
-  .quote{background:var(--mist)}
-  .quote .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px clamp(32px,6vw,88px);padding-block:clamp(64px,8vw,112px)}
-  .quote h2{color:var(--green);margin-bottom:20px}
+  .quote{background:var(--deep);border-top:1px solid var(--line)}
+  .quote .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px clamp(32px,6vw,88px);padding-block:clamp(72px,8vw,120px)}
+  .quote h2{margin-bottom:10px}
   .quote .sub{font-size:19px;max-width:28em}
   .qf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  .qf button{justify-self:start;background:var(--green);color:var(--gold-light)}
-  .qf button:hover{background:var(--green-deep)}
-  .qnote{color:var(--ink-soft);margin-top:16px}
-  .quote .thanks{color:var(--green)}
+  .qf button{justify-self:start}
+  .qnote{color:var(--muted);margin-top:16px}
 
-  footer{background:var(--green-deep);color:var(--cream)}
+  footer{background:var(--night)}
   footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px;padding-block:56px 96px}
-  footer .logo{margin-bottom:14px}
-  footer .tag{color:var(--muted)}
+  footer .tag{color:var(--muted);margin-top:12px}
   footer .links{line-height:2}
 
   @media (max-width:900px){
     nav a:not(.cta){display:none}
     header .wrap{min-height:76px}
-    .logo{font-size:25px;gap:9px}.logo svg{width:32px;height:32px}
-    nav .cta{min-height:46px;padding:10px 18px;font-size:17px}
-    .hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-top:12px}
-    .hero h1{font-size:clamp(58px,19vw,132px);margin-top:8px}
-    .subline{margin-top:16px;font-size:min(4.7vw,33px)}
-    .shot{grid-column:1;grid-row:auto;margin:26px auto 0;width:min(74%,400px)}
-    .shot .star{width:142%;left:-21%;bottom:-4px}
-    .story{padding-bottom:56px}.story p{margin-top:30px}
-    .story .cta{width:100%}
-    .pillars{padding-top:64px}
-    .only .wrap,.join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
-    .join .big{display:none}
+    .logo{font-size:26px}
+    nav .cta{min-height:46px;padding:10px 20px;font-size:17px}
+    .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-top:8px}
+    .say,.story,.shot{grid-row:auto;grid-column:1}
+    .hero h1{font-size:clamp(54px,17.6vw,124px);margin-top:6px}
+    .subline{margin-top:8px;font-size:min(4.85vw,33px)}
+    .hero .shot{width:min(78%,420px);margin:34px auto 12px;aspect-ratio:1/1.12}
+    .story p{margin-top:28px}.story .cta{width:100%}
+    .join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
+    .join .shot{display:none}
   }
   @media (max-width:760px){
-    .pillars{grid-template-columns:minmax(0,1fr);gap:44px}
-    .copper .pic{height:auto}
+    .pillars .wrap{grid-template-columns:minmax(0,1fr);gap:60px}
+    .pillars .arch{width:86%;margin-inline:auto}
     .cards{grid-template-columns:minmax(0,1fr)}
     .card .cta{width:100%}
   }
   @media (max-width:1100px) and (min-width:761px),(max-width:480px){
     .wide{flex-direction:column;align-items:stretch}
-    .wide .pic{flex:none;height:250px;padding:28px 24px 0}
+    .wide .arch{flex:none;width:66%;margin:4px auto 8px}
   }
   @media (max-width:560px){
     .cart-item{grid-template-columns:84px minmax(0,1fr);gap:14px}
@@ -185,13 +188,16 @@
     .cart-details,.qf{grid-template-columns:minmax(0,1fr)}
     .qf button{width:100%}
   }
-  @media (prefers-reduced-motion:reduce){html{overflow-x:clip;scroll-behavior:auto}*{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="green">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="arch" clipPathUnits="objectBoundingBox"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z"/></clipPath></svg>
+<main>
+<div class="top">
+<header>
   <div class="wrap">
-    <a class="logo" href="/"><svg class="mark" viewBox="0 0 100 92" aria-hidden="true"><path fill="#e0b550" d="M50 50L61.2 34.5L97.6 34.5ZM50 50L68.2 55.9L79.4 90.5ZM50 50L50.0 69.1L20.6 90.5ZM50 50L31.8 55.9L2.4 34.5ZM50 50L38.8 34.5L50.0 0.0Z"/><path fill="#a87f22" d="M50 50L50.0 0.0L61.2 34.5ZM50 50L97.6 34.5L68.2 55.9ZM50 50L79.4 90.5L50.0 69.1ZM50 50L20.6 90.5L31.8 55.9ZM50 50L2.4 34.5L38.8 34.5Z"/></svg><span>GOGI &amp; CO.</span></a>
+    <a class="logo" href="/"><span>GOGI &amp; CO.</span></a>
     <nav aria-label="Main">
       <a href="#range">The range</a>
       <a href="#why">Why Gogi &amp; Co.</a>
@@ -201,45 +207,40 @@
   </div>
 </header>
 
-<main>
-  <section class="hero green">
-    <div class="wrap">
-      <div>
-        <p>Coming soon</p>
+  <section class="wrap hero">
+      <div class="say">
+        <p class="soon">Coming soon</p>
         <h1>Grill’s got company.</h1>
         <p class="subline">Tandoori paratha isn’t rocket science.</p>
       </div>
-      <div class="shot">
-        <svg class="star" viewBox="0 0 100 92" aria-hidden="true"><path fill="#176b46" d="M50 50L61.2 34.5L97.6 34.5ZM50 50L68.2 55.9L79.4 90.5ZM50 50L50.0 69.1L20.6 90.5ZM50 50L31.8 55.9L2.4 34.5ZM50 50L38.8 34.5L50.0 0.0Z"/><path fill="#093a25" d="M50 50L50.0 0.0L61.2 34.5ZM50 50L97.6 34.5L68.2 55.9ZM50 50L79.4 90.5L50.0 69.1ZM50 50L20.6 90.5L31.8 55.9ZM50 50L2.4 34.5L38.8 34.5Z"/></svg>
-        <img src="home.webp" width="726" height="900" fetchpriority="high" alt="Gogi &amp; Co. round stainless steel tandoor with lid">
-      </div>
+      <div class="arch shot"><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" fetchpriority="high"><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
       <div class="story">
         <p>Gogi &amp; Co. brings the tandoor home. We want everyone, not just restaurants and not just Indian families, to cook real tandoor food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
         <a class="cta" href="#join">Pre-order now</a>
       </div>
-    </div>
   </section>
+</div>
 
-  <section class="wrap pillars">
+  <section class="pillars"><div class="wrap">
     <div>
-      <div class="pic mouth"><img src="clay-mouth.webp" width="309" height="215" alt="Looking into the terracotta clay pot of a round steel tandoor" loading="lazy"></div>
+      <div class="arch "><span class="lit"></span><span class="mouth"><img src="clay-mouth.webp" width="618" height="430" alt="Looking into the terracotta clay pot of a round steel tandoor" loading="lazy"></span><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
       <h3>A real tandoor</h3>
       <p>A clay-lined tandoor sized for the backyard, so the heat and flavour of a restaurant oven come to your patio.</p>
     </div>
     <div>
-      <div class="pic"><img src="food-paratha.webp" width="800" height="600" alt="A stack of parathas with fresh coriander" loading="lazy"></div>
+      <div class="arch "><img class="photo" src="food-tandoori-roti.webp" width="800" height="800" alt="Tandoori roti, blistered and charred from the tandoor" loading="lazy"><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
       <h3>Roti and paratha at home</h3>
       <p>Fresh roti and paratha shouldn't need a restaurant, or a trip to India. Slap them on the hot clay wall in your own backyard, then lower seekh kebabs into the heat on long steel skewers, with paneer and vegetables.</p>
     </div>
     <div>
-      <div class="pic"><img src="food-skewers.webp" width="800" height="600" alt="A row of grilled skewers" loading="lazy"></div>
+      <div class="arch "><img class="photo" src="food-skewers.webp" width="800" height="800" alt="A row of grilled skewers" loading="lazy"><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
       <h3>Made to share</h3>
       <p>Built for weekends, cookouts and family get-togethers. Light it up, gather your people, and cook together.</p>
     </div>
-  </section>
+  </div></section>
 
   <section class="only" id="why">
-    <svg class="star" viewBox="0 0 100 92" aria-hidden="true"><path fill="#e9c367" d="M50 50L61.2 34.5L97.6 34.5ZM50 50L68.2 55.9L79.4 90.5ZM50 50L50.0 69.1L20.6 90.5ZM50 50L31.8 55.9L2.4 34.5ZM50 50L38.8 34.5L50.0 0.0Z"/><path fill="#d2a440" d="M50 50L50.0 0.0L61.2 34.5ZM50 50L97.6 34.5L68.2 55.9ZM50 50L79.4 90.5L50.0 69.1ZM50 50L20.6 90.5L31.8 55.9ZM50 50L2.4 34.5L38.8 34.5Z"/></svg>
+    
     <div class="wrap">
       <h2>When we do tandoors, we do tandoors.</h2>
       <div>
@@ -249,11 +250,11 @@
     </div>
   </section>
 
-  <section class="wrap range" id="range">
+  <section class="range" id="range"><div class="wrap">
     <h2>For the backyard, the restaurant and the tandoor you already own.</h2>
     <div class="cards">
-      <div class="card steel green">
-        <div class="pic"><img src="home.webp" width="726" height="900" alt="Round stainless steel home tandoor" loading="lazy"></div>
+      <div class="card big">
+        <div class="arch "><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="Round stainless steel home tandoor" width="726" height="900" loading="lazy"><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="txt">
           <h3>Home tandoors</h3>
           <p class="price">From $799</p>
@@ -262,41 +263,41 @@
           <a class="cta" href="#join">Pre-order now</a>
         </div>
       </div>
-      <div class="card copper">
-        <div class="pic"><img src="copper-detail.webp" width="461" height="361" alt="Hammered copper tandoor with steel bands, close up" loading="lazy"></div>
+      <div class="card big copper">
+        <div class="arch dim"><span class="lit"></span><span class="cu"><img src="copper-detail.webp" width="461" height="361" alt="Hammered copper tandoor with steel bands, close up" loading="lazy"></span><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="txt">
           <h3>Copper editions</h3>
           <p>Our showpiece: a hammered copper tandoor with steel bands, made to order for open kitchens, restaurants and backyards that want to impress.</p>
-          <a class="cta" href="#pricing" data-product="Copper tandoor">Get pricing</a>
+          <a class="cta line" href="#pricing" data-product="Copper tandoor">Get pricing</a>
         </div>
       </div>
       <div class="card wide">
-        <div class="pic"><img src="square.webp" alt="Large square stainless steel commercial tandoor on castors" loading="lazy"></div>
+        <div class="arch "><span class="lit"></span><img class="unit" src="square.webp" alt="Large square stainless steel commercial tandoor on castors" loading="lazy"><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="txt">
           <h3>Commercial tandoors</h3>
           <p>Big square stainless steel tandoors for restaurants and caterers, on heavy castors and in several sizes. Built to order for your kitchen.</p>
-          <a class="cta" href="#pricing" data-product="Commercial square tandoor">Get pricing</a>
+          <a class="cta line" href="#pricing" data-product="Commercial square tandoor">Get pricing</a>
         </div>
       </div>
       <div class="card wide">
-        <div class="pic"><img src="liner.webp" alt="Clay tandoor pot (inner liner)" loading="lazy"></div>
+        <div class="arch dim"><span class="lit"></span><img class="unit pot" src="liner.webp" alt="Clay tandoor pot (inner liner)" loading="lazy"><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="txt">
           <h3>Clay pots and liners</h3>
           <p>The clay pot is the heart of a tandoor. We supply replacement pots in small, standard and full sizes. Tell us your tandoor's size and we'll match it.</p>
-          <a class="cta" href="#pricing" data-product="Clay pot / liner">Get pricing</a>
+          <a class="cta line" href="#pricing" data-product="Clay pot / liner">Get pricing</a>
         </div>
       </div>
     </div>
     <p class="custom">Custom builds are also available on request. <a href="#pricing" data-product="Custom build">Get pricing</a>.</p>
-  </section>
+  </div></section>
 
-  <section class="join green" id="join">
+  <section class="join" id="join">
     <div class="wrap">
       <div>
         <p class="batch">Batch 1 · Only 4 tandoors · One per household</p>
         <h2>Pre-order now.</h2>
         <p class="sub" id="cartsub">Pay $799 in full to secure your tandoor from our first batch. <strong>Payments open on <span class="js-payopen">1 January 2027</span>.</strong> Leave your details today and you'll get the payment link first.</p>
-        <img class="big" src="home.webp" width="726" height="900" alt="" loading="lazy">
+        <div class="arch shot"><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="" width="726" height="900" loading="lazy"><svg class="in" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="out" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1V.42C0 .23 .17 .18 .3 .135C.42 .092 .475 .055 .5 0C.525 .055 .58 .092 .7 .135C.83 .18 1 .23 1 .42V1Z" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
       </div>
       <div>
       <form class="cart" id="cart" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink">
@@ -332,9 +333,10 @@
         <input type="hidden" name="entry.355841303" value="1">
         <input type="hidden" name="entry.1143454721" id="c_msg" value="">
 
-        <label class="agree"><input type="checkbox" id="c_agree" required><span>I have read the <a href="/preorder-terms.html" target="_blank" rel="noopener">pre-order terms</a>. I understand the price is $799 paid in full (plus tax where it applies), one tandoor per household, and that all sales are final: if I cancel before my tandoor leaves India, Gogi &amp; Co. keeps $200 plus costs already paid.</span></label>
+        <label class="agree"><input type="checkbox" id="c_agree" required><span>I have read and agree to the pre-order terms and conditions. <a href="/preorder-terms.html" target="_blank" rel="noopener">Click here to read them.</a></span></label>
         <button type="submit" id="paybtn">Send me the payment link</button>
         <p class="fine" id="payfine">No payment is taken today. We'll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
+        <p class="fine"><strong>All sales final. Cancel before it leaves India: we keep $200 plus costs. Full refund if not shipped in 90 days.</strong></p>
         <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
       <div class="thanks" id="thanks">Thank you. You're on the Batch 1 list. Payments open on <span class="js-payopen">1 January 2027</span> and you'll get the payment link first. No payment has been taken.</div>
@@ -378,7 +380,7 @@
 <footer>
   <div class="wrap">
     <div>
-      <a class="logo" href="/"><svg class="mark" viewBox="0 0 100 92" aria-hidden="true"><path fill="#e0b550" d="M50 50L61.2 34.5L97.6 34.5ZM50 50L68.2 55.9L79.4 90.5ZM50 50L50.0 69.1L20.6 90.5ZM50 50L31.8 55.9L2.4 34.5ZM50 50L38.8 34.5L50.0 0.0Z"/><path fill="#a87f22" d="M50 50L50.0 0.0L61.2 34.5ZM50 50L97.6 34.5L68.2 55.9ZM50 50L79.4 90.5L50.0 69.1ZM50 50L20.6 90.5L31.8 55.9ZM50 50L2.4 34.5L38.8 34.5Z"/></svg><span>GOGI &amp; CO.</span></a>
+      <a class="logo" href="/"><span>GOGI &amp; CO.</span></a>
       <p class="tag">An American company · Est. 2026</p>
     </div>
     <div class="links">
