@@ -118,6 +118,22 @@
   form textarea{min-height:120px;resize:vertical}
   form .full{grid-column:1/-1}
   .join{background:radial-gradient(ellipse 60% 70% at 24% 62%,var(--bright),var(--base) 46%,var(--deep))}
+  .whole{background:var(--night);border-top:1px solid var(--line)}
+  .whole .wrap{padding-block:clamp(72px,8vw,120px)}
+  .line-up{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,2vw,28px);padding:clamp(20px,3vw,40px) clamp(16px,4vw,56px);background:var(--glow);border-radius:6px;margin-bottom:clamp(40px,5vw,72px)}
+  .deal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px clamp(32px,6vw,88px);align-items:start}
+  .whole h2{font-size:clamp(52px,6.4vw,92px);margin-bottom:12px}
+  .whole ol{list-style:none;margin:30px 0 26px}
+  .whole li{border-top:1px solid var(--line);padding:14px 0}
+  .whole li strong{display:block;font:400 clamp(23px,2vw,28px)/1.2 var(--display);color:var(--gold-light);margin-bottom:4px}
+  .whole table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
+  .whole caption{text-align:left;padding-bottom:12px}
+  .whole th,.whole td{border-top:1px solid var(--line);padding:13px 0;text-align:left;font-weight:400;font-size:19px}
+  .whole td{text-align:right;font:400 clamp(28px,2.6vw,38px)/1.1 var(--display);color:var(--gold-light)}
+  .whole .cta{margin-top:24px}
+  .whole .small{font-size:15px;margin-top:18px}
+  @media (max-width:900px){.deal{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:560px){.line-up{grid-template-columns:repeat(3,minmax(0,1fr))}.whole .cta{width:100%}}
   .join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px clamp(32px,6vw,88px);align-items:start;padding-block:clamp(72px,8vw,120px)}
   .join h2{font-size:clamp(48px,6.4vw,92px);margin-bottom:10px}
   .join .batch{font-weight:600;color:var(--gold-light);margin-bottom:12px}
@@ -199,6 +215,7 @@
     <a class="logo" href="/"><span>GOGI &amp; CO.</span></a>
     <nav aria-label="Main">
       <a href="#range">The range</a>
+      <a href="#wholesale">Wholesale</a>
       <a href="#why">Why Gogi &amp; Co.</a>
       <a href="#pricing">Get pricing</a>
       <a class="cta" href="#join">Pre-order now</a>
@@ -266,7 +283,7 @@
         <div class="pic dim"><span class="lit"></span><span class="cu"><img src="copper-detail.webp" width="461" height="361" alt="Hammered copper tandoor with steel bands, close up" loading="lazy"></span></div>
         <div class="txt">
           <h3>Copper editions</h3>
-          <p>Our showpiece: a hammered copper tandoor with steel bands, made to order for open kitchens, restaurants and backyards that want to impress.</p>
+          <p>Our showpiece: a hammered copper tandoor with steel bands, made to order for backyards and outdoor spaces that want to impress.</p>
           <a class="cta line" href="#pricing" data-product="Copper tandoor">Get pricing</a>
         </div>
       </div>
@@ -274,7 +291,7 @@
         <div class="pic "><span class="lit"></span><img class="unit" src="square.webp" alt="Large square stainless steel commercial tandoor on castors" loading="lazy"></div>
         <div class="txt">
           <h3>Commercial tandoors</h3>
-          <p>Big square stainless steel tandoors for restaurants and caterers, on heavy castors and in several sizes. Built to order for your kitchen.</p>
+          <p>Big square stainless steel tandoors for caterers, events and outdoor cooking, on heavy castors and in several sizes. Built to order. Planning to use one in a restaurant kitchen? Talk to us first.</p>
           <a class="cta line" href="#pricing" data-product="Commercial square tandoor">Get pricing</a>
         </div>
       </div>
@@ -288,6 +305,36 @@
       </div>
     </div>
     <p class="custom">Custom builds are also available on request. <a href="#pricing" data-product="Custom build">Get pricing</a>.</p>
+  </div></section>
+
+  <section class="whole" id="wholesale"><div class="wrap">
+    <div class="line-up" role="img" aria-label="A row of round steel tandoors"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
+    <div class="deal">
+<div>
+        <h2>One less job.</h2>
+        <p>You've got a menu to write, staff to find and a van that won't start. Leave the tandoors to us. We deal with the maker in India, the shipping and the customs paperwork. Wholesale starts at 6, not 100.</p>
+        <ol>
+          <li><strong>Tell us how many.</strong> Asking for a price is free.</li>
+          <li><strong>Pay half to order.</strong> We start once you've agreed your written quote.</li>
+          <li><strong>It reaches the US.</strong> You pay the rest, and we arrange delivery.</li>
+        </ol>
+        <p>Opening a restaurant? We're looking into certification for a commercial model. <a href="#pricing" data-product="Commercial square tandoor">Leave your details</a> and we'll tell you if one becomes available.</p>
+      </div>
+      
+<div>
+        <table>
+          <caption>Round stainless steel tandoor, estimated price each*</caption>
+          <tr><th scope="row">6 to 7 tandoors</th><td>$699</td></tr>
+          <tr><th scope="row">8 to 9</th><td>$675</td></tr>
+          <tr><th scope="row">10 to 19</th><td>$665</td></tr>
+          <tr><th scope="row">20 to 29</th><td>$655</td></tr>
+          <tr><th scope="row">30 or more, by quote</th><td>about $645</td></tr>
+        </table>
+        <a class="cta" id="wsbtn" href="#pricing" data-product="Home round tandoor">Get my wholesale price</a>
+        <p class="small"><strong>*Prices can change at any time</strong> with freight, tariffs and exchange rates. They are estimates before delivery and tax, and your written quote sets the price. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
+        <p class="small"><strong>For outdoor charcoal use. Not NSF certified or gas listed.</strong> Licensed food businesses, including caterers, need approval from their health and fire departments before buying. See our <a href="/terms.html">terms</a>.</p>
+      </div>
+    </div>
   </div></section>
 
   <section class="join" id="join">
@@ -347,7 +394,7 @@
     <div class="wrap">
       <div>
         <h2>Tell us what you need.</h2>
-        <p class="sub">Restaurants, caterers, copper and custom builds, or a replacement clay pot. Send us the details and we'll come back to you with pricing.</p>
+        <p class="sub">Caterers, events, copper and custom builds, or a replacement clay pot. Send us the details and we'll come back to you with pricing.</p>
         <p class="qnote" id="qnote">We reply from order@gogiandco.com.</p>
       </div>
       <div>
@@ -406,7 +453,11 @@
     var near=document.querySelector('#c_deliv option[data-del=near]'); near.textContent='Within '+DELIVERY_SHORT+' · '+DELIVERY_FEE;
     document.querySelectorAll('.js-ship').forEach(function(e){e.textContent=SHIP_TEXT;});
     document.querySelectorAll('.js-payopen').forEach(function(e){e.textContent=PAY_OPENS;});
-    var PAY_URL='';
+    // Stripe link and the moment the Pay button switches on by itself: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
+    // Before then the cart keeps "Send me the payment link" (and Stripe shows the link as inactive anyway).
+    var PAY_LINK='https://buy.stripe.com/aFa14ngDn8X95RCcjvcwg00';
+    var PAY_OPENS_AT=Date.UTC(2027,0,1,5,0,0);
+    var PAY_URL=(PAY_LINK && Date.now()>=PAY_OPENS_AT)?PAY_LINK:'';
     var btn=document.getElementById('paybtn');
     if(PAY_URL){
       btn.textContent='Pay now · $799';
@@ -424,6 +475,12 @@
   })();
   document.querySelectorAll('a[data-product]').forEach(function(a){
     a.addEventListener('click',function(){ var s=document.getElementById('q_product'); s.value=a.dataset.product; });
+  });
+  // Wholesale button: start the pricing form at 6 and ask the questions we need answered before quoting.
+  document.getElementById('wsbtn').addEventListener('click',function(){
+    var q=document.getElementById('q_qty'), m=document.getElementById('q_msg');
+    if(+q.value<6) q.value=6;
+    if(!m.value.trim()) m.value="WHOLESALE\nWhat I do (caterer, shop, other): \nWhere it will be used (outdoors on charcoal, indoors, reselling): \nHealth department approval (yes, not yet, doesn't apply): ";
   });
   document.getElementById('quoteform').addEventListener('submit',function(){
     var f=this;
