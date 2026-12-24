@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gogi &amp; Co. | Grill’s got company</title>
-<meta name="description" content="Gogi &amp; Co. tandoors for the backyard and for restaurants and caterers, plus replacement clay pots. Pre-order now. No payment today.">
+<meta name="description" content="Gogi &amp; Co. tandoors for the backyard, caterers and events, plus replacement clay pots. Pre-order now.">
 <link rel="canonical" href="https://gogiandco.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gogi &amp; Co.">
 <meta property="og:url" content="https://gogiandco.com/">
 <meta property="og:title" content="Gogi &amp; Co. | Grill’s got company">
-<meta property="og:description" content="Home and commercial tandoors, plus clay pots and liners. Pre-order now, no payment today. Shipping across North America.">
+<meta property="og:description" content="Home and commercial tandoors, plus clay pots and liners. Pre-order now.">
 <meta property="og:image" content="https://gogiandco.com/share.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -369,11 +369,22 @@
       document.getElementById('payfine').textContent='Secure checkout by Stripe. We\'ll only email you about Gogi & Co.';
       document.getElementById('cartsub').innerHTML='Pay $799 in full to secure your tandoor from our first batch.';
     }
+    // When payments are open, the button says what will happen for the chosen delivery option.
+    document.getElementById('c_deliv').addEventListener('change',function(){
+      if(!PAY_URL) return;
+      var isFar=this.options[this.selectedIndex].getAttribute('data-del')==='far';
+      btn.textContent=isFar?'Get my delivery quote':'Pay now · $799';
+    });
     document.getElementById('cart').addEventListener('submit',function(){
-      document.getElementById('c_msg').value='PRE-ORDER CART | Home Tandoor x 1 | $799 + tax | '+document.getElementById('c_deliv').value+' | terms ticked | '+(PAY_URL?'sent to Stripe':'wants payment link (opens 1 Jan)');
+      // Only buyers inside the local delivery area go straight to Stripe (its delivery rate is the local $25).
+      // Further away: log the order and quote delivery by email before they pay.
+      var sel=document.getElementById('c_deliv'), far=sel.options[sel.selectedIndex].getAttribute('data-del')==='far';
+      var goPay=PAY_URL && !far;
+      document.getElementById('c_msg').value='PRE-ORDER CART | Home Tandoor x 1 | $799 + tax | '+sel.value+' | terms ticked | '+(goPay?'sent to Stripe':(far?'NEEDS DELIVERY QUOTE before payment':'wants payment link (opens 1 Jan)'));
       var f=this, email=f.querySelector('input[type=email]').value;
       setTimeout(function(){
-        if(PAY_URL){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
+        if(goPay){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
+        if(PAY_URL && far){ document.getElementById('thanks').textContent='Thank you. We\'ll email your delivery quote before you pay. No payment has been taken.'; }
         f.style.display='none'; document.getElementById('cartsub').style.display='none'; document.getElementById('thanks').style.display='block';
       },600);
     });
