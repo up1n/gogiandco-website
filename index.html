@@ -127,19 +127,19 @@
   .whole ol{list-style:none;margin:30px 0 26px}
   .whole li{border-top:1px solid var(--line);padding:14px 0}
   .whole li strong{display:block;font:400 clamp(23px,2vw,28px)/1.2 var(--display);color:var(--gold-light);margin-bottom:4px}
-  .whole table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
-  .whole caption{text-align:left;padding-bottom:12px}
-  .whole th,.whole td{border-top:1px solid var(--line);padding:13px 0;text-align:left;font-weight:400;font-size:19px}
-  .whole td{text-align:right;font:400 clamp(28px,2.6vw,38px)/1.1 var(--display);color:var(--gold-light)}
-  .whole .cta{margin-top:24px}
+  .whole .ask{font-size:19px;margin-bottom:22px}
   .whole .small{font-size:15px;margin-top:18px}
   @media (max-width:900px){.deal{grid-template-columns:minmax(0,1fr)}}
-  @media (max-width:560px){.line-up{grid-template-columns:repeat(3,minmax(0,1fr))}.whole .cta{width:100%}}
+  @media (max-width:560px){.line-up{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px clamp(32px,6vw,88px);align-items:start;padding-block:clamp(72px,8vw,120px)}
   .join h2{font-size:clamp(48px,6.4vw,92px);margin-bottom:10px}
   .join .batch{font-weight:600;color:var(--gold-light);margin-bottom:12px}
   .join .sub{font-size:19px;max-width:28em}
   .join .shot{height:460px;margin-top:40px}.join .lit{display:none}
+  .join .open{margin-top:28px}
+  .join:not(.shut) .open,.join:not(.shut) .tease,.join.shut .cart,.join.shut .side{display:none}
+  .join.shut .wrap{align-items:center}
+  .join .tease{height:min(560px,90vw);margin-top:0}
   .cart{background:var(--paper);color:var(--ink);border-radius:6px;padding:clamp(20px,3vw,40px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
   .cart h3{color:var(--ink)}
   .cart-item{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:20px;align-items:start;padding-bottom:22px;border-bottom:2px solid var(--gold)}
@@ -186,7 +186,7 @@
     .hero .shot .lit{left:calc(-1*clamp(20px,4vw,48px))}
     .story p{margin-top:28px}.story .cta{width:100%}
     .join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
-    .join .shot{display:none}
+    .join .side{display:none}
   }
   @media (max-width:760px){
     .pillars .wrap{grid-template-columns:minmax(0,1fr);gap:60px}
@@ -274,9 +274,8 @@
         <div class="pic "><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="Round stainless steel home tandoor" width="726" height="900" loading="lazy"></div>
         <div class="txt">
           <h3>Home tandoors</h3>
-          <p class="price">From $799</p>
           <p>A round stainless steel tandoor with a real clay pot inside, sized for the backyard and on wheels so it goes where the party is.</p>
-          <p class="pnote">Charcoal-fired. $25 delivery within 100 miles of Columbus; further away, priced by ZIP code.</p>
+          <p class="pnote">Charcoal-fired. You’ll see the price and delivery in the cart.</p>
           <a class="cta" href="#join">Pre-order now</a>
         </div>
       </div>
@@ -322,17 +321,26 @@
         <p>Opening a restaurant? We're looking into certification for a commercial model. <a href="#pricing" data-product="Commercial square tandoor">Leave your details</a> and we'll tell you if one becomes available.</p>
       </div>
       
-<div>
-        <table>
-          <caption>Round stainless steel tandoor, estimated price each*</caption>
-          <tr><th scope="row">6 to 7 tandoors</th><td>$699</td></tr>
-          <tr><th scope="row">8 to 9</th><td>$675</td></tr>
-          <tr><th scope="row">10 to 19</th><td>$665</td></tr>
-          <tr><th scope="row">20 to 29</th><td>$655</td></tr>
-          <tr><th scope="row">30 or more, by quote</th><td>about $645</td></tr>
-        </table>
-        <a class="cta" id="wsbtn" href="#pricing" data-product="Home round tandoor">Get my wholesale price</a>
-        <p class="small"><strong>*Prices can change at any time</strong> with freight, tariffs and exchange rates. They are estimates before delivery and tax, and your written quote sets the price. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
+      <div>
+        <p class="ask">Wholesale prices are by request only. Tell us how many you need and where they’re going, and we’ll email you a written quote.</p>
+        <form class="qf" id="wsform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink2">
+          <label>Name<input name="entry.677654624" required autocomplete="name"></label>
+          <label>Business name<input name="entry.1627820304" required autocomplete="organization"></label>
+          <label>Email<input name="entry.2017669193" type="email" required autocomplete="email"></label>
+          <label>Phone (optional)<input name="entry.1101337000" type="tel" autocomplete="tel"></label>
+          <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
+          <label>How many tandoors?<select id="ws_qty"><option data-q="6">6 to 7</option><option data-q="8">8 to 9</option><option data-q="10">10 to 19</option><option data-q="20">20 to 29</option><option data-q="30">30 or more</option></select></label>
+          <label>What do you do?<select id="ws_biz"><option>Caterer</option><option>Opening a restaurant</option><option>Running a restaurant</option><option>Shop or reseller</option><option>Something else</option></select></label>
+          <label>Where will they be used?<select id="ws_use"><option>Outdoors on charcoal</option><option>Indoors</option><option>I’m reselling them</option></select></label>
+          <label class="full">Has your health department approved this tandoor?<select id="ws_ok"><option>Not yet</option><option>Yes</option><option>Doesn’t apply to me</option></select></label>
+          <input type="hidden" name="entry.2014535693" value="United States">
+          <input type="hidden" name="entry.784951016" value="Home round tandoor">
+          <input type="hidden" id="ws_q" name="entry.355841303" value="6">
+          <input type="hidden" id="ws_msg" name="entry.1143454721">
+          <button type="submit">Request wholesale pricing</button>
+        </form>
+        <div class="thanks" id="wsthanks" role="status">Thank you. We’ve got your wholesale request and we’ll get back to you soon.</div>
+        <p class="small">Your written quote sets the price, delivery and tax. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
         <p class="small"><strong>For outdoor charcoal use. Not NSF certified or gas listed.</strong> Licensed food businesses, including caterers, need approval from their health and fire departments before buying. See our <a href="/terms.html">terms</a>.</p>
       </div>
     </div>
@@ -343,10 +351,12 @@
       <div>
         <p class="batch">Batch 1 · Only 4 tandoors · One per household</p>
         <h2>Pre-order now.</h2>
-        <p class="sub" id="cartsub">Pay $799 in full to secure your tandoor from our first batch. <strong>Payments open on <span class="js-payopen">1 January 2027</span>.</strong> Leave your details today and you'll get the payment link first.</p>
-        <div class="pic shot"><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
+        <p class="sub" id="cartsub">Pay in full to secure your tandoor from our first batch. <strong>Payments open on <span class="js-payopen">1 January 2027</span>.</strong> Leave your details today and you'll get the payment link first.</p>
+        <a class="cta open" href="#join">Pre-order now</a>
+        <div class="pic shot side"><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
       </div>
       <div>
+      <div class="pic shot tease"><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
       <form class="cart" id="cart" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink">
         <div class="cart-item">
           <img src="home.webp" alt="Gogi &amp; Co. home tandoor, round stainless steel" width="120" height="120">
@@ -466,7 +476,7 @@
     if(PAY_URL){
       btn.textContent='Pay now · $799';
       document.getElementById('payfine').textContent='Secure checkout by Stripe. We\'ll only email you about Gogi & Co.';
-      document.getElementById('cartsub').innerHTML='Pay $799 in full to secure your tandoor from our first batch.';
+      document.getElementById('cartsub').innerHTML='Pay in full to secure your tandoor from our first batch.';
     }
     document.getElementById('cart').addEventListener('submit',function(){
       document.getElementById('c_msg').value='PRE-ORDER CART | Home Tandoor x 1 | $799 + tax | '+document.getElementById('c_deliv').value+' | terms ticked | '+(PAY_URL?'sent to Stripe':'wants payment link (opens 1 Jan)');
@@ -480,12 +490,20 @@
   document.querySelectorAll('a[data-product]').forEach(function(a){
     a.addEventListener('click',function(){ var s=document.getElementById('q_product'); s.value=a.dataset.product; });
   });
-  // Wholesale button: start the pricing form at 6 and ask the questions we need answered before quoting.
-  document.getElementById('wsbtn').addEventListener('click',function(){
-    var q=document.getElementById('q_qty'), m=document.getElementById('q_msg');
-    if(+q.value<6) q.value=6;
-    if(!m.value.trim()) m.value="WHOLESALE\nWhat I do (caterer, shop, other): \nWhere it will be used (outdoors on charcoal, indoors, reselling): \nHealth department approval (yes, not yet, doesn't apply): ";
+  // Wholesale request: posts to the same Google Form as Get pricing, with the answers in the message.
+  document.getElementById('wsform').addEventListener('submit',function(){
+    var f=this, v=function(id){return document.getElementById(id).value;};
+    document.getElementById('ws_q').value=document.getElementById('ws_qty').selectedOptions[0].dataset.q;
+    document.getElementById('ws_msg').value='WHOLESALE | How many: '+v('ws_qty')+' | What they do: '+v('ws_biz')+' | Where used: '+v('ws_use')+' | Health department approval: '+v('ws_ok');
+    setTimeout(function(){ f.style.display='none'; document.getElementById('wsthanks').style.display='block'; },400);
   });
+  // The cart, with its prices, opens when someone hits Pre-order now. Without scripts it is simply visible.
+  (function(){
+    var j=document.getElementById('join'), open=function(){ j.classList.remove('shut'); };
+    if(location.hash!=='#join') j.classList.add('shut');
+    document.querySelectorAll('a[href="#join"]').forEach(function(a){ a.addEventListener('click',open); });
+    window.addEventListener('hashchange',function(){ if(location.hash==='#join') open(); });
+  })();
   document.getElementById('quoteform').addEventListener('submit',function(){
     var f=this;
     setTimeout(function(){ f.style.display='none'; document.getElementById('qnote').style.display='none'; document.getElementById('qthanks').style.display='block'; },400);
