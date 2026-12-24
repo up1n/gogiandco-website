@@ -362,7 +362,11 @@
     var near=document.querySelector('#c_deliv option[data-del=near]'); near.textContent='Within '+DELIVERY_SHORT+' · '+DELIVERY_FEE;
     document.querySelectorAll('.js-ship').forEach(function(e){e.textContent=SHIP_TEXT;});
     document.querySelectorAll('.js-payopen').forEach(function(e){e.textContent=PAY_OPENS;});
-    var PAY_URL='';
+    // Stripe link and the moment the Pay button switches on by itself: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
+    // Before then the cart keeps "Send me the payment link" (and Stripe shows the link as inactive anyway).
+    var PAY_LINK='https://buy.stripe.com/aFa14ngDn8X95RCcjvcwg00';
+    var PAY_OPENS_AT=Date.UTC(2027,0,1,5,0,0);
+    var PAY_URL=(PAY_LINK && Date.now()>=PAY_OPENS_AT)?PAY_LINK:'';
     var btn=document.getElementById('paybtn');
     if(PAY_URL){
       btn.textContent='Pay now · $799';
