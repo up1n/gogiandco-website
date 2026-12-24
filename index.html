@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Gogi &amp; Co. square commercial tandoor, round home tandoor, copper tandoor and clay pot on a dark background">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://gogiandco.com/share.jpg?v=3">
-<meta name="theme-color" content="#005c41">
+<meta name="theme-color" content="#0c0a07">
 <link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
@@ -25,9 +25,10 @@
   @font-face{font-family:Hind;font-weight:600;src:url(fonts/hind-600.woff2) format("woff2");font-display:swap}
   /* The whole look is set here. --panel, --line and --muted are also used by the chat button. */
   :root{
-    --bright:#009468; --base:#006c4d; --deep:#004f39; --panel:#005c42; --night:#003426;
+    --bright:#4a3613; --base:#1e170c; --deep:#0c0a07; --panel:#1d170d; --night:#050403;
+    --em-bright:#009468; --em:#006c4d; --em-deep:#00402f; /* emerald accent: pre-order section, copper and clay pot */
     --gold:#e8bd5f; --gold-light:#f9e3a4; --foil:linear-gradient(168deg,#fdedbb 8%,#ecc367 48%,#d6a240 88%);
-    --cream:#f8f3e3; --paper:#fffcf4; --ink:#14251d; --ink-soft:#4a5a51; --muted:#c3d3c8; --line:rgba(240,204,120,.42);
+    --cream:#f8f3e3; --paper:#fffcf4; --ink:#1b160c; --ink-soft:#585040; --muted:#c9bfa9; --line:rgba(240,204,120,.42);
     --glow:radial-gradient(ellipse 74% 62% at 50% 56%,#fff6d6 0,#fbe3a0 36%,#e9ba58 70%,#bd8730 100%);
     --display:Gloock,Georgia,serif;
   }
@@ -37,7 +38,7 @@
   img{display:block;max-width:100%;height:auto}
   a{color:inherit;text-underline-offset:3px}
   :focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}
-  .cart :focus-visible{outline-color:var(--base)}
+  .cart :focus-visible{outline-color:var(--em)}
   .wrap{max-width:1288px;margin:0 auto;padding-inline:clamp(20px,4vw,48px)}
   p{text-wrap:pretty}
   h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.04;text-wrap:balance}
@@ -53,7 +54,7 @@
   .pic{position:relative;isolation:isolate;overflow:hidden}
   .pic .lit{position:absolute;inset:0;z-index:-1;background:var(--glow)}
   .pic>.photo{width:100%;height:100%;object-fit:cover}
-  .dim .lit{background:radial-gradient(ellipse 70% 62% at 50% 58%,var(--bright),var(--panel) 85%)}
+  .dim .lit{background:radial-gradient(ellipse 70% 62% at 50% 58%,var(--em-bright),var(--em-deep) 88%)}
 
   .top{background:radial-gradient(ellipse 66% 88% at 74% 50%,var(--bright),var(--base) 56%,var(--deep) 100%)}
   header .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:96px}
@@ -114,10 +115,10 @@
   .custom a{white-space:nowrap;color:var(--gold-light);font-weight:600}
 
   form label{display:flex;flex-direction:column;gap:6px;font-size:16px;font-weight:600}
-  form input,form select,form textarea{width:100%;min-height:52px;padding:12px 14px;border:1px solid #8a968e;border-radius:4px;background:#fff;color:var(--ink);font:17px/1.4 Hind,system-ui,sans-serif}
+  form input,form select,form textarea{width:100%;min-height:52px;padding:12px 14px;border:1px solid #968d7c;border-radius:4px;background:#fff;color:var(--ink);font:17px/1.4 Hind,system-ui,sans-serif}
   form textarea{min-height:120px;resize:vertical}
   form .full{grid-column:1/-1}
-  .join{background:radial-gradient(ellipse 60% 70% at 24% 62%,var(--bright),var(--base) 46%,var(--deep))}
+  .join{background:radial-gradient(ellipse 60% 70% at 24% 62%,var(--em-bright),var(--em) 46%,var(--em-deep))}
   .whole{background:var(--night);border-top:1px solid var(--line)}
   .whole .wrap{padding-block:clamp(72px,8vw,120px)}
   .line-up{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,2vw,28px);padding:clamp(20px,3vw,40px) clamp(16px,4vw,56px);background:var(--glow);border-radius:6px;margin-bottom:clamp(40px,5vw,72px)}
@@ -154,7 +155,7 @@
   .cart-tax{font-size:15px;line-height:1.5;color:var(--ink-soft);margin-top:6px}
   .cart-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px 0 20px}
   .cart .agree{flex-direction:row;gap:12px;align-items:flex-start;font-size:16px;font-weight:400;line-height:1.5;margin-bottom:22px}
-  .agree input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--base)}
+  .agree input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--em)}
   .cart button{width:100%;min-height:60px;font-size:20px}
   .fine,.asterisk{font-size:15px;line-height:1.5;color:var(--ink-soft);margin-top:14px}
   .thanks{display:none;font:400 30px/1.25 var(--display);color:var(--gold-light)}
