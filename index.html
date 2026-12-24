@@ -273,8 +273,8 @@
           <label>Phone<input name="entry.1101337000" type="tel" required autocomplete="tel"></label>
           <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
           <label class="full">Delivery<select id="c_deliv">
-            <option data-del="near">Within 100 miles of Columbus, Ohio ($65 flat)</option>
-            <option data-del="far">Further away (we quote by ZIP code first)</option>
+            <option data-del="near">Within 100 mi of Columbus · $65</option>
+            <option data-del="far">Further away · quote by ZIP</option>
           </select></label>
         </div>
         <input type="hidden" name="entry.1627820304" value="PRE-ORDER (cart)">
@@ -311,9 +311,10 @@
     var PAY_OPENS='1 January 2027';
     var DELIVERY_FEE='$65';                       // flat fee inside the delivery area
     var DELIVERY_AREA='100 miles of Columbus, Ohio';
+    var DELIVERY_SHORT='100 mi of Columbus';
     document.querySelectorAll('.js-delfee').forEach(function(e){e.textContent=DELIVERY_FEE;});
     document.querySelectorAll('.js-delarea').forEach(function(e){e.textContent=DELIVERY_AREA;});
-    var near=document.querySelector('#c_deliv option[data-del=near]'); near.textContent='Within '+DELIVERY_AREA+' ('+DELIVERY_FEE+' flat)';
+    var near=document.querySelector('#c_deliv option[data-del=near]'); near.textContent='Within '+DELIVERY_SHORT+' · '+DELIVERY_FEE;
     document.querySelectorAll('.js-ship').forEach(function(e){e.textContent=SHIP_TEXT;});
     document.querySelectorAll('.js-payopen').forEach(function(e){e.textContent=PAY_OPENS;});
     var PAY_URL='';
