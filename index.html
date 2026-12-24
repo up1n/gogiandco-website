@@ -242,7 +242,7 @@
           <div class="ci-body">
             <h3>Gogi &amp; Co. Home Tandoor</h3>
             <p class="ci-spec">Round stainless steel, 18 x 24 in, terracotta clay pot, insulated, on wheels. Includes 2 skewers and a roti pusher. For charcoal use.</p>
-            <p class="ci-ship"><span class="js-ship">Estimated ship time 10 weeks</span>*</p>
+            <p class="ci-ship"><span class="js-ship">Ships within 90 days</span>*</p>
           </div>
           <div class="ci-price">
             <span class="unit">$799</span>
@@ -273,7 +273,7 @@
         <label class="agree"><input type="checkbox" id="c_agree" required><span>I have read the <a href="/preorder-terms.html" target="_blank" rel="noopener">pre-order terms</a>. I understand the price is $799 paid in full (plus tax where it applies), one tandoor per household, and that all sales are final: if I cancel before my tandoor leaves India, Gogi &amp; Co. keeps $200 plus costs already paid.</span></label>
         <button type="submit" id="paybtn">Send me the payment link</button>
         <p class="fine" id="payfine">No payment is taken today. We'll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
-        <p class="asterisk">*An estimate, not a guarantee. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it slips, you choose to wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
+        <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
       <div class="thanks" id="thanks">Thank you. You're on the Batch 1 list. Payments open on <span class="js-payopen">1 January 2027</span> and you'll get the payment link first. No payment has been taken.</div>
     </div>
@@ -294,7 +294,7 @@
   // becomes "Pay now" and the buyer goes on to Stripe after the order is logged.
   (function(){
     // EASY SWAPS (one place): delivery line, payment opening date, Stripe link.
-    var SHIP_TEXT='Estimated ship time 10 weeks';
+    var SHIP_TEXT='Ships within 90 days';
     var PAY_OPENS='1 January 2027';
     document.querySelectorAll('.js-ship').forEach(function(e){e.textContent=SHIP_TEXT;});
     document.querySelectorAll('.js-payopen').forEach(function(e){e.textContent=PAY_OPENS;});
