@@ -60,6 +60,21 @@
   .card p.pnote{font-size:13px;color:var(--muted);margin-top:8px}
   .card a{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
   .copper{text-align:center;color:var(--muted);padding-bottom:64px;margin-top:-24px}
+  .wholesale{padding:88px 0;border-top:1px solid var(--line);background:var(--panel)}
+  .wholesale .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:start}
+  .wholesale h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,4.5vw,48px);font-weight:600;line-height:1.1;margin:12px 0 14px}
+  .wholesale p,.wholesale li{color:#cfc6b4}
+  .wholesale ol{margin:22px 0 0 20px}
+  .wholesale li{padding-left:6px;margin-bottom:10px}
+  .wholesale li::marker{color:var(--gold)}
+  .wholesale li strong{color:var(--cream)}
+  .wholesale table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
+  .wholesale caption{text-align:left;color:var(--muted);font-size:14px;padding-bottom:8px}
+  .wholesale th,.wholesale td{border-top:1px solid var(--line);padding:11px 0;text-align:left;font-weight:400}
+  .wholesale td{text-align:right;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;line-height:1.15;color:var(--gold-light)}
+  .wholesale .cta{margin-top:22px}
+  .wholesale .small{font-size:13px;color:#b9b09d;margin-top:18px}
+  @media (max-width:820px){.wholesale .wrap{grid-template-columns:minmax(0,1fr);gap:36px}}
   .quote{padding:88px 0;border-top:1px solid var(--line)}
   .quote h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,4.5vw,48px);font-weight:600;line-height:1.1;margin:12px 0 10px}
   .quote p.sub{color:#cfc6b4;margin-bottom:28px;max-width:40em}
@@ -179,6 +194,35 @@
 
   <p class="wrap copper">Custom builds are also available on request. <a href="#pricing" data-product="Custom build">Get pricing</a>.</p>
 
+  <section class="wholesale" id="wholesale">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Wholesale</div>
+        <h2>One less job.</h2>
+        <p>You've got a menu to write, staff to find and a van that won't start. Leave the tandoors to us. We deal with the maker in India, the shipping and the customs paperwork. Wholesale starts at 6, not 100.</p>
+        <ol>
+          <li><strong>Tell us how many.</strong> Asking for a price is free.</li>
+          <li><strong>Pay half to order.</strong> We start once you've agreed your written quote.</li>
+          <li><strong>It reaches the US.</strong> You pay the rest, and we arrange delivery.</li>
+        </ol>
+        <p style="margin-top:20px">Opening a restaurant? We're looking into certification for a commercial model. <a href="#pricing" data-product="Commercial square tandoor">Leave your details</a> and we'll tell you if one becomes available.</p>
+      </div>
+      <div>
+        <table>
+          <caption>Round stainless steel tandoor, estimated price each*</caption>
+          <tr><th scope="row">6 to 7 tandoors</th><td>$699</td></tr>
+          <tr><th scope="row">8 to 9</th><td>$675</td></tr>
+          <tr><th scope="row">10 to 19</th><td>$665</td></tr>
+          <tr><th scope="row">20 to 29</th><td>$655</td></tr>
+          <tr><th scope="row">30 or more, by quote</th><td>about $645</td></tr>
+        </table>
+        <a class="cta" id="wsbtn" href="#pricing" data-product="Home round tandoor">Get my wholesale price</a>
+        <p class="small"><strong>*Prices can change at any time</strong> with freight, tariffs and exchange rates. They are estimates before delivery and tax, and your written quote sets the price. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
+        <p class="small"><strong>For outdoor charcoal use. Not NSF certified or gas listed.</strong> Licensed food businesses, including caterers, need approval from their health and fire departments before buying. See our <a href="/terms.html">terms</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="quote" id="pricing">
     <div class="wrap">
       <div class="eyebrow">Get pricing</div>
@@ -238,6 +282,12 @@
   });
   document.querySelectorAll('a[data-product]').forEach(function(a){
     a.addEventListener('click',function(){ var s=document.getElementById('q_product'); s.value=a.dataset.product; });
+  });
+  // Wholesale button: start the pricing form at 6 and ask the questions we need answered before quoting.
+  document.getElementById('wsbtn').addEventListener('click',function(){
+    var q=document.getElementById('q_qty'), m=document.getElementById('q_msg');
+    if(+q.value<6) q.value=6;
+    if(!m.value.trim()) m.value="WHOLESALE\nWhat I do (caterer, shop, other): \nWhere it will be used (outdoors on charcoal, indoors, reselling): \nHealth department approval (yes, not yet, doesn't apply): ";
   });
   document.getElementById('quoteform').addEventListener('submit',function(){
     var f=this;
