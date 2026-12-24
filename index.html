@@ -264,7 +264,7 @@
           </div>
         </div>
         <div class="cart-total"><span>Subtotal</span><strong id="subtotal">$799</strong></div>
-        <p class="cart-tax">Delivery only. <span class="js-delfee">Free</span> delivery within <span class="js-delarea">100 miles of Columbus, Ohio</span>. Further away, we'll quote delivery to your ZIP code before you pay. Ohio sales tax added where it applies.</p>
+        <p class="cart-tax">Delivery only. <span class="js-delfee">$25</span> flat delivery within <span class="js-delarea">100 miles of Columbus, Ohio</span>. Further away, we'll quote delivery to your ZIP code before you pay. Ohio sales tax added where it applies.</p>
         <p class="cart-tax">Only 4 tandoors in this batch. Freight and tariffs keep moving, so later batches may cost more.</p>
 
         <div class="cart-details">
@@ -273,7 +273,7 @@
           <label>Phone<input name="entry.1101337000" type="tel" required autocomplete="tel"></label>
           <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
           <label class="full">Delivery<select id="c_deliv">
-            <option data-del="near">Within 100 mi of Columbus · Free</option>
+            <option data-del="near">Within 100 mi of Columbus · $25</option>
             <option data-del="far">Further away · quote by ZIP</option>
           </select></label>
         </div>
@@ -309,7 +309,7 @@
     // EASY SWAPS (one place): delivery line, payment opening date, Stripe link.
     var SHIP_TEXT='Ships within 90 days';
     var PAY_OPENS='1 January 2027';
-    var DELIVERY_FEE='Free';                      // inside the delivery area; for a fee use e.g. '$65 flat'
+    var DELIVERY_FEE='$25';                       // flat fee inside the delivery area
     var DELIVERY_AREA='100 miles of Columbus, Ohio';
     var DELIVERY_SHORT='100 mi of Columbus';
     document.querySelectorAll('.js-delfee').forEach(function(e){e.textContent=DELIVERY_FEE;});
