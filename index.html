@@ -363,10 +363,13 @@
     document.querySelectorAll('.js-ship').forEach(function(e){e.textContent=SHIP_TEXT;});
     document.querySelectorAll('.js-payopen').forEach(function(e){e.textContent=PAY_OPENS;});
     // Stripe link and the moment the Pay button switches on by itself: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
-    // Before then the cart keeps "Send me the payment link" (and Stripe shows the link as inactive anyway).
+    // Before then, or while PAY_LIVE is false, the cart keeps "Send me the payment link".
     var PAY_LINK='https://buy.stripe.com/aFa14ngDn8X95RCcjvcwg00';
     var PAY_OPENS_AT=Date.UTC(2027,0,1,5,0,0);
-    var PAY_URL=(PAY_LINK && Date.now()>=PAY_OPENS_AT)?PAY_LINK:'';
+    // PAY_LIVE flips to true only after the Stripe link has been switched on and checked (so buyers never
+    // hit an inactive link). The time check stops the button showing early even if it is flipped ahead of time.
+    var PAY_LIVE=false;
+    var PAY_URL=(PAY_LIVE && PAY_LINK && Date.now()>=PAY_OPENS_AT)?PAY_LINK:'';
     var btn=document.getElementById('paybtn');
     if(PAY_URL){
       btn.textContent='Pay now · $799';
