@@ -766,7 +766,7 @@
       update(); var st=state;
       var zone=st.z===null?'no ZIP':(st.z<0?(st.reg?st.reg.toUpperCase()+' (CUSTOM DELIVERY QUOTE)':st.outOH?'OUTSIDE OHIO (CUSTOM DELIVERY QUOTE)':'over 650 mi (CUSTOM DELIVERY QUOTE)'):ZONES[st.z].name);
       var next={link:'wants payment link (opens 1 Jan)',stripe:'sent to Stripe',invoice:'SEND STRIPE INVOICE',quote:'NEEDS QUOTE before payment'}[st.mode];
-      $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+(st.q>=6?'6+: before invoicing, ask if food business + health dept approval | ':'')+(st.overBatch?'OVER BATCH ('+BATCH_LEFT+' left): next-batch date first | ':'')+next;
+      $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+(st.q>=6?'6+: BEFORE INVOICE ask if food business + health dept approval | ':'')+(st.overBatch?'OVER BATCH ('+BATCH_LEFT+' left): next-batch date first | ':'')+next;
       var f=this, email=f.querySelector('input[type=email]').value;
       setTimeout(function(){
         if(st.mode==='stripe'){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
