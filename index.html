@@ -847,6 +847,8 @@
       var m=$('q_msg'), v=m.value.trim();
       // The lead sweep and the thank-you email recognise "WHOLESALE | How many".
       if(!$('q_six').hidden) m.value='WHOLESALE | How many: '+qty.value+' | What they do: '+$('ws_biz').value+' | Where used: '+$('ws_use').value+' | Health department approval: '+$('ws_ok').value+(v?' | Message: '+v:'');
+      // Questions carry their own mark, so the dashboard and the sweep don't count them as price requests.
+      if(about.value==='Just a question'){ $('q_biz').disabled=false; $('q_biz').value='QUESTION (website)'; m.value='QUESTION | '+v; }
       setTimeout(function(){ form.style.display='none'; $('qnote').style.display='none'; $('qthanks').style.display='block'; },400);
     });
   })();
