@@ -507,7 +507,7 @@
         <div class="cart-total"><span>Delivery <small id="c_zone">(enter your ZIP code)</small></span><strong id="c_delfee">&ndash;</strong></div>
         <div class="cart-total grand"><span>Total before tax</span><strong id="c_total">&ndash;</strong></div>
         <p class="cart-tax" id="c_batch" style="display:none;font-weight:600"></p>
-        <p class="cart-tax" id="c_note">Delivery only, no pickup. *Outside our flat rates, delivery price and timing are confirmed in your custom quote before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later batches may cost more.</p>
+        <p class="cart-tax" id="c_note">Delivery only, no pickup. Orders of 2 or more are paid by invoice, and we confirm stock and the ship date before you pay.* *Outside our flat rates, delivery price and timing are confirmed in your custom quote before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later batches may cost more.</p>
 
         <div class="cart-details">
           <label>Full name<input name="entry.677654624" required autocomplete="name"></label>
@@ -664,7 +664,7 @@
     var ZONES=[{to:100,fee:25,name:'within 100 miles of Columbus'},
                {to:650,fee:250,name:'over 100 miles, flat rate'}];
     var OHIO_ONLY=true;      // own-truck delivery outside Ohio may need sales tax registration there: quote only until checked
-    var BATCH_LEFT=4;        // tandoors left in the batch now on its way; bigger orders get a dated quote for the next batch
+    var BATCH_LEFT=999;      // no cap: orders over 1 are paid by invoice, so stock and ship date are confirmed first
     var PER_TRIP=9999;       // one delivery fee per order
     var STRIPE_ZONE1_QTY1=true; // only this order type can use the payment link
     // Stripe link and the moment payments may open: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
