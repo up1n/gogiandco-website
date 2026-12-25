@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gogi &amp; Co. | Grill’s got company</title>
-<meta name="description" content="Gogi &amp; Co. tandoors for the backyard, caterers and events, plus replacement clay pots. Pre-order now.">
+<title>Home Tandoor Ovens for Your Backyard | Gogi &amp; Co.</title>
+<meta name="description" content="Steel and copper tandoor ovens with a real clay pot, for backyards, caterers and events in the US. Naan, roti and kebabs at home. Pre-order yours.">
 <link rel="canonical" href="https://gogiandco.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gogi &amp; Co.">
@@ -18,6 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://gogiandco.com/share.jpg?v=3">
 <meta name="theme-color" content="#0c0a07">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"OnlineStore","@id":"https://gogiandco.com/#store","name":"Gogi & Co.","legalName":"Gogi & Co. LLC","url":"https://gogiandco.com/","image":"https://gogiandco.com/share.jpg","email":"order@gogiandco.com","telephone":"+1-972-370-4926","description":"Tandoor ovens for backyards, caterers and events, and replacement clay pots.","sameAs":["https://www.facebook.com/gogiandco","https://www.instagram.com/gogiandco.us/"]},{"@type":"WebSite","url":"https://gogiandco.com/","name":"Gogi & Co.","publisher":{"@id":"https://gogiandco.com/#store"}}]}</script>
 <link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
@@ -33,7 +34,7 @@
     --display:Gloock,Georgia,serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-  html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+  html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
   body{background:var(--deep);color:var(--cream);font:16px/1.6 Hind,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
   img{display:block;max-width:100%;height:auto}
   a{color:inherit;text-underline-offset:3px}
@@ -57,6 +58,11 @@
   .dim .lit{background:radial-gradient(ellipse 70% 62% at 50% 58%,var(--em-bright),var(--em-deep) 88%)}
 
   .top{background:radial-gradient(ellipse 66% 88% at 74% 50%,var(--bright),var(--base) 56%,var(--deep) 100%)}
+  .top{padding-top:76px}
+  header{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s,box-shadow .3s}
+  header.solid{background:rgba(12,10,7,.94);box-shadow:0 1px 0 var(--line)}
+  nav a:not(.cta){box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .25s}
+  nav a.here{box-shadow:inset 0 -2px 0 var(--gold);color:var(--gold-light)}
   header .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:76px}
   /* LOGO SLOT: plain name for now. Replace the contents of .logo with the final logo file. */
   .logo{font:400 25px/1 var(--display);letter-spacing:.03em;color:var(--gold);text-decoration:none;white-space:nowrap}
@@ -85,11 +91,53 @@
   .pillars h3{margin-bottom:6px}
   .pillars p{color:var(--cream)}
   
-  .only{background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503;text-align:center}
   .from{font:400 19px/1.25 var(--display);margin:6px 0 10px}
-  .only .wrap{padding-block:clamp(44px,4.6vw,64px)}
-  .only h2{background:none;color:#1d1503;font-size:clamp(30px,3.4vw,46px);line-height:1.05;margin:0 auto 10px}
-  .only p{font-size:17px;max-width:38em;margin:0 auto}
+  .only{background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503}
+  .only .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px clamp(32px,5vw,72px);align-items:center;padding-block:clamp(48px,5vw,76px)}
+  .only h2{background:none;color:#1d1503;font-size:clamp(30px,3.4vw,46px);line-height:1.05;margin-bottom:8px}
+  .parts{list-style:none;margin-top:20px;border-bottom:1px solid rgba(29,21,3,.35)}
+  .part{border-top:1px solid rgba(29,21,3,.35)}
+  .part button{width:100%;justify-content:space-between;min-height:48px;padding:10px 2px;background:none;color:inherit;font:400 20px/1.2 var(--display);text-align:left}
+  .part p{padding:0 40px 14px 2px}
+  .js .part button::after{content:"+";font:400 24px/1 Hind,sans-serif}
+  .js .part.on button::after{content:"\2013"}
+  .js .part p{display:none}.js .part.on p{display:block;animation:ease .35s}
+  @keyframes ease{from{opacity:0;transform:translateY(-6px)}}
+  .explore{height:clamp(400px,36vw,500px);border-radius:6px;background:radial-gradient(ellipse 80% 70% at 50% 60%,#5b4217,#1d1509 70%,#0f0b05)}
+  .stage{position:absolute;inset:0;transform:scale(var(--z,1));transition:transform .7s cubic-bezier(.3,.7,.2,1),transform-origin .7s}
+  .dots{position:absolute;left:50%;bottom:7%;height:82%;aspect-ratio:726/900;transform:translateX(-50%)}
+  .dot{position:absolute;width:32px;height:32px;min-height:0;padding:0;margin:-16px 0 0 -16px;border-radius:50%;font-size:15px;transform:scale(calc(1/var(--z,1)));box-shadow:0 0 0 4px rgba(249,227,164,.35),0 2px 10px rgba(0,0,0,.5);transition:transform .7s,box-shadow .2s}
+  .dot::before{content:"";position:absolute;inset:-7px}
+  .dot[hidden]{display:none}
+  .dot.on{background:#1d1503;color:var(--gold-light);box-shadow:0 0 0 3px var(--gold-light)}
+
+  /* the tandoor with a lid that comes off */
+  span.unit{display:block;aspect-ratio:726/900}
+  .unit img{position:absolute;left:0;top:0;width:100%}
+  .explore .unit{position:absolute;left:50%;bottom:7%;height:82%;transform:translateX(-50%)}
+  .explore .floor{position:absolute;left:18%;right:18%;bottom:4.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
+  .lid{transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .35s .35s}
+  .lift .lid{transform:translate(4%,-26%) rotate(5deg)}
+  .open .lid{transform:translate(34%,-62%) rotate(16deg);opacity:0}
+  .glow{position:absolute;left:22%;right:22.5%;top:9.5%;height:15.5%;border-radius:50%;background:radial-gradient(ellipse at 50% 78%,rgba(255,196,84,.95),rgba(255,112,26,.7) 45%,rgba(160,40,0,0) 78%);mix-blend-mode:screen;opacity:0;transition:opacity .8s}
+  .open .glow{opacity:1;animation:flick 2.6s .8s infinite alternate}
+  @keyframes flick{0%{opacity:.95}35%{opacity:.7}60%{opacity:1}100%{opacity:.8}}
+  .dusk{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 60% 46% at 50% 22%,#8a4a12,#2a190a 62%,#120c06);opacity:0;transition:opacity .9s}
+  .open .dusk{opacity:1}
+  .shot canvas,.explore canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .lidbtn{position:absolute;left:14px;top:14px;min-height:44px;padding:8px 16px;background:rgba(18,12,6,.86);color:var(--gold-light);font-size:15px}
+  .lidbtn[hidden]{display:none}
+  .js .hero .unit{cursor:pointer;translate:calc(var(--px,0)*-10px) calc(var(--py,0)*-6px);transition:translate .25s ease-out}
+  .js .hero .lit{background-position:calc(50% + var(--px,0)*60px) calc(50% + var(--py,0)*40px);background-size:125% 125%}
+
+  /* movement: only when motion.js runs and the visitor allows motion */
+  .rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--d,0ms),transform .7s var(--d,0ms) cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  @media (hover:hover){
+    .pillars .photo,.pillars .mouth,.card .unit,.card .cu{transition:scale .5s}
+    .pillars .pic:hover>*:not(.lit),.card:hover .pic>*:not(.lit):not(.floor){scale:1.05}
+    .card{transition:border-color .3s,box-shadow .3s}.card:hover{border-color:var(--gold);box-shadow:0 14px 40px rgba(232,189,95,.14)}
+  }
 
   .range{background:radial-gradient(ellipse 80% 50% at 50% 30%,var(--base),var(--deep))}
   .range .wrap{padding-block:clamp(48px,5vw,76px)}
@@ -113,6 +161,53 @@
   .wide .pot{width:62%}
   .custom{text-align:center;margin-top:28px}
   .custom a{white-space:nowrap;color:var(--gold-light);font-weight:600}
+
+  .ctas{display:flex;flex-wrap:wrap;gap:12px}
+  [hidden]{display:none!important}
+  .pnote{font-size:14px;color:var(--muted)}
+  .see{background:radial-gradient(ellipse 56% 80% at 72% 56%,var(--bright),var(--base) 60%,var(--deep))}
+  .see .wrap,.finder .wrap,.faq .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px clamp(32px,5vw,64px);align-items:center;padding-block:clamp(48px,5vw,76px)}
+  .see h2,.finder h2,.faq h2{margin-bottom:8px}
+  .see button{margin-top:22px}.see .pnote{margin-top:22px}
+  .qr{display:flex;align-items:center;gap:16px;margin-top:22px}.qr img{flex:none;border-radius:4px}
+  .model{position:relative;height:clamp(360px,34vw,460px)}
+  .model img,.model model-viewer{position:absolute;inset:0;width:100%;height:100%}
+  .model img{object-fit:contain;transition:opacity .4s}.model.ready img{opacity:0}
+  .model model-viewer{opacity:0;transition:opacity .4s;cursor:grab;--poster-color:transparent}.model.ready model-viewer{opacity:1}
+
+  .finder{background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503}
+  .finder h2{background:none;color:#1d1503;font-size:clamp(30px,3.4vw,46px)}
+  .finder .wrap{align-items:start}
+  .fbox{background:var(--paper);color:var(--ink);border-radius:6px;padding:clamp(20px,2.4vw,32px);box-shadow:0 18px 44px rgba(70,44,0,.25)}
+  .fbox h3{color:var(--ink);outline:none}
+  .fbox :focus-visible{outline-color:var(--em)}
+  .fbar{height:6px;border-radius:3px;background:#e9dfc6;overflow:hidden}.fbar span{display:block;height:100%;background:var(--em);transition:width .4s}
+  .fcount{font-size:14px;color:var(--ink-soft);margin:14px 0 4px}
+  .fopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+  .fopt{min-height:62px;background:#fff;box-shadow:inset 0 0 0 1.5px #b9a77e;font-size:17px}
+  .fopt:hover{box-shadow:inset 0 0 0 2px var(--em)}
+  .fopt[aria-pressed=true]{background:var(--em);color:#fff;box-shadow:none}
+  .ffoot{display:flex;justify-content:space-between;align-items:center;min-height:46px}.ffoot button:last-child:not(.fback){margin-left:auto}
+  .fback{background:none;color:var(--ink-soft);padding-inline:0;text-decoration:underline;text-underline-offset:3px}
+  .fmatch{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:24px;align-items:center}
+  .fmatch img{width:100%;height:190px;object-fit:contain;padding:12px;background:radial-gradient(#ffeeb4,#e8bd5f);border-radius:4px}
+  .fmatch .fcount{margin-top:0}.fmatch h3{margin-bottom:8px}.fmatch .cta{margin-top:16px}#fwhole{margin-top:8px}
+  .fbox .ask{margin:22px 0 16px;padding-top:20px;border-top:1px solid #dccfae;font-weight:600}
+  .fbox .agree{flex-direction:row;gap:12px;align-items:flex-start;font-weight:400}
+  .fbox .pnote{color:var(--ink-soft)}.fbox .thanks{color:var(--em);margin-top:22px}
+  #fagain{margin-top:10px}
+
+  .join .how{display:grid;align-items:start;padding-block:0 clamp(48px,5vw,76px)}
+  .how h3{padding-top:20px;border-top:1px solid rgba(249,227,164,.45)}
+  .how ul,.how ol{padding-left:1.2em;margin-top:8px}.how li{margin-top:6px}
+
+  .faq{background:var(--deep)}
+  .faq .wrap{align-items:start}
+  .faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
+  .faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:10px 2px;cursor:pointer;list-style:none;font:400 19px/1.25 var(--display);color:var(--gold-light)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font:400 24px/1 Hind,sans-serif}.faq [open] summary::after{content:"\2013"}
+  .faq details p{padding:0 40px 16px 2px}
 
   form label{display:flex;flex-direction:column;gap:5px;font-size:15px;font-weight:600}
   form input,form select,form textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid #968d7c;border-radius:4px;background:#fff;color:var(--ink);font:16px/1.4 Hind,system-ui,sans-serif}
@@ -155,7 +250,7 @@
   .cart-tax{font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:6px}
   .cart-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 16px}
   .cart .agree{flex-direction:row;gap:12px;align-items:flex-start;font-size:15px;font-weight:400;line-height:1.5;margin-bottom:18px}
-  .agree input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--em)}
+  .qf .agree{flex-direction:row}.agree input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--em)}
   .cart button{width:100%;min-height:50px;font-size:17px}
   .fine,.asterisk{font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:14px}
   .thanks{display:none;font:400 23px/1.25 var(--display);color:var(--gold-light)}
@@ -175,7 +270,8 @@
 
   @media (max-width:900px){
     nav a:not(.cta){display:none}
-    header .wrap{min-height:66px}
+    header .wrap{min-height:66px}.top{padding-top:66px}
+    .only .wrap{grid-template-columns:minmax(0,1fr)}.explore{height:min(104vw,440px)}
     .logo{font-size:23px}
     nav .cta{min-height:44px;padding:8px 16px;font-size:15px}
     .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-block:8px 44px}
@@ -183,10 +279,13 @@
     .hero h1{font-size:clamp(38px,12vw,68px);margin-top:4px}
     .subline{margin-top:8px;font-size:clamp(17px,4.7vw,22px)}
     .hero .shot{height:min(74vw,400px);margin-top:20px}
+    .hero .shot .unit{left:57%}.hero .shot .floor{left:21%;right:7%}
     .hero .shot .lit{inset-inline:calc(-1*clamp(20px,4vw,48px));border-radius:0}
     .story p{margin-top:22px}.story .cta{width:100%}
     .join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
     .join .side{display:none}
+    .see .wrap,.finder .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr)}
+    .see .model{height:min(88vw,420px)}.see button,.ctas .cta{width:100%}
   }
   @media (max-width:760px){
     .pillars .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
@@ -203,12 +302,14 @@
     .cart-item img{width:84px;height:100px}
     .ci-price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}
     .cart-details,.qf{grid-template-columns:minmax(0,1fr)}
+    .fmatch{grid-template-columns:minmax(0,1fr)}.fmatch .cta{width:100%}
+    .fopt{padding-inline:12px;font-size:16px}
     .qf button{width:100%}
   }
   .chatbox{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:270px}
   .chatbox .chatbtn{order:2;min-height:44px;padding:8px 20px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   .chatnote{order:1;font-size:14px;line-height:1.45;color:var(--cream);background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:4px}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -221,6 +322,7 @@
       <a href="#range">The range</a>
       <a href="#wholesale">Wholesale</a>
       <a href="#why">How it&rsquo;s made</a>
+      <a href="#questions">Questions</a>
       <a href="#pricing">Get pricing</a>
       <a class="cta" href="#join">Pre-order now</a>
     </nav>
@@ -233,10 +335,10 @@
         <h1>Grill’s got company.</h1>
         <p class="subline">Tandoori paratha isn’t rocket science.</p>
       </div>
-      <div class="pic shot"><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" fetchpriority="high"></div>
+      <div class="pic shot"><span class="lit"></span><span class="dusk"></span><span class="floor"></span><span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" fetchpriority="high"><span class="glow"></span><img class="lid" src="home-lid.webp" alt="" width="726" height="250"></span><canvas aria-hidden="true"></canvas><button type="button" class="lidbtn" hidden>Take the lid off</button></div>
       <div class="story">
         <p>Gogi &amp; Co. brings the tandoor home. We want everyone, not just restaurants and not just Indian families, to cook real tandoor food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
-        <a class="cta" href="#join">Pre-order now</a>
+        <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor</a></div>
       </div>
   </section>
 </div>
@@ -260,14 +362,33 @@
   </div></section>
 
   <section class="only" id="why">
-    
     <div class="wrap">
-      <h2>This is a proper tandoor.</h2>
+      <div class="pic explore"><span class="dusk"></span><span class="stage"><span class="floor"></span><span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" loading="lazy"><span class="glow"></span><img class="lid" src="home-lid.webp" alt="" width="726" height="250" loading="lazy"></span><span class="dots"><button type="button" class="dot" data-part="lid" data-zoom="1.35" style="left:33%;top:15.5%" aria-label="The lid" hidden>1</button><button type="button" class="dot" data-part="pot" data-zoom="1.35" style="left:60.5%;top:19.5%" aria-label="The clay pot" hidden>2</button><button type="button" class="dot" data-part="body" data-zoom="1" style="left:50%;top:58%" aria-label="The body" hidden>3</button><button type="button" class="dot" data-part="handles" data-zoom="1.45" style="left:95.5%;top:47%" aria-label="The side handles" hidden>4</button><button type="button" class="dot" data-part="door" data-zoom="1.5" style="left:50%;top:91%" aria-label="The charcoal door" hidden>5</button></span></span><canvas aria-hidden="true"></canvas></div>
       <div>
+        <h2>This is a proper tandoor.</h2>
         <p>No drop-shipping, no shortcuts. Every Gogi &amp; Co. tandoor is hand-built in India by craftsmen who&rsquo;ve been doing this for years, and they take pride in every one.</p>
+        <ol class="parts">
+          <li class="part" data-part="lid"><button type="button">The lid</button><p>Steel, with a handle on top. Take it off to cook, put it back on to hold the heat.</p></li>
+          <li class="part" data-part="pot"><button type="button">The clay pot</button><p>A real terracotta pot inside. Roti and paratha cook on its hot wall.</p></li>
+          <li class="part" data-part="body"><button type="button">The body</button><p>Round stainless steel, insulated, on wheels, and built by hand in India.</p></li>
+          <li class="part" data-part="handles"><button type="button">The side handles</button><p>One on each side, for moving it once it has cooled down.</p></li>
+          <li class="part" data-part="door"><button type="button">The charcoal door</button><p>Opens at the bottom, to let air in and clear the ash out.</p></li>
+        </ol>
       </div>
     </div>
   </section>
+
+  <section class="see" id="see"><div class="wrap">
+    <div>
+      <h2>See it in your backyard.</h2>
+      <p>Turn the tandoor around, then stand it on your own patio through your phone’s camera to see how it fits.</p>
+      <button type="button" id="arbtn" hidden>See it in your backyard</button>
+      <div class="qr" id="qr" hidden><img src="qr-see.svg" alt="QR code that opens this page on your phone" width="116" height="116"><p>Point your phone’s camera at this code, then tap “See it in your backyard”.</p></div>
+      <p id="arnote" role="status" hidden></p>
+      <p class="pnote">This is a 3D model, not a photo. About 18 in wide and 24 in tall; size and details are approximate.</p>
+    </div>
+    <div class="model" id="model"><img src="tandoor-3d.webp" alt="3D model of the round steel home tandoor" width="900" height="900" loading="lazy"></div>
+  </div></section>
 
   <section class="range" id="range"><div class="wrap">
     <h2>For the backyard, the caterer and the tandoor you already own.</h2>
@@ -311,41 +432,41 @@
     <p class="custom">Custom builds are also available on request. <a href="#pricing" data-product="Custom build">Get pricing</a>.</p>
   </div></section>
 
-  <section class="whole" id="wholesale"><div class="wrap">
-    <div class="line-up" role="img" aria-label="A row of round steel tandoors"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
-    <div class="deal">
-<div>
-        <h2>One less job.</h2>
-        <p>You've got a menu to write, staff to find and a van that won't start. Leave the tandoors to us. We deal with the maker in India, the shipping and the customs paperwork. Wholesale starts at 6, not 100.</p>
-        <ol>
-          <li><strong>Tell us how many.</strong> Asking for a price is free.</li>
-          <li><strong>Pay half to order.</strong> We start once you've agreed your written quote.</li>
-          <li><strong>It reaches the US.</strong> You pay the rest, and we arrange delivery.</li>
-        </ol>
-        <p>Opening a restaurant? We're looking into certification for a commercial model. <a href="#pricing" data-product="Commercial square tandoor">Leave your details</a> and we'll tell you if one becomes available.</p>
-      </div>
-      
-      <div>
-        <p class="ask">Wholesale prices are by request only. Tell us how many you need and where they’re going, and we’ll email you a written quote.</p>
-        <form class="qf" id="wsform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink2">
+  <section class="finder" id="finder" hidden><div class="wrap">
+    <div>
+      <h2>Find your tandoor.</h2>
+      <p>A few quick taps and we’ll point you to the right one. You’ll see your match before we ask for anything.</p>
+    </div>
+    <div class="fbox">
+      <div id="fstep"></div>
+      <div id="fresult" hidden>
+        <div class="fmatch">
+          <img id="fimg" src="home.webp" alt="" width="726" height="900" loading="lazy">
+          <div>
+            <p class="fcount">Your match</p>
+            <h3 id="ftitle" tabindex="-1"></h3>
+            <p id="ftext"></p>
+            <p id="fwhole" hidden>Six or more? <a href="#wholesale">Ask for wholesale pricing</a>.</p>
+            <a class="cta" id="fcta" href="#join">Pre-order now</a>
+          </div>
+        </div>
+        <p class="ask" id="fask"></p>
+        <form class="qf" id="finderform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink2">
           <label>Name<input name="entry.677654624" required autocomplete="name"></label>
-          <label>Business name<input name="entry.1627820304" required autocomplete="organization"></label>
           <label>Email<input name="entry.2017669193" type="email" required autocomplete="email"></label>
+          <label>ZIP or postal code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
           <label>Phone (optional)<input name="entry.1101337000" type="tel" autocomplete="tel"></label>
-          <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
-          <label>How many tandoors?<select id="ws_qty"><option data-q="6">6 to 7</option><option data-q="8">8 to 9</option><option data-q="10">10 to 19</option><option data-q="20">20 to 29</option><option data-q="30">30 or more</option></select></label>
-          <label>What do you do?<select id="ws_biz"><option>Caterer</option><option>Opening a restaurant</option><option>Running a restaurant</option><option>Shop or reseller</option><option>Something else</option></select></label>
-          <label>Where will they be used?<select id="ws_use"><option>Outdoors on charcoal</option><option>Indoors</option><option>I’m reselling them</option></select></label>
-          <label class="full">Has your health department approved this tandoor?<select id="ws_ok"><option>Not yet</option><option>Yes</option><option>Doesn’t apply to me</option></select></label>
-          <input type="hidden" name="entry.2014535693" value="United States">
-          <input type="hidden" name="entry.784951016" value="Home round tandoor">
-          <input type="hidden" id="ws_q" name="entry.355841303" value="6">
-          <input type="hidden" id="ws_msg" name="entry.1143454721">
-          <button type="submit">Request wholesale pricing</button>
+          <label class="full">How did you find us? (optional)<select id="f_heard"><option value="">Choose one</option><option>Google</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>A friend or family</option><option>Somewhere else</option></select></label>
+          <label class="full agree"><input type="checkbox" id="f_news"><span>Email me news and offers too. I can unsubscribe any time. (optional)</span></label>
+          <input type="hidden" name="entry.2014535693" id="f_country" value="United States">
+          <input type="hidden" name="entry.784951016" id="f_product" value="Home round tandoor">
+          <input type="hidden" name="entry.355841303" value="1">
+          <input type="hidden" name="entry.1143454721" id="f_msg">
+          <button type="submit">Send my details</button>
+          <p class="full pnote">We use your answers to reply to you. See our <a href="/privacy.html">privacy policy</a>.</p>
         </form>
-        <div class="thanks" id="wsthanks" role="status">Thank you. We’ve got your wholesale request and we’ll get back to you soon.</div>
-        <p class="small">Your written quote sets the price, delivery and tax. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
-        <p class="small"><strong>For outdoor charcoal use. Not yet NSF certified or gas listed.</strong> We are looking into certification, but can&rsquo;t promise when or whether it will come. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. See our <a href="/terms.html">terms</a>.</p>
+        <div class="thanks" id="fthanks" role="status">Thank you. We’ve got your details and we’ll be in touch by email.</div>
+        <button type="button" class="fback" id="fagain">Start again</button>
       </div>
     </div>
   </div></section>
@@ -403,7 +524,74 @@
       <div class="thanks" id="thanks">Thank you. You're on the Batch 1 list. Payments open on <span class="js-payopen">1 January 2027</span> and you'll get the payment link first. No payment has been taken.</div>
       </div>
     </div>
+    <div class="wrap how">
+      <div>
+        <h3>What’s in the box</h3>
+        <ul><li>Your tandoor, with the clay pot inside and a lid</li><li>2 skewers</li><li>A roti pusher</li></ul>
+      </div>
+      <div>
+        <h3>How it works</h3>
+        <ol><li><strong>Tell us where.</strong> Fill in the cart with your details.</li><li><strong>Pay securely.</strong> By card through Stripe, from 1 January 2027.</li><li><strong>We deliver.</strong> We email you when it reaches Ohio and arrange delivery.</li></ol>
+      </div>
+    </div>
   </section>
+
+  <section class="faq" id="questions"><div class="wrap">
+    <div>
+      <h2>Good questions.</h2>
+      <p>Not here? Call <a href="tel:+19723704926">+1 972-370-4926</a> or email <a href="mailto:order@gogiandco.com">order@gogiandco.com</a>.</p>
+    </div>
+    <div>
+      <details><summary>What is a tandoor?</summary><p>A tall clay oven with the fire at the bottom. Bread cooks stuck to the hot clay wall, while skewers of meat, paneer and vegetables cook in the heat above the coals.</p></details>
+      <details><summary>I’ve never used one. Is it hard?</summary><p>Tandoori paratha isn’t rocket science. Our <a href="/cookbook/">free tandoor cookbook</a> covers lighting the charcoal, preparing a new clay pot and your first rotis, in 27 languages.</p></details>
+      <details><summary>How big is the home tandoor?</summary><p>About 18 in wide and 24 in tall, on wheels. You can <a href="#see">see it in your own backyard</a> with your phone.</p></details>
+      <details><summary>Is it charcoal or gas?</summary><p>Charcoal. This first batch is sold for outdoor charcoal use only.</p></details>
+      <details><summary>Can I use it indoors, or on a balcony?</summary><p>Never indoors. Use it outside on a steady surface that can’t burn, away from buildings. For a balcony or shared yard, check your building, HOA and local fire rules first.</p></details>
+      <details><summary>Do you deliver to me?</summary><p>We deliver; there’s no pickup. Near Columbus, Ohio it’s a flat fee, shown in the cart. Further away, we quote delivery to your ZIP code before you pay.</p></details>
+      <details><summary>When will it arrive?</summary><p>We aim to ship in about 45 to 50 days, but that’s a target, not a promise, because it comes by sea from India. If it hasn’t shipped within 90 days of your order, you can wait or take a full refund.</p></details>
+      <details><summary>What if I change my mind?</summary><p>All sales are final. You can still cancel before your tandoor leaves India, but we keep a fee and any costs already paid for your order. The <a href="/preorder-terms.html">pre-order terms</a> have the details.</p></details>
+      <details><summary>Can I use it in my restaurant or catering business?</summary><p>Our tandoors aren’t NSF certified or gas listed yet. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. <a href="#wholesale">See wholesale</a>.</p></details>
+    </div>
+  </div></section>
+
+  <section class="whole" id="wholesale"><div class="wrap">
+    <div class="line-up" role="img" aria-label="A row of round steel tandoors"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
+    <div class="deal">
+<div>
+        <h2>One less job.</h2>
+        <p>You've got a menu to write, staff to find and a van that won't start. Leave the tandoors to us. We deal with the maker in India, the shipping and the customs paperwork. Wholesale starts at 6, not 100.</p>
+        <ol>
+          <li><strong>Tell us how many.</strong> Asking for a price is free.</li>
+          <li><strong>Pay half to order.</strong> We start once you've agreed your written quote.</li>
+          <li><strong>It reaches the US.</strong> You pay the rest, and we arrange delivery.</li>
+        </ol>
+        <p>Opening a restaurant? We're looking into certification for a commercial model. <a href="#pricing" data-product="Commercial square tandoor">Leave your details</a> and we'll tell you if one becomes available.</p>
+      </div>
+      
+      <div>
+        <p class="ask">Wholesale prices are by request only. Tell us how many you need and where they’re going, and we’ll email you a written quote.</p>
+        <form class="qf" id="wsform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink2">
+          <label>Name<input name="entry.677654624" required autocomplete="name"></label>
+          <label>Business name<input name="entry.1627820304" required autocomplete="organization"></label>
+          <label>Email<input name="entry.2017669193" type="email" required autocomplete="email"></label>
+          <label>Phone (optional)<input name="entry.1101337000" type="tel" autocomplete="tel"></label>
+          <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
+          <label>How many tandoors?<select id="ws_qty"><option data-q="6">6 to 7</option><option data-q="8">8 to 9</option><option data-q="10">10 to 19</option><option data-q="20">20 to 29</option><option data-q="30">30 or more</option></select></label>
+          <label>What do you do?<select id="ws_biz"><option>Caterer</option><option>Opening a restaurant</option><option>Running a restaurant</option><option>Shop or reseller</option><option>Something else</option></select></label>
+          <label>Where will they be used?<select id="ws_use"><option>Outdoors on charcoal</option><option>Indoors</option><option>I’m reselling them</option></select></label>
+          <label class="full">Has your health department approved this tandoor?<select id="ws_ok"><option>Not yet</option><option>Yes</option><option>Doesn’t apply to me</option></select></label>
+          <input type="hidden" name="entry.2014535693" value="United States">
+          <input type="hidden" name="entry.784951016" value="Home round tandoor">
+          <input type="hidden" id="ws_q" name="entry.355841303" value="6">
+          <input type="hidden" id="ws_msg" name="entry.1143454721">
+          <button type="submit">Request wholesale pricing</button>
+        </form>
+        <div class="thanks" id="wsthanks" role="status">Thank you. We’ve got your wholesale request and we’ll get back to you soon.</div>
+        <p class="small">Your written quote sets the price, delivery and tax. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
+        <p class="small"><strong>For outdoor charcoal use. Not yet NSF certified or gas listed.</strong> We are looking into certification, but can&rsquo;t promise when or whether it will come. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. See our <a href="/terms.html">terms</a>.</p>
+      </div>
+    </div>
+  </div></section>
 
   <section class="quote" id="pricing">
     <div class="wrap">
@@ -445,6 +633,7 @@
       <p class="tag">An American company · Est. 2026</p>
     </div>
     <div class="links">
+      <div><a href="/cookbook/">Free tandoor cookbook</a></div>
       <div>Follow us: <a href="https://www.facebook.com/gogiandco" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/gogiandco.us/" target="_blank" rel="noopener">Instagram @gogiandco.us</a></div>
       <div>© 2026 Gogi &amp; Co. LLC · <a href="mailto:order@gogiandco.com">order@gogiandco.com</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div>
     </div>
@@ -524,6 +713,9 @@
     setTimeout(function(){ f.style.display='none'; document.getElementById('qnote').style.display='none'; document.getElementById('qthanks').style.display='block'; },400);
   });
 </script>
+<script src="/motion.js" defer></script>
+<script src="/finder.js" defer></script>
+<script src="/view3d.js" defer></script>
 <script src="/chat.js" defer></script>
 </body>
 </html>
