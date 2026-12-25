@@ -139,10 +139,10 @@ function csv(db) {
 
 const HEAD = {
   'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'same-origin',
-  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; font-src https://gogiandco.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
 };
 const login = (msg, status = 200) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Gogi &amp; Co. visitors</title>
-<style>body{background:#0c0a07;color:#f8f3e3;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}form{display:grid;gap:12px;width:min(320px,86vw)}h1{font-size:20px;margin:0}input,button{font:inherit;padding:11px;border-radius:6px;border:1px solid #6b5a30;background:#1d170d;color:inherit}button{background:#e8bd5f;color:#1d1503;font-weight:600;cursor:pointer}p{margin:0}</style>
+<style>@font-face{font-family:Gloock;src:url(https://gogiandco.com/fonts/gloock.woff2) format("woff2");font-display:swap}@font-face{font-family:Hind;src:url(https://gogiandco.com/fonts/hind-400.woff2) format("woff2");font-display:swap}body{background:#0c0a07;color:#f8f3e3;font:16px/1.5 Hind,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}form{display:grid;gap:12px;width:min(320px,86vw)}h1{font:400 26px/1.15 Gloock,Georgia,serif;color:#f9e3a4;margin:0}input,button{font:inherit;padding:11px;border-radius:6px;border:1px solid #6b5a30;background:#1d170d;color:inherit}button{background:#e8bd5f;color:#1d1503;font-weight:600;cursor:pointer}p{margin:0}</style>
 <form method="post" action="/login"><h1>Gogi &amp; Co. website visitors</h1><label for="k">Password</label><input id="k" name="key" type="password" autocomplete="current-password" required autofocus><button>Open dashboard</button><p role="alert">${msg}</p></form></html>`, { status, headers: HEAD });
 
 export default {
@@ -158,7 +158,7 @@ export default {
       }
       return new Response(null, { status: 303, headers: { location: '/', 'set-cookie': `__Host-gv=${await session(env.DASH_KEY)}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=7776000` } });
     }
-    if (!await signedIn(req, env)) return url.pathname === '/' ? login('') : new Response('Sign in first', { status: 401 });
+    if (!await signedIn(req, env)) return url.pathname === '/' ? login('') : new Response('Sign in first', { status: 401, headers: { 'x-robots-tag': 'noindex' } });
     if (url.pathname === '/') return new Response(PAGE, { headers: HEAD });
     await setUp(env.DB);
     if (url.pathname === '/api/live') return json(await live(env.DB));
