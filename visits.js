@@ -1,7 +1,6 @@
 // Visitor statistics. No cookies; nothing people type is sent. Code and database: counter/. Privacy wording: privacy.html > Visitor statistics.
-// Off until ENDPOINT is set to the counter's address, e.g. 'https://gogi-visits.NAME.workers.dev/v'.
 (function(){
-  var ENDPOINT='';
+  var ENDPOINT='https://gogi-visits.order-8a4.workers.dev/v';
   var nav=navigator, q=new URLSearchParams(location.search);
   // The owner opens gogiandco.com/?count=off once on each of his devices, so his own visits stay out (?count=on undoes it).
   try{

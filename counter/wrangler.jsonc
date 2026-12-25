@@ -5,9 +5,10 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  // The database is created on the first deploy.
-  "d1_databases": [{ "binding": "DB", "database_name": "gogi-visits" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "gogi-visits", "database_id": "142c9848-d64a-49fc-8e24-52649491cb94" }],
   "vars": { "SITE": "https://gogiandco.com" },
+  // No request logs: they would keep visitor IP addresses, which the privacy page says we do not store.
+  "observability": { "enabled": false },
   // Daily tidy-up at 09:10 UTC (early morning in Columbus).
   "triggers": { "crons": ["10 9 * * *"] },
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
