@@ -2,6 +2,6 @@
   "name": "gogi-visits",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "scripts": { "dev": "wrangler dev", "bundle": "node bundle.mjs", "deploy": "wrangler deploy" },
   "devDependencies": { "wrangler": "^4.0.0" }
 }

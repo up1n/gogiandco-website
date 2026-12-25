@@ -9,3 +9,7 @@ Live visitor dashboard and visit database for gogiandco.com. A Cloudflare Worker
 - Leave the owner's own devices out: open `https://gogiandco.com/?count=off` once on each.
 
 What is stored is described on `/privacy.html#statistics`. Change both together.
+
+## How it is deployed
+
+In the Cloudflare account of order@gogiandco.com: Worker `gogi-visits`, with the D1 database `gogi-visits` bound as `DB`, the variable `SITE` = `https://gogiandco.com`, the secret `DASH_KEY`, and the daily cron `10 9 * * *`. To update it, run `npm run bundle` and paste `dist/worker.js` into the Worker's online editor.
