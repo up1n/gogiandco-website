@@ -347,10 +347,6 @@
   .cart .test-banner{margin:0 0 16px;color:#fff}
   #c_err{padding:10px 14px;border-left:3px solid #b3261e;background:#fdecea;color:#7a1a14;font-size:15px;font-weight:600}#c_err[hidden]{display:none}
   .cart button[disabled]{opacity:.65;cursor:progress}
-  #askform{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
-  #askform h3,#askform button,#askform .fine,#askform label:has(textarea),#askform label:has(small){grid-column:1/-1}
-  #askform button{justify-self:start}#askform .fine{color:var(--muted);margin:0}#askform label small{display:inline;font-weight:400;color:var(--muted)}
-  #askform label:has(small) input{max-width:180px;display:block}
 
   @media (max-width:900px){
     nav a:not(.cta){display:none}
@@ -370,7 +366,7 @@
     .join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
     .join .side{display:none}
     .see .wrap,.finder .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr)}
-    .faq .wrap>div:first-child{display:contents}.faq .wrap>div:last-child{order:1}#askform,#askthanks{order:2}#askform{margin-top:0;border:0;padding-top:0}
+    .faq .wrap>div:first-child{display:contents}.faq .wrap>div:last-child{order:1}
     .see .model{height:min(88vw,420px)}.see button,.ctas .cta{width:100%}
   }
   @media (max-width:760px){
@@ -640,7 +636,7 @@
         <button type="submit" id="paybtn">Place my order</button>
         <p class="fine" id="c_err" role="alert" hidden></p>
         <p class="fine" id="payfine">*No payment is taken today. From 1 January we email your payment link or invoice, and your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
-        <p class="fine ask-link"><a href="#askform">Just have a question? Ask us.</a></p>
+        <p class="fine ask-link"><a href="#pricing">Just have a question? Ask us.</a></p>
         <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
       <div class="thanks" id="thanks" role="status"></div>
@@ -662,21 +658,6 @@
     <div>
       <h2>Good questions.</h2>
       <p>Not here? Call <a href="tel:+19723704926">+1 972-370-4926</a> or email <a href="mailto:order@gogiandco.com">order@gogiandco.com</a>.</p>
-      <form class="qf" id="askform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink3">
-        <h3>Ask us anything</h3>
-        <label>Name<input name="entry.677654624" required maxlength="100" autocomplete="name"></label>
-        <label>Email<input name="entry.2017669193" type="email" required maxlength="254" autocomplete="email"></label>
-        <label>Your question<textarea id="ask_q" required maxlength="1500" rows="4"></textarea></label>
-        <label>ZIP code <small>(optional)</small><input name="entry.498541994" maxlength="10" autocomplete="postal-code"></label>
-        <input type="hidden" name="entry.1627820304" value="QUESTION (website)">
-        <input type="hidden" name="entry.2014535693" value="United States">
-        <input type="hidden" name="entry.784951016" value="Question">
-        <input type="hidden" name="entry.1143454721" id="ask_msg" value="">
-        <button type="submit">Send my question</button>
-        <p class="fine">We reply by email from order@gogiandco.com. We&rsquo;ll only use your details to answer you.</p>
-      </form>
-      <div class="thanks" id="askthanks" role="status">Thank you. We&rsquo;ve got your question and will reply by email.</div>
-      <iframe name="gf_sink3" title="" style="display:none"></iframe>
     </div>
     <div>
       <details><summary>What is a tandoor?</summary><p>A tall clay oven with the fire at the bottom. Bread cooks stuck to the hot clay wall, while skewers of meat, paneer and vegetables cook in the heat above the coals.</p></details>
@@ -900,10 +881,6 @@
     document.querySelectorAll('a[href="#join"]').forEach(function(a){ a.addEventListener('click',open); });
     window.addEventListener('hashchange',function(){ if(location.hash==='#join') open(); });
   })();
-  document.getElementById('askform').addEventListener('submit',function(){
-    var f=this; document.getElementById('ask_msg').value='QUESTION | '+document.getElementById('ask_q').value;
-    setTimeout(function(){ f.style.display='none'; document.getElementById('askthanks').style.display='block'; },400);
-  });
   document.getElementById('quoteform').addEventListener('submit',function(){
     var f=this;
     setTimeout(function(){ f.style.display='none'; document.getElementById('qnote').style.display='none'; document.getElementById('qthanks').style.display='block'; },400);
