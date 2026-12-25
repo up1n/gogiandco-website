@@ -66,8 +66,8 @@
   header .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:76px}
   /* LOGO SLOT: plain name for now. Replace the contents of .logo with the final logo file. */
   .logo{font:400 25px/1 var(--display);letter-spacing:.03em;color:var(--gold);text-decoration:none;white-space:nowrap}
-  nav{display:flex;gap:28px;align-items:center}
-  nav a{text-decoration:none;padding:10px 0}
+  nav{display:flex;gap:clamp(14px,2.2vw,28px);align-items:center}
+  nav a{text-decoration:none;padding:10px 0;white-space:nowrap}
   nav a:hover{color:var(--gold-light)}
   nav .cta{padding:8px 20px;min-height:42px}
   nav .cta:hover{color:#1d1503}
@@ -321,7 +321,7 @@
     <nav aria-label="Main">
       <a href="#range">The range</a>
       <a href="#wholesale">Wholesale</a>
-      <a href="#why">How it&rsquo;s made</a>
+      <a href="#why">What it&rsquo;s made of</a>
       <a href="#questions">Questions</a>
       <a href="#pricing">Get pricing</a>
       <a class="cta" href="#join">Pre-order now</a>
