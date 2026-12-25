@@ -239,7 +239,7 @@
 
   // Sections below the first screen ease in once.
   var show=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); show.unobserve(e.target); } }); },{rootMargin:'0px 0px -8% 0px'});
-  $$('.pillars .wrap>div,.only .wrap>div,.see .wrap>div,.finder .wrap>div,.faq .wrap>div,.range h2,.card,.line-up img,.deal>div,.quote .wrap>*').forEach(function(e){
+  $$('.pillars .wrap>div,.only .wrap>div,.see .wrap>div,.finder .wrap>div,.faq .wrap>div,.range h2,.card,.quote .wrap>*').forEach(function(e){
     if(e.getBoundingClientRect().top<innerHeight) return;
     e.style.setProperty('--d',[].indexOf.call(e.parentNode.children,e)%6*70+'ms'); e.classList.add('rv'); show.observe(e);
   });

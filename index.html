@@ -291,18 +291,6 @@
   form textarea{min-height:100px;resize:vertical}
   form .full{grid-column:1/-1}
   .join{background:radial-gradient(ellipse 60% 70% at 24% 62%,var(--em-bright),var(--em) 46%,var(--em-deep))}
-  .whole{background:var(--night);border-top:1px solid var(--line)}
-  .whole .wrap{padding-block:clamp(48px,5vw,76px)}
-  .line-up{max-width:860px;margin-inline:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,2vw,28px);padding:clamp(16px,2vw,26px) clamp(16px,3vw,40px);background:var(--glow);border-radius:6px;margin-bottom:clamp(32px,3.4vw,48px)}
-  .deal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px clamp(32px,5vw,64px);align-items:start}
-  .whole h2{margin-bottom:8px}
-  .whole ol{list-style:none;margin:22px 0 20px}
-  .whole li{border-top:1px solid var(--line);padding:11px 0}
-  .whole li strong{display:block;font:400 19px/1.25 var(--display);color:var(--gold-light);margin-bottom:4px}
-  .whole .ask{font-size:17px;margin-bottom:22px}
-  .whole .small{font-size:14px;margin-top:14px}
-  @media (max-width:900px){.deal{grid-template-columns:minmax(0,1fr)}}
-  @media (max-width:560px){.line-up{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px clamp(32px,5vw,64px);align-items:start;padding-block:clamp(48px,5vw,76px)}
   .join h2{margin-bottom:8px}
   .join .batch{font-weight:600;color:var(--gold-light);margin-bottom:12px}
@@ -352,6 +340,10 @@
   .qf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .qf button{justify-self:start}
   .qnote{color:var(--muted);margin-top:16px}
+  #quoteform{scroll-margin-top:100px}
+  .bulk{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);scroll-margin-top:92px}
+  .bulk h3{margin-bottom:6px}.bulk p+p{margin-top:12px}.bulk .small{font-size:14px;color:var(--muted)}
+  .qf [hidden]{display:none}.six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px 0;border-block:1px solid var(--line)}
 
   footer{background:var(--night)}
   footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px;padding-block:40px 88px}
@@ -376,6 +368,7 @@
     .join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
     .join .side{display:none}
     .see .wrap,.finder .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr)}
+    .quote .wrap>div:first-child{display:contents}.quote .wrap>div:last-child{order:1}.quote .bulk{order:2;margin-top:0}.quote h2,.quote .sub{margin:0}.quote .wrap{gap:14px}.qnote{margin:0 0 10px}
     .see .model{height:min(88vw,420px)}.see button,.ctas .cta{width:100%}
   }
   @media (max-width:760px){
@@ -394,7 +387,7 @@
     .cart-item{grid-template-columns:84px minmax(0,1fr);gap:14px}
     .cart-item img{width:84px;height:100px}
     .ci-price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}
-    .cart-details,.qf{grid-template-columns:minmax(0,1fr)}
+    .cart-details,.qf,.six{grid-template-columns:minmax(0,1fr)}
     .fmatch{grid-template-columns:minmax(0,1fr)}.fmatch .cta{width:100%}
     .fopt{padding-inline:12px;font-size:16px}
     .qf button{width:100%}
@@ -414,7 +407,6 @@
     <a class="logo" href="/"><span>GOGI &amp; CO.</span></a>
     <nav aria-label="Main">
       <a href="#range">The range</a>
-      <a href="#wholesale">Wholesale</a>
       <a href="#why">What it&rsquo;s made of</a>
       <a href="#questions">Questions</a>
       <a href="#pricing">Get pricing</a>
@@ -688,72 +680,46 @@
     </div>
   </div></section>
 
-  <section class="whole" id="wholesale"><div class="wrap">
-    <div class="line-up" role="img" aria-label="A row of round steel tandoors"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"><img src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
-    <div class="deal">
-<div>
-        <h2>One less job.</h2>
-        <p>You've got a menu to write, staff to find and a van that won't start. Leave the tandoors to us. We deal with the maker in India, the shipping and the customs paperwork. Wholesale starts at 6, not 100.</p>
-        <ol>
-          <li><strong>Tell us how many.</strong> Asking for a price is free.</li>
-          <li><strong>Pay in full to order.</strong> We order your tandoors once you've agreed your written quote or invoice and paid it.</li>
-          <li><strong>It reaches the US.</strong> We arrange delivery with you.</li>
-        </ol>
-        <p>Opening a restaurant? We're looking into certification for a commercial model. <a href="#pricing" data-product="Commercial square tandoor">Leave your details</a> and we'll tell you if one becomes available.</p>
-      </div>
-      
-      <div>
-        <p class="ask">Ordering 6 to 29? <a href="#join">The cart shows the price</a>. For 30 or more, or if you’d rather have a written quote, tell us how many you need and where they’re going.</p>
-        <form class="qf" id="wsform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink2">
-          <label>Name<input name="entry.677654624" required autocomplete="name"></label>
-          <label>Business name<input name="entry.1627820304" required autocomplete="organization"></label>
-          <label>Email<input name="entry.2017669193" type="email" required autocomplete="email"></label>
-          <label>Phone (optional)<input name="entry.1101337000" type="tel" autocomplete="tel"></label>
-          <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
-          <label>How many tandoors?<select id="ws_qty"><option data-q="6">6 to 7</option><option data-q="8">8 to 9</option><option data-q="10">10 to 19</option><option data-q="20">20 to 29</option><option data-q="30">30 or more</option></select></label>
-          <label>What do you do?<select id="ws_biz"><option>Caterer</option><option>Opening a restaurant</option><option>Running a restaurant</option><option>Shop or reseller</option><option>Something else</option></select></label>
-          <label>Where will they be used?<select id="ws_use"><option>Outdoors on charcoal</option><option>Indoors</option><option>I’m reselling them</option></select></label>
-          <label class="full">Has your health department approved this tandoor?<select id="ws_ok"><option>Not yet</option><option>Yes</option><option>Doesn’t apply to me</option></select></label>
-          <input type="hidden" name="entry.2014535693" value="United States">
-          <input type="hidden" name="entry.784951016" value="Home round tandoor">
-          <input type="hidden" id="ws_q" name="entry.355841303" value="6">
-          <input type="hidden" id="ws_msg" name="entry.1143454721">
-          <button type="submit">Request wholesale pricing</button>
-        </form>
-        <div class="thanks" id="wsthanks" role="status">Thank you. We’ve got your wholesale request and we’ll get back to you soon.</div>
-        <p class="small">Your written quote sets the price, delivery and tax. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
-        <p class="small"><strong>For outdoor charcoal use. Not yet NSF certified or gas listed.</strong> We are looking into certification, but can&rsquo;t promise when or whether it will come. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. See our <a href="/terms.html">terms</a>.</p>
-      </div>
-    </div>
-  </div></section>
-
   <section class="quote" id="pricing">
     <div class="wrap">
       <div>
         <h2>Tell us what you need.</h2>
-        <p class="sub">Caterers, events, copper and custom builds, or a replacement clay pot. Send us the details and we'll come back to you with pricing.</p>
+        <p class="sub">Copper, custom builds, a replacement clay pot, a big order or just a question. One form, and we'll come back to you.</p>
         <p class="qnote" id="qnote">We reply from order@gogiandco.com.</p>
+        <div class="bulk" id="wholesale">
+          <h3>Buying six or more?</h3>
+          <p>You've got a menu to write, staff to find and a van that won't start. Leave the tandoors to us. We deal with the maker in India, the shipping and the customs paperwork. Wholesale starts at 6, not 100.</p>
+          <p>For 6 to 29, <a href="#join">the cart shows the price</a>. For 30 or more, or if you'd rather have a written quote, use <a href="#quoteform">this form</a>. You pay in full once you've agreed your quote or invoice, then we order your tandoors and arrange delivery with you.</p>
+          <p class="small">Your written quote sets the price, delivery and tax. Shipping times are estimates, not promises. Asking for a price is not an order, and we take no wholesale payments before January 2027.</p>
+          <p class="small"><strong>For outdoor charcoal use. Not yet NSF certified or gas listed.</strong> We are looking into certification, but can&rsquo;t promise when or whether it will come. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. See our <a href="/terms.html">terms</a>.</p>
+        </div>
       </div>
       <div>
       <form class="qf" id="quoteform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink2">
-        <label>Name<input id="q_name" name="entry.677654624" required autocomplete="name"></label>
-        <label>Email<input id="q_email" name="entry.2017669193" type="email" required autocomplete="email"></label>
-        <label>Phone (optional)<input id="q_phone" name="entry.1101337000" type="tel" autocomplete="tel"></label>
-        <label>Business name (optional)<input id="q_biz" name="entry.1627820304" autocomplete="organization"></label>
-        <label>ZIP or postal code<input id="q_zip" name="entry.498541994" maxlength="10" autocomplete="postal-code"></label>
-        <label>Country<select id="q_country" name="entry.2014535693"><option>United States</option><option>Canada</option><option>Mexico</option></select></label>
-        <label>Product<select id="q_product" name="entry.784951016">
+        <label>What's it about?<select id="q_product" name="entry.784951016">
           <option>Home round tandoor</option>
           <option>Commercial square tandoor</option>
           <option>Copper tandoor</option>
           <option>Clay pot / liner</option>
           <option>Custom build</option>
+          <option>Just a question</option>
         </select></label>
-        <label>Quantity<input id="q_qty" name="entry.355841303" type="number" min="1" value="1"></label>
-        <label class="full">Message<textarea id="q_msg" name="entry.1143454721" placeholder="Size, fuel, delivery timing, anything else we should know"></textarea></label>
-        <button type="submit">Get pricing</button>
+        <label>How many?<input id="q_qty" name="entry.355841303" type="number" min="1" value="1"></label>
+        <div class="six full" id="q_six" hidden>
+          <label>Business name<input id="q_biz" name="entry.1627820304" autocomplete="organization"></label>
+          <label>What do you do?<select id="ws_biz"><option>Caterer</option><option>Opening a restaurant</option><option>Running a restaurant</option><option>Shop or reseller</option><option>Something else</option></select></label>
+          <label>Where will they be used?<select id="ws_use"><option>Outdoors on charcoal</option><option>Indoors</option><option>I’m reselling them</option></select></label>
+          <label>Health department approval?<select id="ws_ok"><option>Not yet</option><option>Yes</option><option>Doesn’t apply to me</option></select></label>
+        </div>
+        <label>Name<input id="q_name" name="entry.677654624" required autocomplete="name"></label>
+        <label>Email<input id="q_email" name="entry.2017669193" type="email" required autocomplete="email"></label>
+        <label>Phone (optional)<input id="q_phone" name="entry.1101337000" type="tel" autocomplete="tel"></label>
+        <label>ZIP or postal code<input id="q_zip" name="entry.498541994" maxlength="10" autocomplete="postal-code"></label>
+        <label class="full">Country<select id="q_country" name="entry.2014535693"><option>United States</option><option>Canada</option><option>Mexico</option></select></label>
+        <label class="full">Message<textarea id="q_msg" name="entry.1143454721" placeholder="Your question, or anything we should know"></textarea></label>
+        <button type="submit">Send</button>
       </form>
-      <div class="thanks" id="qthanks">Thank you. We've got your request and will be in touch with pricing.</div>
+      <div class="thanks" id="qthanks" role="status">Thank you. We've got it and will reply by email.</div>
       <iframe name="gf_sink2" title="" style="display:none"></iframe>
       </div>
     </div>
@@ -865,16 +831,25 @@
       },600);
     });
   })();
-  document.querySelectorAll('a[data-product]').forEach(function(a){
-    a.addEventListener('click',function(){ var s=document.getElementById('q_product'); s.value=a.dataset.product; });
-  });
-  // Wholesale request: posts to the same Google Form as Get pricing, with the answers in the message.
-  document.getElementById('wsform').addEventListener('submit',function(){
-    var f=this, v=function(id){return document.getElementById(id).value;};
-    document.getElementById('ws_q').value=document.getElementById('ws_qty').selectedOptions[0].dataset.q;
-    document.getElementById('ws_msg').value='WHOLESALE | How many: '+v('ws_qty')+' | What they do: '+v('ws_biz')+' | Where used: '+v('ws_use')+' | Health department approval: '+v('ws_ok');
-    setTimeout(function(){ f.style.display='none'; document.getElementById('wsthanks').style.display='block'; },400);
-  });
+  // One form for prices, big orders and questions. Six or more opens the wholesale questions.
+  (function(){
+    var $=function(id){return document.getElementById(id);}, form=$('quoteform'), about=$('q_product'), qty=$('q_qty');
+    function sync(){
+      var ask=about.value==='Just a question', six=!ask && +qty.value>=6;
+      qty.disabled=ask; qty.parentNode.hidden=ask; $('q_six').hidden=!six; $('q_biz').disabled=!six; $('q_biz').required=six; $('q_msg').required=ask; $('q_zip').required=six;
+    }
+    function bulk(){ if(+qty.value<6) qty.value=6; if(about.value==='Just a question') about.selectedIndex=0; sync(); }
+    about.addEventListener('change',sync); qty.addEventListener('input',sync); sync();
+    document.querySelectorAll('a[data-product]').forEach(function(a){ a.addEventListener('click',function(){ about.value=a.dataset.product; sync(); }); });
+    document.querySelectorAll('a[href="#wholesale"]').forEach(function(a){ a.addEventListener('click',bulk); });
+    if(location.hash==='#wholesale') bulk();
+    form.addEventListener('submit',function(){
+      var m=$('q_msg'), v=m.value.trim();
+      // The lead sweep and the thank-you email recognise "WHOLESALE | How many".
+      if(!$('q_six').hidden) m.value='WHOLESALE | How many: '+qty.value+' | What they do: '+$('ws_biz').value+' | Where used: '+$('ws_use').value+' | Health department approval: '+$('ws_ok').value+(v?' | Message: '+v:'');
+      setTimeout(function(){ form.style.display='none'; $('qnote').style.display='none'; $('qthanks').style.display='block'; },400);
+    });
+  })();
   // The cart, with its prices, opens when someone hits Pre-order now. Without scripts it is simply visible.
   (function(){
     var j=document.getElementById('join'), open=function(){ j.classList.remove('shut'); };
@@ -882,10 +857,6 @@
     document.querySelectorAll('a[href="#join"]').forEach(function(a){ a.addEventListener('click',open); });
     window.addEventListener('hashchange',function(){ if(location.hash==='#join') open(); });
   })();
-  document.getElementById('quoteform').addEventListener('submit',function(){
-    var f=this;
-    setTimeout(function(){ f.style.display='none'; document.getElementById('qnote').style.display='none'; document.getElementById('qthanks').style.display='block'; },400);
-  });
 </script>
 <script src="/motion.js" defer></script>
 <script src="/finder.js" defer></script>
