@@ -77,6 +77,7 @@
     if(e.defaultPrevented) return;
     var heard=id('f_heard').value;
     if(/^\s*[a-z]\d[a-z]/i.test(form.elements['entry.498541994'].value)) id('f_country').value='Canada'; // Canadian postal code
+    // The lead sweep matches 'TANDOOR FINDER |' and 'news and offers by email: YES' word for word.
     id('f_msg').value='TANDOOR FINDER | '+summary()+(heard?' | heard from: '+heard:'')+' | news and offers by email: '+(id('f_news').checked?'YES':'no');
     setTimeout(function(){ form.style.display='none'; id('fask').hidden=true; id('fthanks').style.display='block'; },400);
   });
