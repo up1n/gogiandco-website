@@ -53,5 +53,6 @@ if(t=='fil'||t.indexOf('fil-')==0)return 'tl';
 var b=t.split('-')[0];for(var i=0;i<codes.length;i++)if(codes[i].toLowerCase()==b)return codes[i];return null}
 for(var i=0;i<langs.length;i++){var c=match(langs[i]);if(c){var a=document.querySelector('.grid a[data-c="'+c+'"]');if(a){var s=document.getElementById('sug');s.appendChild(a.cloneNode(true));s.className='sug on'}break}}})();
 </script>
+<script src="/visits.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+{
+  // Visitor counter for gogiandco.com. Runs on Cloudflare's free plan.
+  "name": "gogi-visits",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // The database is created on the first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "gogi-visits" }],
+  "vars": { "SITE": "https://gogiandco.com" },
+  // Daily tidy-up at 09:10 UTC (early morning in Columbus).
+  "triggers": { "crons": ["10 9 * * *"] },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+}
