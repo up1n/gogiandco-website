@@ -519,7 +519,7 @@
       <div>
         <p class="batch">Pre-order</p>
         <h2>Pre-order now.</h2>
-        <p class="sub" id="cartsub">Pay in full to secure your tandoor. <strong>Payments open on <span class="js-payopen">1 January 2027</span>.</strong> Leave your details today and you'll get the payment link first.</p>
+        <p class="sub" id="cartsub">Order now, pay after the holidays.* <strong>We take payment from <span class="js-payopen">1 January 2027</span>.</strong> Place your order today and we'll email your payment link or invoice then.</p>
         <p class="offer" id="multioffer"><strong>Buy 2 or more, save $50 on each.&dagger;</strong> Starting a catering or food business? The more you order, the more you save, and the cart shows the price as you go.</p>
         <p class="pnote offer-note">&dagger;Compared with the price of one tandoor. Orders of 2 or more are paid by invoice, and we confirm the estimated ship date before you pay. For outdoor charcoal use. Not yet NSF certified or gas listed: licensed food businesses need approval from their health and fire departments first.</p>
         <a class="cta open" href="#join">Pre-order now</a>
@@ -561,12 +561,12 @@
         <input type="hidden" name="entry.1143454721" id="c_msg" value="">
 
         <label class="agree"><input type="checkbox" id="c_agree" required><span>I have read and agree to the pre-order terms and conditions. <a href="/preorder-terms.html" target="_blank" rel="noopener">Click here to read them.</a></span></label>
-        <button type="submit" id="paybtn">Send me the payment link</button>
-        <p class="fine" id="payfine">No payment is taken today. We'll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
+        <button type="submit" id="paybtn">Place my order</button>
+        <p class="fine" id="payfine">*No payment is taken today. From 1 January we email your payment link or invoice, and your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
         <p class="fine"><strong>All sales final. Cancel before it leaves India: we keep $200 per tandoor plus costs. Full refund if not shipped in 90 days.</strong></p>
         <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
-      <div class="thanks" id="thanks">Thank you. You're on the pre-order list. Payments open on <span class="js-payopen">1 January 2027</span> and you'll get the payment link first. No payment has been taken.</div>
+      <div class="thanks" id="thanks">Thank you, your order is in. No payment has been taken. From <span class="js-payopen">1 January 2027</span> we'll email your payment link or invoice, and your order is confirmed when you pay.</div>
       </div>
     </div>
     <div class="wrap how">
@@ -703,7 +703,7 @@
     var ZONES=[{to:100,fee:25,name:'within 100 miles of Columbus'},
                {to:650,fee:250,name:'over 100 miles, flat rate'}];
     var OHIO_ONLY=true;      // own-truck delivery outside Ohio may need sales tax registration there: quote only until checked
-    var BATCH_LEFT=999;      // no cap: orders over 1 are paid by invoice, so stock and ship date are confirmed first
+    var BATCH_LEFT=5;        // tandoors on the way (Upvan 25 Dec). Internal only: never shown, never caps an order; bigger orders get a second-shipment date on the invoice
     var PER_TRIP=9999;       // one delivery fee per order
     var STRIPE_ZONE1_QTY1=true; // only this order type can use the payment link
     // Stripe link and the moment payments may open: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
@@ -750,11 +750,11 @@
       $('c_total').textContent=(quoteQty||del===null)?(z===null&&!quoteQty?'–':'By quote'):money(goods+del);
       $('c_qtyf').value=q;
       var stripeOk=PAY_URL && STRIPE_ZONE1_QTY1 && q===1 && z===0;
-      var mode=!PAY_URL?((reg||outOH||quoteQty||overBatch)?'quote':'link'):(stripeOk&&!overBatch?'stripe':((quoteQty||z===-1||overBatch)?'quote':'invoice'));
-      btn.textContent=mode==='link'?'Send me the payment link':mode==='stripe'?'Pay now · '+money(goods+del):mode==='quote'?((quoteQty||overBatch)?'Get my quote':'Get my delivery price'):'Send me my invoice';
+      var mode=!PAY_URL?((reg||outOH||quoteQty)?'quote':'link'):(stripeOk?'stripe':((quoteQty||z===-1)?'quote':'invoice'));
+      btn.textContent=mode==='link'?'Place my order':mode==='stripe'?'Pay now · '+money(goods+del):mode==='quote'?(quoteQty?'Get my quote':'Get my delivery price'):'Send me my invoice';
       state={q:q,unit:unit,goods:goods,z:z,del:del,trips:trips,mode:mode,quoteQty:quoteQty,outOH:outOH,overBatch:overBatch,reg:reg};
       $('c_note').dataset.batch=overBatch?'1':'';
-      var bn=$('c_batch'); if(bn){ bn.textContent=overBatch?('Only '+BATCH_LEFT+' tandoors are left in the batch on its way. For more, we\'ll confirm a ship date for the next batch before you pay.'):''; bn.style.display=overBatch?'block':'none'; }
+      var bn=$('c_batch'); if(bn){ bn.style.display='none'; }
     }
     if(PAY_URL){
       $('payfine').textContent='Secure payment by Stripe. We\'ll only email you about Gogi & Co.';
@@ -765,8 +765,8 @@
     $('cart').addEventListener('submit',function(){
       update(); var st=state;
       var zone=st.z===null?'no ZIP':(st.z<0?(st.reg?st.reg.toUpperCase()+' (CUSTOM DELIVERY QUOTE)':st.outOH?'OUTSIDE OHIO (CUSTOM DELIVERY QUOTE)':'over 650 mi (CUSTOM DELIVERY QUOTE)'):ZONES[st.z].name);
-      var next={link:'wants payment link (opens 1 Jan)',stripe:'sent to Stripe',invoice:'SEND STRIPE INVOICE',quote:'NEEDS QUOTE before payment'}[st.mode];
-      $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+(st.q>=6?'6+: BEFORE INVOICE ask if food business + health dept approval | ':'')+(st.overBatch?'OVER BATCH ('+BATCH_LEFT+' left): next-batch date first | ':'')+next;
+      var next={link:'ORDER placed, send payment link or invoice from 1 Jan',stripe:'sent to Stripe',invoice:'SEND STRIPE INVOICE',quote:'NEEDS QUOTE before payment'}[st.mode];
+      $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+(st.q>=6?'6+: BEFORE INVOICE ask if food business + health dept approval | ':'')+(st.overBatch?'MORE THAN '+BATCH_LEFT+' ON THE WAY: put est. second-shipment date on invoice | ':'')+next;
       var f=this, email=f.querySelector('input[type=email]').value;
       setTimeout(function(){
         if(st.mode==='stripe'){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
