@@ -205,6 +205,9 @@
     .cart-details,.qf{grid-template-columns:minmax(0,1fr)}
     .qf button{width:100%}
   }
+  .chatbox{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:270px}
+  .chatbox .chatbtn{order:2;min-height:50px;padding:10px 24px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .chatnote{order:1;font-size:14px;line-height:1.45;color:var(--cream);background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:4px}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -521,5 +524,6 @@
     setTimeout(function(){ f.style.display='none'; document.getElementById('qnote').style.display='none'; document.getElementById('qthanks').style.display='block'; },400);
   });
 </script>
+<script src="/chat.js" defer></script>
 </body>
 </html>
