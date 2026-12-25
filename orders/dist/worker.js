@@ -99,7 +99,7 @@ function checkoutForm(env, o) {
     customer_email: o.email, 'phone_number_collection[enabled]': 'true',
     'line_items[0][quantity]': String(o.qty), 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(o.unit * 100),
     'line_items[0][price_data][tax_behavior]': 'exclusive', 'line_items[0][price_data][product_data][name]': (o.test ? 'TEST ORDER - ' : '') + 'Gogi & Co. Home Tandoor (pre-order)',
-    'line_items[0][price_data][product_data][description]': 'Round stainless steel, 18 x 24 in, clay pot, on wheels. Charcoal use. Ships within 90 days of payment.',
+    'line_items[0][price_data][product_data][description]': 'Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Ships within 90 days of payment.',
     'shipping_address_collection[allowed_countries][0]': 'US',
     'shipping_options[0][shipping_rate_data][type]': 'fixed_amount', 'shipping_options[0][shipping_rate_data][display_name]': 'Delivery ' + o.zone,
     'shipping_options[0][shipping_rate_data][fixed_amount][amount]': String(o.delivery * 100), 'shipping_options[0][shipping_rate_data][fixed_amount][currency]': 'usd',
