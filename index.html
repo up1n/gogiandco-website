@@ -66,8 +66,8 @@
   header .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:76px}
   /* LOGO SLOT: plain name for now. Replace the contents of .logo with the final logo file. */
   .logo{font:400 25px/1 var(--display);letter-spacing:.03em;color:var(--gold);text-decoration:none;white-space:nowrap}
-  nav{display:flex;gap:28px;align-items:center}
-  nav a{text-decoration:none;padding:10px 0}
+  nav{display:flex;gap:clamp(14px,2.2vw,28px);align-items:center}
+  nav a{text-decoration:none;padding:10px 0;white-space:nowrap}
   nav a:hover{color:var(--gold-light)}
   nav .cta{padding:8px 20px;min-height:42px}
   nav .cta:hover{color:#1d1503}
@@ -112,7 +112,7 @@
   .dot.on{background:#1d1503;color:var(--gold-light);box-shadow:0 0 0 3px var(--gold-light)}
 
   /* the tandoor with a lid that comes off */
-  span.unit{display:block;aspect-ratio:726/900}
+  .pic span.unit{display:block;aspect-ratio:726/900}
   .unit img{position:absolute;left:0;top:0;width:100%}
   .explore .unit{position:absolute;left:50%;bottom:7%;height:82%;transform:translateX(-50%)}
   .explore .floor{position:absolute;left:18%;right:18%;bottom:4.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
@@ -250,6 +250,12 @@
   .cart-total small{font-size:12px;opacity:.75;font-weight:400}
   .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px;font-size:16px}
   .cart-total strong{font:400 26px/1 var(--display)}
+  .cart-total small{font-size:14px;color:var(--ink-soft)}
+  .cart-total:has(~.grand) strong{font:600 17px/1.2 Hind,system-ui,sans-serif}
+  .cart-total.grand{border-top:1px solid #dccfae;margin-top:8px;padding-top:12px;font-weight:600}
+  .cart .qty{align-items:flex-end;margin-top:12px;font-size:14px}
+  .qty input{width:56px;padding:6px;text-align:center;appearance:textfield}.qty input::-webkit-inner-spin-button{display:none}
+  .stepper{display:flex;gap:4px}.cart .stepper button{width:44px;min-height:46px;padding:0;background:#f1e6c8;font-size:22px}
   .cart-tax{font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:6px}
   .cart-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 16px}
   .cart .agree{flex-direction:row;gap:12px;align-items:flex-start;font-size:15px;font-weight:400;line-height:1.5;margin-bottom:18px}
@@ -324,7 +330,7 @@
     <nav aria-label="Main">
       <a href="#range">The range</a>
       <a href="#wholesale">Wholesale</a>
-      <a href="#why">How it&rsquo;s made</a>
+      <a href="#why">What it&rsquo;s made of</a>
       <a href="#questions">Questions</a>
       <a href="#pricing">Get pricing</a>
       <a class="cta" href="#join">Pre-order now</a>

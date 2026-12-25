@@ -62,6 +62,17 @@
   dots.forEach(function(d){ d.hidden=false; d.addEventListener('click',function(){ pick(d.dataset.part); }); });
   pick('body');
 
+  // Cart quantity: minus and plus buttons beside the number box (#c_qty).
+  var qty=$('#c_qty');
+  if(qty){
+    var row=document.createElement('span'); row.className='stepper'; qty.parentNode.insertBefore(row,qty);
+    [['\u2212','One fewer',-1],['+','One more',1]].forEach(function(b,i){
+      var e=document.createElement('button'); e.type='button'; e.textContent=b[0]; e.setAttribute('aria-label',b[1]);
+      e.addEventListener('click',function(){ if(b[2]>0) qty.stepUp(); else qty.stepDown(); qty.dispatchEvent(new Event('input',{bubbles:true})); });
+      row.appendChild(e); if(!i) row.appendChild(qty);
+    });
+  }
+
   // Header stays in view; the menu marks the section on screen.
   var head=$('header'), links=$$('nav a:not(.cta)');
   function scrolled(){ head.classList.toggle('solid',scrollY>12); }
