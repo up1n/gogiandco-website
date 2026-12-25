@@ -15,7 +15,7 @@
   };
   var RESULTS={
     home:{img:'home.webp',alt:'Round stainless steel home tandoor',title:'The home tandoor',product:'Home round tandoor',
-      text:'Round stainless steel with a real clay pot inside, sized for the backyard and on wheels. For outdoor charcoal use.',cta:['#join','Pre-order now'],
+      text:'Round stainless steel with a real clay pot inside, sized for the backyard. For outdoor charcoal use.',cta:['#join','Pre-order now'],
       ask:'Got a question first? Leave your details and we’ll email you back.'},
     square:{img:'square.webp',alt:'Large square stainless steel commercial tandoor on castors',title:'The commercial tandoor',product:'Commercial square tandoor',
       text:'Big, square and stainless steel, on heavy castors, for outdoor catering and events. Not yet NSF certified, so check with your health and fire departments before you buy.',ask:'Leave your details and we’ll email you pricing.'},

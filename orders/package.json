@@ -1,0 +1,7 @@
+{
+  "name": "gogi-orders",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node bundle.mjs && wrangler dev", "bundle": "node bundle.mjs", "deploy": "node bundle.mjs && wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

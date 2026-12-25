@@ -37,8 +37,8 @@
   },true);
   document.addEventListener('input',function(e){ if(e.target.closest&&e.target.closest('#cart')) event('cart_start'); },true);
   document.addEventListener('submit',function(e){
-    var n={cart:'order',quoteform:'quote',finderform:'quote'}[e.target.id], six=document.getElementById('q_six');
-    if(n==='quote' && e.target.id==='quoteform' && six && !six.hidden) n='wholesale';
+    var n=e.target.dataset.count||{cart:'order',quoteform:'quote',finderform:'quote'}[e.target.id], six=document.getElementById('q_six'), prod=document.getElementById('q_product');
+    if(e.target.id==='quoteform'){ if(six && !six.hidden) n='wholesale'; else if(prod && prod.value==='Just a question') n='ask'; }
     if(n) event(n);
   },true);
 })();
