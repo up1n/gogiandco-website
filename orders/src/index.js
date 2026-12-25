@@ -217,7 +217,7 @@ async function unshippedAlert(env, justPaid) {
 async function duties(env) {
   await setUp(env.DB);
   const { results } = await env.DB.prepare(`SELECT number, test, name, email, phone, qty, paid_total, date(paid_at / 1000, 'unixepoch') AS paid,
-    date(ship_by / 1000, 'unixepoch') AS promised_by, date((paid_at + 56 * 86400000) / 1000, 'unixepoch') AS week8_due,
+    date(ship_by / 1000, 'unixepoch') AS promised_by, date((paid_at + 56 * 86400000) / 1000, 'unixepoch') AS week8_due, date((paid_at + 49 * 86400000) / 1000, 'unixepoch') AS week8_draft_at,
     date((coalesce(delay_new_date, ship_by) - 7 * 86400000) / 1000, 'unixepoch') AS delay_notice_due, date(delay_new_date / 1000, 'unixepoch') AS delay_new_date,
     delay_count, date(shipped_at / 1000, 'unixepoch') AS shipped, date(refunded_at / 1000, 'unixepoch') AS refunded, refund_total, terms_version
     FROM orders WHERE status = 'paid' AND delivered_at IS NULL ORDER BY paid_at`).all();
