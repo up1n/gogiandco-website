@@ -20,6 +20,7 @@
 <meta name="theme-color" content="#0c0a07">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"OnlineStore","@id":"https://gogiandco.com/#store","name":"Gogi & Co.","legalName":"Gogi & Co. LLC","url":"https://gogiandco.com/","image":"https://gogiandco.com/share.jpg","email":"order@gogiandco.com","telephone":"+1-972-370-4926","description":"Tandoor ovens for backyards, caterers and events, and replacement clay pots.","sameAs":["https://www.facebook.com/gogiandco","https://www.instagram.com/gogiandco.us/"]},{"@type":"WebSite","url":"https://gogiandco.com/","name":"Gogi & Co.","publisher":{"@id":"https://gogiandco.com/#store"}}]}</script>
 <link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('move')</script>
 <style>
   @font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
   @font-face{font-family:Hind;font-weight:400;src:url(fonts/hind-400.woff2) format("woff2");font-display:swap}
@@ -130,13 +131,37 @@
   .js .hero .unit{cursor:pointer;translate:calc(var(--px,0)*-10px) calc(var(--py,0)*-6px);transition:translate .25s ease-out}
   .js .hero .lit{background-position:calc(50% + var(--px,0)*60px) calc(50% + var(--py,0)*40px);background-size:125% 125%}
 
-  /* movement: only when motion.js runs and the visitor allows motion */
-  .rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--d,0ms),transform .7s var(--d,0ms) cubic-bezier(.2,.7,.2,1)}
-  .rv.in{opacity:1;transform:none}
+  /* first screen: embers behind everything, a warm light that follows the mouse, text that rises in */
+  .top{position:relative}.top>.hero{position:relative}
+  .embers,.torch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .torch{background:radial-gradient(circle 340px at var(--mx,74%) var(--my,50%),rgba(255,176,64,.2),transparent);opacity:0;transition:opacity .5s}
+  .top:hover .torch{opacity:1}
+  .move .say>*,.move .story>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+  .move .say h1{animation-delay:.12s}.move .subline{animation-delay:.3s}.move .story p{animation-delay:.42s}.move .story .ctas{animation-delay:.55s}
+  .move .hero .shot{animation:arrive 1s .1s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(34px)}}
+  @keyframes arrive{from{opacity:0;transform:translateY(24px) scale(.94)}}
+  .cta{position:relative;overflow:hidden}
+  .move .cta:not(.line)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(-110%);animation:shine 5s 2s infinite}
+  @keyframes shine{0%{transform:translateX(-110%)}18%,100%{transform:translateX(110%)}}
+  .movebtn{position:absolute;right:14px;bottom:14px;min-height:36px;padding:6px 12px;background:rgba(18,12,6,.7);color:var(--gold-light);font-size:14px}
+  html:not(.move) .movebtn{background:linear-gradient(170deg,#fbe6a8,#e8bd5f);color:#1d1503}
+  .ribbon{display:flex;overflow:hidden;background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503}
+  .ribbon ul{display:flex;flex:none;list-style:none;font:400 21px/1 var(--display);padding-block:15px}
+  .ribbon li{padding-inline:26px;border-right:1px solid rgba(29,21,3,.4);white-space:nowrap}
+  .move .ribbon ul{animation:slide 34s linear infinite}.ribbon:hover ul{animation-play-state:paused}
+  @keyframes slide{to{transform:translateX(-100%)}}
+  .move .pillars .photo{animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:scale(1.12) translate(-1.5%,1.5%)}}
+  .move .card:not(.rv),.move .card.rv.in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+
+  /* movement: only when motion.js runs and html.move is set */
+  .move .rv{opacity:0;transform:translateY(46px);transition:opacity .7s var(--d,0ms),transform .7s var(--d,0ms) cubic-bezier(.2,.7,.2,1)}
+  .move .rv.in{opacity:1;transform:none}
   @media (hover:hover){
     .pillars .photo,.pillars .mouth,.card .unit,.card .cu{transition:scale .5s}
     .pillars .pic:hover>*:not(.lit),.card:hover .pic>*:not(.lit):not(.floor){scale:1.05}
-    .card{transition:border-color .3s,box-shadow .3s}.card:hover{border-color:var(--gold);box-shadow:0 14px 40px rgba(232,189,95,.14)}
+    .card.in{transition:border-color .3s,box-shadow .3s,transform .25s}.card:hover{border-color:var(--gold);box-shadow:0 18px 50px rgba(232,189,95,.22)}
   }
 
   .range{background:radial-gradient(ellipse 80% 50% at 50% 30%,var(--base),var(--deep))}
@@ -288,7 +313,7 @@
     .subline{margin-top:8px;font-size:clamp(17px,4.7vw,22px)}
     .hero .shot{height:min(74vw,400px);margin-top:20px}
     .hero .shot .unit{left:57%}.hero .shot .floor{left:21%;right:7%}
-    .hero .shot .lit{inset-inline:calc(-1*clamp(20px,4vw,48px));border-radius:0}
+    .hero .shot .lit,.hero .shot .dusk{inset-inline:calc(-1*clamp(20px,4vw,48px));border-radius:0}
     .story p{margin-top:22px}.story .cta{width:100%}
     .join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
     .join .side{display:none}
@@ -317,12 +342,13 @@
   .chatbox{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:270px}
   .chatbox .chatbtn{order:2;min-height:44px;padding:8px 20px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   .chatnote{order:1;font-size:14px;line-height:1.45;color:var(--cream);background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:4px}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  html:not(.move){scroll-behavior:auto}html:not(.move) *{transition:none!important;animation:none!important}
 </style>
 </head>
 <body>
 <main>
 <div class="top">
+<canvas class="embers" aria-hidden="true"></canvas><span class="torch" aria-hidden="true"></span>
 <header>
   <div class="wrap">
     <a class="logo" href="/"><span>GOGI &amp; CO.</span></a>
@@ -343,13 +369,15 @@
         <h1>Grill’s got company.</h1>
         <p class="subline">Tandoori paratha isn’t rocket science.</p>
       </div>
-      <div class="pic shot"><span class="lit"></span><span class="dusk"></span><span class="floor"></span><span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" fetchpriority="high"><span class="glow"></span><img class="lid" src="home-lid.webp" alt="" width="726" height="250"></span><canvas aria-hidden="true"></canvas><button type="button" class="lidbtn" hidden>Take the lid off</button></div>
+      <div class="pic shot"><span class="lit"></span><span class="dusk"></span><span class="floor"></span><span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" fetchpriority="high"><span class="glow"></span><img class="lid" src="home-lid.webp" alt="" width="726" height="250"></span><canvas aria-hidden="true"></canvas><button type="button" class="lidbtn" hidden>Take the lid off</button><button type="button" class="movebtn" hidden>Pause</button></div>
       <div class="story">
         <p>Gogi &amp; Co. brings the tandoor home. We want everyone, not just restaurants and not just Indian families, to cook real tandoor food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
         <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor</a></div>
       </div>
   </section>
 </div>
+
+  <div class="ribbon"><ul><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul><ul aria-hidden="true"><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul></div>
 
   <section class="pillars"><div class="wrap">
     <div>
