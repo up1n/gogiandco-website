@@ -49,7 +49,7 @@
   // Hero: take the lid off, put it back.
   var hero=$('.hero .shot'), lid=$('.lidbtn'), heroFire=fire(hero);
   function setLid(open){
-    hero.classList.toggle('open',open); heroFire(open);
+    hero.classList.toggle('open',open); heroFire(open); if(heroFilm) heroFilm();
     lid.textContent=open?'Put the lid back':'Take the lid off';
   }
   lid.hidden=false;
@@ -59,6 +59,67 @@
   var touched=false; ['click','keydown'].forEach(function(e){ hero.addEventListener(e,function(){ touched=true; }); });
   function show1(){ setTimeout(function(){ if(!touched && moving()) setLid(true); },1300); }
   if(document.readyState==='complete') show1(); else addEventListener('load',show1);
+
+  // Real footage: a clip is fetched only when its scene is near, and phones get a smaller, upright cut.
+  // Where a clip can't play (data saver, low power mode) the still picture or the drawn sparks stay.
+  var saver=navigator.connection&&navigator.connection.saveData, phone=innerWidth<=760;
+  function play(v){
+    if(saver || !moving()) return;
+    if(!v.getAttribute('src')) v.src=(window.GOGI_FILM||'film/')+v.dataset.film+(phone&&v.dataset.phone?'-phone':'')+'.mp4';
+    var p=v.play(); if(p) p.then(function(){ var f=v.closest('.flames'); if(f) f.classList.add('on'); }).catch(function(){});
+  }
+  var heroClip=$('.flames video',hero), heroSeen=true;
+  function heroFilm(){ if(heroSeen && moving() && hero.classList.contains('open')) play(heroClip); else heroClip.pause(); }
+  onMove.push(heroFilm);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(e){ heroSeen=e[0].isIntersecting; heroFilm(); }).observe(hero);
+
+  // Scroll film. The scroll sets the target and the picture glides to it, so a mouse wheel feels smooth too.
+  (function(){
+    var film=$('.film'), reel=$('.reel',film), figs=$$('figure',film), caps=$$('figcaption',film), clips=$$('video',film), unit=$('.unit',film), lidEl=$('.lid',film), glow=$('.glow',film), fl=$('.flames',film), full=$('.full',film), bar=$('.bar',film), skip=$('.skip',film);
+    // [starts to show, fully there, starts to go, gone] as a share of the whole scroll
+    var T=[[-1,-1,.19,.36],[.27,.35,.53,.59],[.54,.60,.77,.83],[.78,.84,2,2]];
+    var at=0, want=0, raf=0, last=0, near=false, playing=[];
+    var clamp=function(n){ return n<0?0:n>1?1:n; }, span=function(p,a,b){ return clamp((p-a)/(b-a)); }, ease=function(n){ return n*n*(3-2*n); };
+    var sparks=particles($('canvas',reel),phone?26:60,16,function(W,H){
+      return {x:W*Math.random(), y:H*(.55+Math.random()*.5), vx:-14+Math.random()*28, vy:-(50+Math.random()*120), sway:26, t:0, w:Math.random()*6.3, life:2+Math.random()*3, r:1.6+Math.random()*4.4};
+    },function(x,p,k){ put(x,HOT,p,p.r*(.4+k*.6),Math.min(1,p.t*2)*Math.min(1,k*2)*.9); });
+    function measure(){ var b=film.getBoundingClientRect(); want=clamp(-b.top/(b.height-innerHeight)); near=b.top<innerHeight*1.6 && b.bottom>-innerHeight*.5; }
+    function paint(p){
+      T.forEach(function(t,i){
+        var o=i?ease(span(p,t[0],t[1])):1, live;
+        // each new scene fades in over the one before, so the screen never dips to black
+        live=p>=t[0] && p<=(i<3?T[i+1][1]+.005:2);
+        figs[i].style.opacity=o; figs[i].style.visibility=live?'visible':'hidden'; figs[i].style.zIndex=i;
+        var c=ease(span(p,t[0]<0?-.01:t[1]-.03,t[0]<0?0:t[1]+.03))*(i<3?1-ease(span(p,t[2]-.05,t[2]+.01)):1);
+        caps[i].style.opacity=c; caps[i].style.transform='translate3d(0,'+((1-c)*(p>t[2]-.06?-36:46)).toFixed(1)+'px,0)'; caps[i].style.visibility=c>.02?'visible':'hidden';
+        var v=clips[i], on=live && near && document.visibilityState!=='hidden';
+        if(v && on!==playing[i]){ playing[i]=on; if(on){ if(v.dataset.once) try{ v.currentTime=0; }catch(e){} play(v); } else v.pause(); }
+      });
+      var side=innerWidth>900?innerWidth*.14:0, z=ease(span(p,.12,.36)), s=Math.exp(z*Math.log(6)), up=ease(span(p,0,.07));
+      unit.style.transform='translate3d(calc(-50% + '+(side*(1-z)).toFixed(1)+'px),-50%,0) scale('+s.toFixed(4)+')';
+      lidEl.style.transform='translate3d('+(up*44)+'%,'+(-up*96)+'%,0) rotate('+(up*20)+'deg)'; lidEl.style.opacity=1-span(up,.55,1);
+      glow.style.opacity=span(p,.03,.09); fl.style.opacity=span(p,.05,.11)*(1-span(p,.27,.33)); fl.style.transform='scaleY('+(.3+.55*ease(span(p,.05,.15))).toFixed(3)+')';
+      clips[1].style.transform='scale('+(1.35-.35*ease(span(p,.27,.58))).toFixed(4)+')';
+      clips[2].style.transform='scale('+(1.16-.16*span(p,.54,.82)).toFixed(4)+')';
+      full.style.transform='scale('+(1.22-.22*ease(span(p,.78,1))).toFixed(4)+')';
+      skip.style.visibility=p>.002&&p<.97?'visible':'hidden';
+      bar.style.transform='scaleX('+p.toFixed(4)+')';
+      sparks(near && p>.05 && p<.6);
+    }
+    function frame(now){
+      raf=0; if(!moving()) return;
+      var d=Math.min((now-last)/1000,.05); last=now;
+      at+=(want-at)*(1-Math.exp(-d*8)); if(Math.abs(want-at)<.0002) at=want;
+      paint(at); if(at!==want) raf=requestAnimationFrame(frame);
+    }
+    function wake(){ if(!moving()) return; measure(); if((near||playing.some(Boolean)) && !raf){ last=performance.now(); raf=requestAnimationFrame(frame); } }
+    function reset(){
+      if(moving()){ measure(); at=want; playing=[]; paint(at); wake(); return; }
+      clips.forEach(function(v){ v.pause(); }); sparks(false); playing=[];
+      figs.concat(caps,[unit,lidEl,glow,fl,full,bar,skip],clips).forEach(function(e){ e.removeAttribute('style'); });
+    }
+    addEventListener('scroll',wake,{passive:true}); addEventListener('resize',function(){ if(moving()) wake(); }); document.addEventListener('visibilitychange',wake); onMove.push(reset); reset();
+  })();
 
   // Pause or play all movement.
   var mb=$('.movebtn');
@@ -75,11 +136,31 @@
       c.addEventListener('pointerleave',function(){ c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
     });
   }
-  if(mouse) hero.addEventListener('pointermove',function(e){
-    if(!moving()) return;
-    var b=hero.getBoundingClientRect(), px=(e.clientX-b.left)/b.width-.5, py=(e.clientY-b.top)/b.height-.5;
-    hero.style.setProperty('--px',px.toFixed(3)); hero.style.setProperty('--py',py.toFixed(3));
-  });
+  // The tandoor leans a little with the mouse, gliding instead of jumping.
+  if(mouse) (function(){
+    var tx=0, ty=0, x=0, y=0, raf=0;
+    function step(){
+      raf=0; x+=(tx-x)*.07; y+=(ty-y)*.07; hero.style.setProperty('--px',x.toFixed(4)); hero.style.setProperty('--py',y.toFixed(4));
+      if(Math.abs(tx-x)+Math.abs(ty-y)>.002) raf=requestAnimationFrame(step);
+    }
+    top.addEventListener('pointermove',function(e){ if(!moving()) return; var b=top.getBoundingClientRect(); tx=(e.clientX-b.left)/b.width-.5; ty=(e.clientY-b.top)/b.height-.5; if(!raf) raf=requestAnimationFrame(step); });
+  })();
+
+  // Pictures drift a little slower than the page as it scrolls, which gives the page depth.
+  (function(){
+    var els=$$('.pillars .pic>*:not(.lit),.card .pic>*:not(.lit):not(.floor),.see .model'), now=els.map(function(){return 0;}), raf=0;
+    function step(){
+      raf=0; if(!moving()) return; var more=false, boxes=els.map(function(e){ return e.parentNode.getBoundingClientRect(); });
+      els.forEach(function(e,i){
+        var b=boxes[i]; if(b.bottom<-200 || b.top>innerHeight+200) return;
+        var t=((b.top+b.height/2)/innerHeight-.5)*22; t=Math.max(-14,Math.min(14,t));
+        now[i]+=(t-now[i])*.1; if(Math.abs(t-now[i])>.1) more=true; e.style.translate='0 '+now[i].toFixed(2)+'px';
+      });
+      if(more) raf=requestAnimationFrame(step);
+    }
+    function go(){ if(!raf && moving()) raf=requestAnimationFrame(step); }
+    addEventListener('scroll',go,{passive:true}); onMove.push(function(){ if(moving()) go(); else els.forEach(function(e,i){ now[i]=0; e.style.translate=''; }); });
+  })();
 
   // Part explorer.
   var ex=$('.explore'), stage=$('.stage',ex), exFire=fire(ex), items=$$('.part',ex.parentNode), dots=$$('.dot',ex);

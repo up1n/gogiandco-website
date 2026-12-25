@@ -81,6 +81,9 @@
   .story p{max-width:33em;margin:14px 0 24px}
   .shot{grid-column:2;grid-row:1/5;height:clamp(380px,32vw,460px);overflow:visible}
   .hero .shot .lit{border-radius:6px}
+  .move .hero .shot .lit{opacity:0}.move .hero .shot .dusk{opacity:1;inset:-14% -22%;background:radial-gradient(ellipse 50% 50% at 50% 50%,#7a4513,rgba(66,38,12,.75) 42%,rgba(30,20,8,0) 100%)}
+  .move .hero .pic{overflow:visible}.hero .shot .unit{height:82%;bottom:6%}
+  .top::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,#060403);pointer-events:none}
   .shot .unit{position:absolute;left:50%;bottom:7%;height:88%;width:auto;max-width:none;transform:translateX(-50%)}
   .shot .floor{position:absolute;left:14%;right:14%;bottom:4.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,24,0,.6),transparent)}
 
@@ -128,11 +131,11 @@
   .shot canvas,.explore canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .lidbtn{position:absolute;left:14px;top:14px;min-height:44px;padding:8px 16px;background:rgba(18,12,6,.86);color:var(--gold-light);font-size:15px}
   .lidbtn[hidden]{display:none}
-  .js .hero .unit{cursor:pointer;translate:calc(var(--px,0)*-10px) calc(var(--py,0)*-6px);transition:translate .25s ease-out}
+  .js .hero .unit{cursor:pointer;translate:calc(var(--px,0)*-22px) calc(var(--py,0)*-12px)}
   .js .hero .lit{background-position:calc(50% + var(--px,0)*60px) calc(50% + var(--py,0)*40px);background-size:125% 125%}
 
   /* first screen: embers behind everything, a warm light that follows the mouse, text that rises in */
-  .top{position:relative}.top>.hero{position:relative}
+  .top{position:relative}.top>.hero{position:relative;z-index:1}
   .embers,.torch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .torch{background:radial-gradient(circle 340px at var(--mx,74%) var(--my,50%),rgba(255,176,64,.2),transparent);opacity:0;transition:opacity .5s}
   .top:hover .torch{opacity:1}
@@ -146,6 +149,38 @@
   @keyframes shine{0%{transform:translateX(-110%)}18%,100%{transform:translateX(110%)}}
   .movebtn{position:absolute;right:14px;bottom:14px;min-height:36px;padding:6px 12px;background:rgba(18,12,6,.7);color:var(--gold-light);font-size:14px}
   html:not(.move) .movebtn{background:linear-gradient(170deg,#fbe6a8,#e8bd5f);color:#1d1503}
+  /* real flames standing in the mouth of the tandoor: the lower edge follows the rim, the sides fade out */
+  .flames{position:absolute;left:21%;right:21.5%;bottom:75.6%;height:62%;overflow:hidden;border-radius:0 0 50% 50%/0 0 12.5% 12.5%;mix-blend-mode:screen;pointer-events:none;opacity:0;transform:scaleY(.25);transform-origin:50% 100%;transition:opacity .9s .35s,transform 1.6s .35s cubic-bezier(.2,.7,.2,1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+  .flames video{width:100%;height:100%;object-fit:fill;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+  .open .flames.on{opacity:1;transform:scaleY(.56)}
+  html:not(.move) .flames{display:none}
+  .hero .shot canvas{top:-34%;height:134%}
+
+  /* scroll film: without movement it is a plain row of four pictures; with movement it fills the screen and follows the scroll */
+  .film{background:#060403}
+  .reel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);max-width:1136px;margin:0 auto;padding:clamp(40px,5vw,72px) clamp(20px,4vw,48px)}
+  .film figure>video,.film .full{width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:6px;display:block}
+  .film .f1 .unit{position:relative;display:block;width:auto;aspect-ratio:726/900;height:clamp(150px,15vw,200px);margin:0 auto}
+  .film h2{font-size:22px;margin:14px 0 4px}.film .reel>canvas,.film .skip,.film .bar{display:none}
+  .film figcaption{color:var(--cream)}.film .ctas{margin-top:16px}
+  .move .film{height:560vh}
+  .move .reel{display:block;position:sticky;top:0;height:100vh;height:100svh;max-width:none;padding:0;overflow:hidden;background:radial-gradient(ellipse 60% 60% at 50% 46%,#3a230c,#120b05 60%,#060403)}
+  .move .film figure{position:absolute;inset:0;opacity:0;visibility:hidden;will-change:opacity}
+  .move .film figure>video,.move .film .full{position:absolute;inset:0;width:100%;height:100%;border-radius:0;will-change:transform}
+  .move .film .f1 .unit{position:absolute;left:50%;top:56%;height:min(66vh,128vw);margin:0;transform:translate(-50%,-50%);transform-origin:50% 18%;will-change:transform}
+  .move .film .lid{transition:none}
+  .move .film .flames{opacity:0;transform:none;transition:none}
+  .move .film figure::after{content:"";position:absolute;inset:0;background:linear-gradient(75deg,rgba(6,4,3,.86),rgba(6,4,3,.35) 42%,transparent 66%),linear-gradient(0deg,rgba(6,4,3,.7),transparent 40%);pointer-events:none}
+  .move .film .f3::after{background:linear-gradient(75deg,rgba(6,4,3,.7),transparent 46%),linear-gradient(0deg,rgba(6,4,3,.55),transparent 36%)}
+  .move .film .f1::after{background:linear-gradient(0deg,rgba(6,4,3,.75),transparent 34%)}
+  .move .film figcaption{position:absolute;z-index:1;left:max(clamp(20px,4vw,48px),calc(50vw - 520px));bottom:clamp(64px,12vh,120px);max-width:min(30em,calc(100% - 40px));will-change:transform,opacity}
+  .move .film h2{font-size:clamp(34px,5vw,64px);margin:0 0 8px}
+  .move .film figcaption>p:not(.pnote){font-size:clamp(17px,1.5vw,20px)}
+  .film .pnote{margin-top:14px}
+  .move .film .reel>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .move .film .skip{display:inline-flex;align-items:center;position:absolute;z-index:2;right:clamp(16px,3vw,40px);top:92px;min-height:44px;padding:0 16px;border-radius:4px;background:rgba(18,12,6,.6);color:var(--gold-light);font-size:15px;text-decoration:none}
+  .move .film .bar{display:block;position:absolute;z-index:2;left:0;bottom:0;width:100%;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:0 50%}
+  .ribbon{scroll-margin-top:76px}
   .ribbon{display:flex;overflow:hidden;background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503}
   .ribbon ul{display:flex;flex:none;list-style:none;font:400 21px/1 var(--display);padding-block:15px}
   .ribbon li{padding-inline:26px;border-right:1px solid rgba(29,21,3,.4);white-space:nowrap}
@@ -316,16 +351,19 @@
     .say,.story,.shot{grid-row:auto;grid-column:1}
     .hero h1{font-size:clamp(38px,12vw,68px);margin-top:4px}
     .subline{margin-top:8px;font-size:clamp(17px,4.7vw,22px)}
-    .hero .shot{height:min(74vw,400px);margin-top:20px}
-    .hero .shot .unit{left:57%}.hero .shot .floor{left:21%;right:7%}
-    .hero .shot .lit,.hero .shot .dusk{inset-inline:calc(-1*clamp(20px,4vw,48px));border-radius:0}
-    .story p{margin-top:22px}.story .cta{width:100%}
+    .hero .shot{height:min(84vw,420px);margin-top:20px}
+    .hero .shot .unit{left:57%;height:78%}.hero .shot .floor{left:21%;right:7%}.hero .lidbtn{top:auto;bottom:14px;left:0}.hero .movebtn{right:0}
+    .hero .shot .lit{inset-inline:calc(-1*clamp(20px,4vw,48px));border-radius:0}
+    .story{display:flex;flex-direction:column}.story .ctas{order:-1;margin-top:18px}.story p{margin:22px 0 0}
+    .story .cta{width:100%}
     .join .wrap,.quote .wrap{grid-template-columns:minmax(0,1fr)}
     .join .side{display:none}
     .see .wrap,.finder .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr)}
     .see .model{height:min(88vw,420px)}.see button,.ctas .cta{width:100%}
   }
   @media (max-width:760px){
+    html:not(.move) .reel{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .move .film{height:460vh}.move .film .f1 .unit{top:46%}.move .film figcaption{bottom:92px}.move .film .ctas .cta{width:auto}
     .pillars .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
     
     .cards{grid-template-columns:minmax(0,1fr)}
@@ -374,7 +412,7 @@
         <h1>Grill’s got company.</h1>
         <p class="subline">Tandoori paratha isn’t rocket science.</p>
       </div>
-      <div class="pic shot"><span class="lit"></span><span class="dusk"></span><span class="floor"></span><span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" fetchpriority="high"><span class="glow"></span><img class="lid" src="home-lid.webp" alt="" width="726" height="250"></span><canvas aria-hidden="true"></canvas><button type="button" class="lidbtn" hidden>Take the lid off</button><button type="button" class="movebtn" hidden>Pause</button></div>
+      <div class="pic shot"><span class="lit"></span><span class="dusk"></span><span class="floor"></span><span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. round stainless steel tandoor with lid" width="726" height="900" fetchpriority="high"><span class="glow"></span><span class="flames"><video data-film="flames" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><img class="lid" src="home-lid.webp" alt="" width="726" height="250"></span><canvas aria-hidden="true"></canvas><button type="button" class="lidbtn" hidden>Take the lid off</button><button type="button" class="movebtn" hidden>Pause</button></div>
       <div class="story">
         <p>Gogi &amp; Co. brings the tandoor home. We want everyone, not just restaurants and not just Indian families, to cook real tandoor food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
         <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor</a></div>
@@ -382,7 +420,33 @@
   </section>
 </div>
 
-  <div class="ribbon"><ul><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul><ul aria-hidden="true"><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul></div>
+  <section class="film" id="fire" aria-label="From cold charcoal to fresh naan">
+    <div class="reel">
+      <figure class="f1">
+        <span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. round steel tandoor with the lid off" width="726" height="900" loading="lazy"><span class="glow"></span><span class="flames"><video data-film="flames" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><img class="lid" src="home-lid.webp" alt="" width="726" height="250" loading="lazy"></span>
+        <figcaption><h2>Light the charcoal.</h2><p>Open the little door at the bottom and let the air in.</p></figcaption>
+      </figure>
+      <figure class="f2">
+        <video data-film="coals" data-phone="1" poster="film/coals.webp" muted loop playsinline preload="none" aria-label="Glowing charcoal"></video>
+        <figcaption><h2>Let the clay soak up the heat.</h2><p>The fire sits at the bottom. The clay wall holds the heat.</p></figcaption>
+      </figure>
+      <figure class="f3">
+        <video data-film="naan" data-phone="1" data-once="1" poster="film/naan.webp" muted playsinline preload="none" aria-label="A baker sticks naan dough to the hot clay wall of a tandoor"></video>
+        <figcaption><h2>Slap on the naan.</h2><p>It sticks to the hot clay and cooks right there on the wall.</p></figcaption>
+      </figure>
+      <figure class="f4">
+        <img class="full" src="film/naan-done.webp" alt="Blistered naan on the clay wall of a tandoor" width="1600" height="1067" loading="lazy">
+        <figcaption><h2>Fresh naan. Your backyard.</h2><p>Then lower in the seekh kebabs, the tikka and the paneer.</p>
+          <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor</a></div>
+          <p class="pnote">Cooking footage shows another tandoor.</p></figcaption>
+      </figure>
+      <canvas aria-hidden="true"></canvas>
+      <a class="skip" href="#after-film">Skip</a>
+      <span class="bar" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <div class="ribbon" id="after-film"><ul><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul><ul aria-hidden="true"><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul></div>
 
   <section class="pillars"><div class="wrap">
     <div>
