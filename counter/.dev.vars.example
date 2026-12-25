@@ -1,0 +1,2 @@
+# The password for the dashboard. At least 12 characters. Never commit the real one.
+DASH_KEY=""
