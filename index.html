@@ -502,7 +502,8 @@
         <div class="cart-total"><span>Tandoors</span><strong id="subtotal">$799</strong></div>
         <div class="cart-total"><span>Delivery <small id="c_zone">(enter your ZIP code)</small></span><strong id="c_delfee">&ndash;</strong></div>
         <div class="cart-total grand"><span>Total before tax</span><strong id="c_total">&ndash;</strong></div>
-        <p class="cart-tax" id="c_note">Delivery only, by our own team from Ohio. Delivery cost is an estimate from your ZIP code, and we confirm it before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later batches may cost more.</p>
+        <p class="cart-tax" id="c_batch" style="display:none;font-weight:600"></p>
+        <p class="cart-tax" id="c_note">Delivery only, by our own team, within Ohio for now. Delivery cost is an estimate from your ZIP code, and we confirm it before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later batches may cost more.</p>
 
         <div class="cart-details">
           <label>Full name<input name="entry.677654624" required autocomplete="name"></label>
@@ -661,6 +662,8 @@
                {to:175,fee:95,name:'Zone 2, 100 to 175 miles'},
                {to:275,fee:150,name:'Zone 3, 175 to 275 miles'},
                {to:400,fee:250,name:'Zone 4, 275 to 400 miles'}];
+    var OHIO_ONLY=true;      // own-truck delivery outside Ohio may need sales tax registration there: quote only until checked
+    var BATCH_LEFT=4;        // tandoors left in the batch now on its way; bigger orders get a dated quote for the next batch
     var PER_TRIP=4;          // tandoors per delivery trip (each extra trip adds another zone fee)
     var STRIPE_ZONE1_QTY1=true; // only this order type can use the payment link
     // Stripe link and the moment payments may open: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
@@ -682,23 +685,28 @@
       for(var i=0;i<s.length;i+=5){ if(s.substr(i,2)===zip.slice(3)) return +s.substr(i+2,3); }
       return Infinity;
     }
+    function inOhio(zip){var p=+(zip||'').replace(/\D/g,'').slice(0,3);return p>=430&&p<=459;}
     function zoneFor(mi){ if(mi===null) return null; for(var i=0;i<ZONES.length;i++){ if(mi<=ZONES[i].to) return i; } return -1; }
     var state={};
     function update(){
       var q=Math.max(1,Math.min(999,parseInt(qtyIn.value,10)||1));
       var quoteQty=q>=QUOTE_FROM, unit=unitPrice(q), goods=unit*q;
       var z=zoneFor(miles(zipIn.value)), trips=Math.ceil(q/PER_TRIP), del=null;
+      var outOH=OHIO_ONLY && z!==null && !inOhio(zipIn.value); if(outOH) z=-1;
+      var overBatch=q>BATCH_LEFT;
       $('c_unit').textContent=quoteQty?'By quote':money(unit);
       $('subtotal').textContent=quoteQty?'By quote':money(goods)+(q>1?' ('+q+' × '+money(unit)+')':'');
       if(z===null){ $('c_zone').textContent='(enter your ZIP code)'; $('c_delfee').textContent='–'; }
-      else if(z<0){ $('c_zone').textContent='(more than 400 miles: we quote)'; $('c_delfee').textContent='By quote'; }
+      else if(z<0){ $('c_zone').textContent=outOH?'(outside Ohio: we quote)':'(more than 400 miles: we quote)'; $('c_delfee').textContent='By quote'; }
       else { del=ZONES[z].fee*trips; $('c_zone').textContent='('+ZONES[z].name+(trips>1?', '+trips+' trips':'')+')'; $('c_delfee').textContent=money(del); }
       $('c_total').textContent=(quoteQty||del===null)?(z===null&&!quoteQty?'–':'By quote'):money(goods+del);
       $('c_qtyf').value=q;
       var stripeOk=PAY_URL && STRIPE_ZONE1_QTY1 && q===1 && z===0;
-      var mode=!PAY_URL?'link':(stripeOk?'stripe':((quoteQty||z===-1)?'quote':'invoice'));
+      var mode=!PAY_URL?'link':(stripeOk&&!overBatch?'stripe':((quoteQty||z===-1||overBatch)?'quote':'invoice'));
       btn.textContent=mode==='link'?'Send me the payment link':mode==='stripe'?'Pay now · '+money(goods+del):mode==='quote'?'Get my quote':'Send me my invoice';
-      state={q:q,unit:unit,goods:goods,z:z,del:del,trips:trips,mode:mode,quoteQty:quoteQty};
+      state={q:q,unit:unit,goods:goods,z:z,del:del,trips:trips,mode:mode,quoteQty:quoteQty,outOH:outOH,overBatch:overBatch};
+      $('c_note').dataset.batch=overBatch?'1':'';
+      var bn=$('c_batch'); if(bn){ bn.textContent=overBatch?('Only '+BATCH_LEFT+' tandoors are left in the batch on its way. For more, we\'ll confirm a ship date for the next batch before you pay.'):''; bn.style.display=overBatch?'block':'none'; }
     }
     if(PAY_URL){
       $('payfine').textContent='Secure payment by Stripe. We\'ll only email you about Gogi & Co.';
@@ -708,9 +716,9 @@
     window.addEventListener('load',update); update();
     $('cart').addEventListener('submit',function(){
       update(); var st=state;
-      var zone=st.z===null?'no ZIP':(st.z<0?'over 400 mi (QUOTE)':ZONES[st.z].name);
+      var zone=st.z===null?'no ZIP':(st.z<0?(st.outOH?'OUTSIDE OHIO (QUOTE)':'over 400 mi (QUOTE)'):ZONES[st.z].name);
       var next={link:'wants payment link (opens 1 Jan)',stripe:'sent to Stripe',invoice:'SEND STRIPE INVOICE',quote:'NEEDS QUOTE before payment'}[st.mode];
-      $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+next;
+      $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+(st.overBatch?'OVER BATCH ('+BATCH_LEFT+' left): next-batch date first | ':'')+next;
       var f=this, email=f.querySelector('input[type=email]').value;
       setTimeout(function(){
         if(st.mode==='stripe'){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
