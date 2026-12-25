@@ -1,0 +1,13 @@
+{
+  // Website orders for gogiandco.com. Runs on Cloudflare's free plan.
+  "name": "gogi-orders",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // database_id is filled in when the D1 database "gogi-orders" is created in the Cloudflare account.
+  "d1_databases": [{ "binding": "DB", "database_name": "gogi-orders", "database_id": "REPLACE-WITH-D1-ID" }],
+  "vars": { "SITE": "https://gogiandco.com", "PAY_LIVE": "false", "PAY_OPENS_AT": "2027-01-01T05:00:00Z" },
+  // No request logs: orders carry names, emails and phone numbers.
+  "observability": { "enabled": false }
+}

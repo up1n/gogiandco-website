@@ -591,7 +591,7 @@
       </div>
       <div>
       <div class="pic shot tease"><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="" width="726" height="900" loading="lazy"></div>
-      <form class="cart" id="cart" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink">
+      <form class="cart" id="cart">
         <div class="cart-item">
           <img src="home.webp" alt="Gogi &amp; Co. home tandoor, round stainless steel" width="120" height="120">
           <div class="ci-body">
@@ -605,32 +605,33 @@
             <label class="qty">Quantity <input type="number" id="c_qty" min="1" max="29" value="1" inputmode="numeric"></label>
           </div>
         </div>
-        <label class="cart-zip">ZIP or postal code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
+        <label class="cart-zip">ZIP or postal code<input id="c_zip" name="zip" required maxlength="10" autocomplete="postal-code"></label>
         <div class="cart-total"><span>Tandoors</span><strong id="subtotal">$799</strong></div>
         <div class="cart-total"><span>Delivery <small id="c_zone">(enter your ZIP code)</small></span><strong id="c_delfee">&ndash;</strong></div>
         <div class="cart-total grand"><span>Total before tax</span><strong id="c_total">&ndash;</strong></div>
-        <p class="cart-tax" id="c_batch" style="display:none;font-weight:600"></p>
-        <p class="cart-tax" id="c_note">Delivery only, no pickup. Orders of 2 or more are paid by invoice, and we confirm stock and the ship date before you pay. Outside our flat rates, delivery price and timing are confirmed in a custom quote before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later orders may cost more.</p>
+        <p class="cart-tax" id="c_note">Delivery only, no pickup. Outside our flat rates, delivery price and timing are confirmed in a custom quote before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later orders may cost more.</p>
 
         <div class="cart-details">
-          <label>Full name<input name="entry.677654624" required autocomplete="name"></label>
-          <label>Email<input name="entry.2017669193" type="email" required autocomplete="email"></label>
-          <label>Phone<input name="entry.1101337000" type="tel" required autocomplete="tel"></label>
-          
+          <label>Full name<input id="c_name" name="name" required maxlength="100" autocomplete="name"></label>
+          <label>Email<input id="c_email" name="email" type="email" required maxlength="254" autocomplete="email"></label>
+          <label>Phone<input id="c_phone" name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
         </div>
-        <input type="hidden" name="entry.1627820304" value="PRE-ORDER (cart)">
-        <input type="hidden" name="entry.2014535693" value="United States">
-        <input type="hidden" name="entry.784951016" value="Home round tandoor">
-        <input type="hidden" name="entry.355841303" id="c_qtyf" value="1">
-        <input type="hidden" name="entry.1143454721" id="c_msg" value="">
+        <div class="cart-food" id="c_food" hidden>
+          <label>Is this for a food business?<select id="c_fb"><option value="">Choose one</option><option value="no">No, home use</option><option value="yes">Yes, a food business</option></select></label>
+          <label id="c_hlab" hidden>Has your health department approved this tandoor?<select id="c_ho"><option value="">Choose one</option><option value="yes">Yes</option><option value="not_yet">Not yet</option><option value="not_needed">Not needed</option></select></label>
+          <p class="fine">For outdoor charcoal use. Not yet NSF certified or gas listed: licensed food businesses need approval from their health and fire departments first.</p>
+        </div>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
         <label class="agree"><input type="checkbox" id="c_agree" required><span>I have read and agree to the pre-order terms and conditions. <a href="/preorder-terms.html" target="_blank" rel="noopener">Click here to read them.</a></span></label>
-        <button type="submit" id="paybtn">Place my order</button>
-        <p class="fine" id="payfine">*No payment is taken today. From 1 January we email your payment link or invoice, and your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
         <p class="fine"><strong>All sales final. Cancel before it leaves India: we keep $200 per tandoor plus costs. Full refund if not shipped in 90 days.</strong></p>
+        <button type="submit" id="paybtn">Place my order</button>
+        <p class="fine" id="c_err" role="alert" hidden></p>
+        <p class="fine" id="payfine">*No payment is taken today. From 1 January we email your payment link or invoice, and your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
+        <p class="fine ask-link"><a href="#askform">Just have a question? Ask us.</a></p>
         <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
-      <div class="thanks" id="thanks">Thank you, your order is in. No payment has been taken. From <span class="js-payopen">1 January 2027</span> we'll email your payment link or invoice, and your order is confirmed when you pay.</div>
+      <div class="thanks" id="thanks" role="status"></div>
       </div>
     </div>
     <div class="wrap how">
@@ -649,6 +650,21 @@
     <div>
       <h2>Good questions.</h2>
       <p>Not here? Call <a href="tel:+19723704926">+1 972-370-4926</a> or email <a href="mailto:order@gogiandco.com">order@gogiandco.com</a>.</p>
+      <form class="qf" id="askform" action="https://docs.google.com/forms/d/e/1FAIpQLSeg5__j3hvU3i0-g7HRiv9go4PNEtUsa7akNunppxBWOQ3zDQ/formResponse" method="POST" target="gf_sink3">
+        <h3>Ask us anything</h3>
+        <label>Name<input name="entry.677654624" required maxlength="100" autocomplete="name"></label>
+        <label>Email<input name="entry.2017669193" type="email" required maxlength="254" autocomplete="email"></label>
+        <label>Your question<textarea id="ask_q" required maxlength="1500" rows="4"></textarea></label>
+        <label>ZIP code <small>(optional)</small><input name="entry.498541994" maxlength="10" autocomplete="postal-code"></label>
+        <input type="hidden" name="entry.1627820304" value="QUESTION (website)">
+        <input type="hidden" name="entry.2014535693" value="United States">
+        <input type="hidden" name="entry.784951016" value="Question">
+        <input type="hidden" name="entry.1143454721" id="ask_msg" value="">
+        <button type="submit">Send my question</button>
+        <p class="fine">We reply by email from order@gogiandco.com, usually within a day. We&rsquo;ll only use your details to answer you.</p>
+      </form>
+      <div class="thanks" id="askthanks" role="status">Thank you. We&rsquo;ve got your question and will reply by email.</div>
+      <iframe name="gf_sink3" title="" style="display:none"></iframe>
     </div>
     <div>
       <details><summary>What is a tandoor?</summary><p>A tall clay oven with the fire at the bottom. Bread cooks stuck to the hot clay wall, while skewers of meat, paneer and vegetables cook in the heat above the coals.</p></details>
@@ -752,35 +768,34 @@
 <iframe name="gf_sink" title="" style="display:none"></iframe>
 <script src="zip-miles.js"></script>
 <script>
-  // Pre-order cart: every order is logged to the "Gogi & Co. pricing requests" Google Form (sheet + email alert).
-  // Prices show only here. Payment: one tandoor inside zone 1 goes to the Stripe payment link (it holds $799 + the
-  // $25 local rate). Any other order is logged and we email a Stripe invoice for the exact total.
+  // Cart: each order goes to our order system (Cloudflare Worker "gogi-orders", code in orders/), gets a number
+  // (GOGI-1001 and up) and is copied to HubSpot. Nothing goes to the question sheet. Full payment only, no reservations.
+  // The Worker works the price out again (orders/src/pricing.js): change prices and delivery in both places.
   (function(){
     // ---- EASY SWAPS (one place) ----
+    var ORDERS_API='https://gogi-orders.order-8a4.workers.dev/order';
     var SHIP_TEXT='Ships within 90 days';
     var PAY_OPENS='1 January 2027';
-    // Price per tandoor by quantity: [from quantity, price each]. 30 or more = written quote.
+    // Price per tandoor by quantity: [from quantity, price each]. 30 or more = written quote. 6 or more: food-business check first.
     var TIERS=[[1,799],[2,749],[6,699],[8,675],[10,665],[20,655]];
-    var QUOTE_FROM=30;
+    var QUOTE_FROM=30, REVIEW_FROM=6;
     // Delivery by estimated road miles from Columbus, one fee per order (Upvan 25 Dec: $25 near, $250 flat beyond).
     // $250 covers round-trip gas to about 650 miles at 17 mpg loaded and $3.32/gal ($0.195/mile). Beyond = quote.
     var ZONES=[{to:100,fee:25,name:'within 100 miles of Columbus'},
                {to:650,fee:250,name:'over 100 miles, flat rate'}];
     var OHIO_ONLY=true;      // own-truck delivery outside Ohio may need sales tax registration there: quote only until checked
-    var BATCH_LEFT=5;        // tandoors on the way (Upvan 25 Dec). Internal only: never shown, never caps an order; bigger orders get a second-shipment date on the invoice
-    var PER_TRIP=9999;       // one delivery fee per order
-    var STRIPE_ZONE1_QTY1=true; // only this order type can use the payment link
-    // Stripe link and the moment payments may open: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
-    var PAY_LINK='https://buy.stripe.com/aFa14ngDn8X95RCcjvcwg00';
+    // Card payments open at midnight Columbus time, 1 Jan 2027 (05:00 UTC). The Worker has its own switch (PAY_LIVE);
+    // this one only changes the button and wording. Flip both.
     var PAY_OPENS_AT=Date.UTC(2027,0,1,5,0,0);
-    // PAY_LIVE flips to true only after the Stripe link has been switched on and checked.
     var PAY_LIVE=false;
-    var PAY_URL=(PAY_LIVE && PAY_LINK && Date.now()>=PAY_OPENS_AT)?PAY_LINK:'';
+    // ?test=1 in the address: Stripe test mode for trying the whole order with a test card. TEST- numbers, no real money, not counted.
+    var TEST=/[?&]test=1(&|$)/.test(location.search);
+    var PAY_OPEN=TEST || (PAY_LIVE && Date.now()>=PAY_OPENS_AT);
     // ---------------------------------
     var $=function(id){return document.getElementById(id);};
     document.querySelectorAll('.js-ship').forEach(function(e){e.textContent=SHIP_TEXT;});
     document.querySelectorAll('.js-payopen').forEach(function(e){e.textContent=PAY_OPENS;});
-    var btn=$('paybtn'), qtyIn=$('c_qty'), zipIn=document.querySelector('#cart input[autocomplete=postal-code]');
+    var form=$('cart'), btn=$('paybtn'), qtyIn=$('c_qty'), zipIn=$('c_zip'), err=$('c_err');
     var money=function(n){return '$'+n.toLocaleString('en-US');};
     function unitPrice(q){var p=TIERS[0][1];TIERS.forEach(function(t){if(q>=t[0])p=t[1];});return p;}
     function miles(zip){
@@ -790,54 +805,70 @@
       return Infinity;
     }
     function inOhio(zip){var p=+(zip||'').replace(/\D/g,'').slice(0,3);return p>=430&&p<=459;}
-    // Areas with their own answer (Upvan 25 Dec: Ohio and Dallas first, Canada if we can, California later).
+    // Areas with their own answer (Upvan 25 Dec: Ohio and Dallas first, Canada if we can; never say no).
     function region(zip){ zip=(zip||'').trim();
       if(/^[A-Za-z]\d[A-Za-z]/.test(zip)) return 'canada';
       var p=+zip.replace(/\D/g,'').slice(0,3); if(zip.replace(/\D/g,'').length<5) return null;
       if((p>=750&&p<=753)||(p>=760&&p<=762)) return 'dallas';
-            return null; }
+      return null; }
     var REGION_LABEL={canada:'(Canada: we email your delivery price*)',dallas:'(Dallas area: we email your delivery price*)'};
     function zoneFor(mi){ if(mi===null) return null; for(var i=0;i<ZONES.length;i++){ if(mi<=ZONES[i].to) return i; } return -1; }
     var state={};
     function update(){
       var q=Math.max(1,Math.min(999,parseInt(qtyIn.value,10)||1));
-      var quoteQty=q>=QUOTE_FROM, unit=unitPrice(q), goods=unit*q;
-      var z=zoneFor(miles(zipIn.value)), trips=Math.ceil(q/PER_TRIP), del=null;
+      var byQuote=q>=QUOTE_FROM, review=q>=REVIEW_FROM, unit=unitPrice(q), goods=unit*q;
+      var z=zoneFor(miles(zipIn.value)), del=null;
       var reg=region(zipIn.value); if(reg) z=-1;
-      var outOH=!reg && OHIO_ONLY && z!==null && !inOhio(zipIn.value); if(outOH) z=-1;
-      var overBatch=q>BATCH_LEFT;
-      $('c_unit').textContent=quoteQty?'By quote':money(unit);
-      $('subtotal').textContent=quoteQty?'By quote':money(goods)+(q>1?' ('+q+' × '+money(unit)+')':'');
+      if(!reg && OHIO_ONLY && z!==null && z>=0 && !inOhio(zipIn.value)) z=-1;
+      $('c_unit').textContent=byQuote?'By quote':money(unit);
+      $('subtotal').textContent=byQuote?'By quote':money(goods)+(q>1?' ('+q+' × '+money(unit)+')':'');
       if(z===null){ $('c_zone').textContent='(enter your ZIP code)'; $('c_delfee').textContent='–'; }
       else if(z<0){ $('c_zone').textContent=reg?REGION_LABEL[reg]:'(yes, we deliver there: we email your price*)'; $('c_delfee').textContent='Custom'; }
-      else { del=ZONES[z].fee*trips; $('c_zone').textContent='('+ZONES[z].name+')'; $('c_delfee').textContent=money(del); }
-      $('c_total').textContent=(quoteQty||del===null)?(z===null&&!quoteQty?'–':'By quote'):money(goods+del);
-      $('c_qtyf').value=q;
-      var stripeOk=PAY_URL && STRIPE_ZONE1_QTY1 && q===1 && z===0;
-      var mode=!PAY_URL?((reg||outOH||quoteQty)?'quote':'link'):(stripeOk?'stripe':((quoteQty||z===-1)?'quote':'invoice'));
-      btn.textContent=mode==='link'?'Place my order':mode==='stripe'?'Pay now · '+money(goods+del):mode==='quote'?(quoteQty?'Get my quote':'Get my delivery price'):'Send me my invoice';
-      state={q:q,unit:unit,goods:goods,z:z,del:del,trips:trips,mode:mode,quoteQty:quoteQty,outOH:outOH,overBatch:overBatch,reg:reg};
-      $('c_note').dataset.batch=overBatch?'1':'';
-      var bn=$('c_batch'); if(bn){ bn.style.display='none'; }
+      else { del=ZONES[z].fee; $('c_zone').textContent='('+ZONES[z].name+')'; $('c_delfee').textContent=money(del); }
+      $('c_total').textContent=(byQuote||del===null)?(z===null&&!byQuote?'–':'By quote'):money(goods+del);
+      var mode=(byQuote||z===-1)?'quote':review?'review':PAY_OPEN?'pay':'order';
+      btn.textContent=mode==='quote'?(byQuote?'Get my quote':'Get my delivery price'):mode==='review'?'Send my order':mode==='pay'?(del===null?'Pay now':'Pay now · '+money(goods+del)):'Place my order';
+      $('c_food').hidden=!review; $('c_fb').required=review;
+      var fbYes=review && $('c_fb').value==='yes'; $('c_hlab').hidden=!fbYes; $('c_ho').required=fbYes;
+      state={q:q,mode:mode};
     }
-    if(PAY_URL){
-      $('payfine').textContent='Secure payment by Stripe. We\'ll only email you about Gogi & Co.';
-      $('cartsub').innerHTML='Pay in full to secure your tandoors.';
+    if(TEST){ var tb=document.createElement('p'); tb.className='fine test-banner'; tb.style.cssText='background:#b00020;color:#fff;padding:8px 10px;border-radius:4px;font-weight:600'; tb.textContent='TEST MODE: Stripe test card only (4242 4242 4242 4242, any future date, any CVC). No real money. This order is not counted.'; form.insertBefore(tb, form.firstChild); }
+    if(PAY_OPEN){
+      $('payfine').textContent='Secure payment by Stripe, with sales tax worked out at checkout. We\'ll only email you about Gogi & Co.';
+      $('cartsub').textContent='Pay in full to secure your tandoors.';
     }
-    qtyIn.addEventListener('input',update); zipIn.addEventListener('input',update);
+    function thanks(t){ form.hidden=true; form.style.display='none'; $('cartsub').style.display='none'; var th=$('thanks'); th.textContent=t; th.style.display='block'; th.scrollIntoView({block:'center'}); }
+    function showErr(t){ err.textContent=t; err.hidden=false; }
+    // Back from Stripe: ?order=GOGI-1001&paid=1 (paid) or ?order=GOGI-1001 (payment page closed).
+    var back=new URLSearchParams(location.search), backNo=back.get('order');
+    if(backNo && /^(GOGI|TEST)-\d{1,6}$/.test(backNo)){
+      if(back.get('paid')==='1') thanks('Thank you, your payment for order '+backNo+' went through. Stripe emails your receipt, and we\'ll be in touch about delivery.');
+      else showErr('Payment for order '+backNo+' wasn\'t finished, so nothing was charged. You can try again below, or email order@gogiandco.com.');
+    }
+    [qtyIn,zipIn,$('c_fb')].forEach(function(el){ el.addEventListener('input',update); el.addEventListener('change',update); });
     window.addEventListener('load',update); update();
-    $('cart').addEventListener('submit',function(){
-      update(); var st=state;
-      var zone=st.z===null?'no ZIP':(st.z<0?(st.reg?st.reg.toUpperCase()+' (CUSTOM DELIVERY QUOTE)':st.outOH?'OUTSIDE OHIO (CUSTOM DELIVERY QUOTE)':'over 650 mi (CUSTOM DELIVERY QUOTE)'):ZONES[st.z].name);
-      var next={link:'ORDER placed, send payment link or invoice from 1 Jan',stripe:'sent to Stripe',invoice:'SEND STRIPE INVOICE',quote:'NEEDS QUOTE before payment'}[st.mode];
-      $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+(st.q>=6?'6+: BEFORE INVOICE ask if food business + health dept approval | ':'')+(st.overBatch?'MORE THAN '+BATCH_LEFT+' ON THE WAY: put est. second-shipment date on invoice | ':'')+next;
-      var f=this, email=f.querySelector('input[type=email]').value;
-      setTimeout(function(){
-        if(st.mode==='stripe'){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
-        if(st.mode==='invoice'){ $('thanks').textContent='Thank you. We\'ll email you a secure Stripe invoice for your order, with tax worked out, before anything is charged. No payment has been taken.'; }
-        if(st.mode==='quote'){ $('thanks').textContent='Thank you. We\'ll email you a custom price for your order, delivery included, before you pay. Delivery price and timing are confirmed in that quote. No payment has been taken.'; }
-        f.style.display='none'; $('cartsub').style.display='none'; $('thanks').style.display='block';
-      },600);
+    form.addEventListener('submit',function(e){
+      e.preventDefault(); update(); err.hidden=true;
+      var st=state, label=btn.textContent;
+      btn.disabled=true; btn.textContent='Sending…';
+      var body={qty:st.q, zip:zipIn.value, name:$('c_name').value, email:$('c_email').value, phone:$('c_phone').value,
+        agree:$('c_agree').checked, website:form.elements.website.value, test:TEST, food_business:$('c_fb').value, health_ok:$('c_ho').value};
+      fetch(ORDERS_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+        .then(function(res){
+          var d=res.d||{};
+          if(!res.ok||!d.number){ throw new Error(d.error||''); }
+          if(d.checkout_url && /^https:\/\/checkout\.stripe\.com\//.test(d.checkout_url)){ location.href=d.checkout_url; return; }
+          var n='Your order number is '+d.number+'. ';
+          if(d.status==='quote') thanks('Thank you. '+n+'We\'ll email you a custom price for your order, delivery included, before you pay. Delivery price and timing are confirmed in that quote. No payment has been taken.');
+          else if(d.status==='review') thanks('Thank you. '+n+'We\'ll be in touch about how you\'ll use your tandoors, then email you a secure Stripe invoice. No payment has been taken.');
+          else if(PAY_OPEN) thanks('Thank you. '+n+'We\'ll email you a secure Stripe invoice for your order, with tax worked out, before anything is charged. No payment has been taken.');
+          else thanks('Thank you, your order is in. '+n+'No payment has been taken. From '+PAY_OPENS+' we\'ll email your payment link or invoice, and your order is confirmed when you pay.');
+        })
+        .catch(function(x){
+          btn.disabled=false; btn.textContent=label;
+          showErr((x&&x.message)?x.message:'We couldn\'t send your order just now. Please try again, or email order@gogiandco.com and we\'ll take it from there.');
+        });
     });
   })();
   document.querySelectorAll('a[data-product]').forEach(function(a){
@@ -857,6 +888,10 @@
     document.querySelectorAll('a[href="#join"]').forEach(function(a){ a.addEventListener('click',open); });
     window.addEventListener('hashchange',function(){ if(location.hash==='#join') open(); });
   })();
+  document.getElementById('askform').addEventListener('submit',function(){
+    var f=this; document.getElementById('ask_msg').value='QUESTION | '+document.getElementById('ask_q').value;
+    setTimeout(function(){ f.style.display='none'; document.getElementById('askthanks').style.display='block'; },400);
+  });
   document.getElementById('quoteform').addEventListener('submit',function(){
     var f=this;
     setTimeout(function(){ f.style.display='none'; document.getElementById('qnote').style.display='none'; document.getElementById('qthanks').style.display='block'; },400);

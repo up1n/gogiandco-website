@@ -37,6 +37,6 @@
   },true);
   document.addEventListener('input',function(e){ if(e.target.closest&&e.target.closest('#cart')) event('cart_start'); },true);
   document.addEventListener('submit',function(e){
-    var n={cart:'order',quoteform:'quote',finderform:'quote',wsform:'wholesale'}[e.target.id]; if(n) event(n);
+    var n=e.target.dataset.count||{cart:'order',quoteform:'quote',finderform:'quote',wsform:'wholesale',askform:'ask'}[e.target.id]; if(n) event(n);
   },true);
 })();
