@@ -1,0 +1,34 @@
+/* Shared look for the privacy, terms and pre-order terms pages. Colours match index.html. */
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Hind;font-weight:400;src:url(fonts/hind-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Hind;font-weight:600;src:url(fonts/hind-600.woff2) format("woff2");font-display:swap}
+:root{
+  --deep:#0c0a07; --panel:#1d170d; --night:#050403; --em:#006c4d; --em-deep:#00402f;
+  --gold:#e8bd5f; --gold-light:#f9e3a4; --foil:linear-gradient(168deg,#fdedbb 8%,#ecc367 48%,#d6a240 88%);
+  --cream:#f8f3e3; --muted:#c9bfa9; --line:rgba(240,204,120,.42);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--deep);color:var(--cream);font:18px/1.65 Hind,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+a{color:var(--gold-light);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}
+.wrap{max-width:828px;margin:0 auto;padding-inline:clamp(20px,4vw,48px)}
+header .wrap,footer .wrap{max-width:1288px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 28px}
+header .wrap{min-height:84px;flex-wrap:nowrap}
+.logo{font:400 30px/1.2 Gloock,Georgia,serif;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none;white-space:nowrap}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:10px 24px;border-radius:4px;background:linear-gradient(170deg,#fbe6a8,#e8bd5f 55%,#d9a845);color:#1d1503;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+main{padding:clamp(40px,6vw,80px) 0 clamp(64px,8vw,112px)}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,76px);line-height:1.04;padding-bottom:.14em;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.15;color:var(--gold-light);margin:44px 0 10px}
+p{text-wrap:pretty}
+p+p,ul+p{margin-top:12px}
+ul{padding-left:22px;margin-top:8px}
+li+li{margin-top:8px}
+li::marker{color:var(--gold)}
+.muted{color:var(--muted);font-size:16px}
+.box{background:linear-gradient(160deg,var(--em),var(--em-deep));border-radius:6px;padding:clamp(20px,3vw,30px);margin-top:28px}
+.note{font-size:16px}
+.caps{font-size:16px}
+footer{background:var(--night);border-top:1px solid var(--line);padding:40px 0 56px;font-size:16px}
+@media (max-width:560px){header .wrap{gap:12px}.logo{font-size:clamp(22px,6.6vw,26px)}.cta{padding:10px 18px;white-space:nowrap}}
