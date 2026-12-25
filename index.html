@@ -245,9 +245,6 @@
   .ci-price{text-align:right}
   .ci-price .unit{display:block;font:400 26px/1 var(--display)}
   .ci-price .per{font-size:14px;color:var(--ink-soft)}
-  .cart .qty{display:block;margin-top:8px;font-size:13px}.cart .qty input{width:64px;margin-left:6px;padding:6px;font:inherit}
-  .cart-total.grand strong{font-size:1.15em}
-  .cart-total small{font-size:12px;opacity:.75;font-weight:400}
   .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px;font-size:16px}
   .cart-total strong{font:400 26px/1 var(--display)}
   .cart-total small{font-size:14px;color:var(--ink-soft)}
@@ -505,17 +502,18 @@
             <label class="qty">Quantity <input type="number" id="c_qty" min="1" max="29" value="1" inputmode="numeric"></label>
           </div>
         </div>
+        <label class="cart-zip">ZIP or postal code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
         <div class="cart-total"><span>Tandoors</span><strong id="subtotal">$799</strong></div>
         <div class="cart-total"><span>Delivery <small id="c_zone">(enter your ZIP code)</small></span><strong id="c_delfee">&ndash;</strong></div>
         <div class="cart-total grand"><span>Total before tax</span><strong id="c_total">&ndash;</strong></div>
         <p class="cart-tax" id="c_batch" style="display:none;font-weight:600"></p>
-        <p class="cart-tax" id="c_note">Delivery only, by our own team, within Ohio for now. Delivery cost is an estimate from your ZIP code, and we confirm it before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later batches may cost more.</p>
+        <p class="cart-tax" id="c_note">Delivery only, no pickup. *Outside our flat rates, delivery price and timing are confirmed in your custom quote before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later batches may cost more.</p>
 
         <div class="cart-details">
           <label>Full name<input name="entry.677654624" required autocomplete="name"></label>
           <label>Email<input name="entry.2017669193" type="email" required autocomplete="email"></label>
           <label>Phone<input name="entry.1101337000" type="tel" required autocomplete="tel"></label>
-          <label>ZIP code<input name="entry.498541994" required maxlength="10" autocomplete="postal-code"></label>
+          
         </div>
         <input type="hidden" name="entry.1627820304" value="PRE-ORDER (cart)">
         <input type="hidden" name="entry.2014535693" value="United States">
@@ -539,7 +537,7 @@
       </div>
       <div>
         <h3>How it works</h3>
-        <ol><li><strong>Tell us where.</strong> Fill in the cart with your details.</li><li><strong>Pay securely.</strong> By card through Stripe, from 1 January 2027.</li><li><strong>We deliver.</strong> We email you when it reaches Ohio and arrange delivery.</li></ol>
+        <ol><li><strong>Tell us where.</strong> Fill in the cart with your details.</li><li><strong>Pay securely.</strong> By card through Stripe, from 1 January 2027: at checkout for one tandoor near Columbus, or by a Stripe invoice we email you for other orders.</li><li><strong>We deliver.</strong> We email you when it reaches Ohio and arrange delivery.</li></ol>
       </div>
     </div>
   </section>
@@ -555,7 +553,7 @@
       <details><summary>How big is the home tandoor?</summary><p>About 18 in wide and 24 in tall, on wheels. You can <a href="#see">see it in your own backyard</a> with your phone.</p></details>
       <details><summary>Is it charcoal or gas?</summary><p>Charcoal. This first batch is sold for outdoor charcoal use only.</p></details>
       <details><summary>Can I use it indoors, or on a balcony?</summary><p>Never indoors. Use it outside on a steady surface that can’t burn, away from buildings. For a balcony or shared yard, check your building, HOA and local fire rules first.</p></details>
-      <details><summary>Do you deliver to me?</summary><p>We deliver; there’s no pickup. Near Columbus, Ohio it’s a flat fee, shown in the cart. Further away, we quote delivery to your ZIP code before you pay.</p></details>
+      <details><summary>Do you deliver to me?</summary><p>Yes, anywhere in the US, California too, and Canada by quote. There’s no pickup. Enter your ZIP code in the cart to see your delivery price. Further out, we’ll email you a custom price before you pay.*</p><p><small>*Delivery price and timing are confirmed in your custom quote before you pay.</small></p></details>
       <details><summary>When will it arrive?</summary><p>We aim to ship in about 45 to 50 days, but that’s a target, not a promise, because it comes by sea from India. If it hasn’t shipped within 90 days of your order, you can wait or take a full refund.</p></details>
       <details><summary>What if I change my mind?</summary><p>All sales are final. You can still cancel before your tandoor leaves India, but we keep a fee and any costs already paid for your order. The <a href="/preorder-terms.html">pre-order terms</a> have the details.</p></details>
       <details><summary>Can I use it in my restaurant or catering business?</summary><p>Our tandoors aren’t NSF certified or gas listed yet. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. <a href="#wholesale">See wholesale</a>.</p></details>
@@ -661,16 +659,13 @@
     // Price per tandoor by quantity: [from quantity, price each]. 30 or more = written quote.
     var TIERS=[[1,799],[2,799],[6,699],[8,675],[10,665],[20,655]];
     var QUOTE_FROM=30;
-    // Delivery zones by estimated road miles from Columbus, one-way. Fee is per delivery trip.
-    // Basis (25 Dec 2026): gas $3.32/gal (US avg, wk of 21 Dec), 17 mpg (Upvan's truck loaded) = $0.195/mile; fee = round-trip gas
-    // at the zone's outer edge plus about 50% for wear and tolls; zone 4 also covers one hotel night.
-    var ZONES=[{to:100,fee:25,name:'Zone 1, within 100 miles of Columbus'},
-               {to:175,fee:95,name:'Zone 2, 100 to 175 miles'},
-               {to:275,fee:150,name:'Zone 3, 175 to 275 miles'},
-               {to:400,fee:250,name:'Zone 4, 275 to 400 miles'}];
+    // Delivery by estimated road miles from Columbus, one fee per order (Upvan 25 Dec: $25 near, $250 flat beyond).
+    // $250 covers round-trip gas to about 650 miles at 17 mpg loaded and $3.32/gal ($0.195/mile). Beyond = quote.
+    var ZONES=[{to:100,fee:25,name:'within 100 miles of Columbus'},
+               {to:650,fee:250,name:'over 100 miles, flat rate'}];
     var OHIO_ONLY=true;      // own-truck delivery outside Ohio may need sales tax registration there: quote only until checked
     var BATCH_LEFT=4;        // tandoors left in the batch now on its way; bigger orders get a dated quote for the next batch
-    var PER_TRIP=4;          // tandoors per delivery trip (each extra trip adds another zone fee)
+    var PER_TRIP=9999;       // one delivery fee per order
     var STRIPE_ZONE1_QTY1=true; // only this order type can use the payment link
     // Stripe link and the moment payments may open: midnight Columbus time, 1 Jan 2027 (05:00 UTC).
     var PAY_LINK='https://buy.stripe.com/aFa14ngDn8X95RCcjvcwg00';
@@ -692,25 +687,33 @@
       return Infinity;
     }
     function inOhio(zip){var p=+(zip||'').replace(/\D/g,'').slice(0,3);return p>=430&&p<=459;}
+    // Areas with their own answer (Upvan 25 Dec: Ohio and Dallas first, Canada if we can, California later).
+    function region(zip){ zip=(zip||'').trim();
+      if(/^[A-Za-z]\d[A-Za-z]/.test(zip)) return 'canada';
+      var p=+zip.replace(/\D/g,'').slice(0,3); if(zip.replace(/\D/g,'').length<5) return null;
+      if((p>=750&&p<=753)||(p>=760&&p<=762)) return 'dallas';
+            return null; }
+    var REGION_LABEL={canada:'(Canada: we email your delivery price*)',dallas:'(Dallas area: we email your delivery price*)'};
     function zoneFor(mi){ if(mi===null) return null; for(var i=0;i<ZONES.length;i++){ if(mi<=ZONES[i].to) return i; } return -1; }
     var state={};
     function update(){
       var q=Math.max(1,Math.min(999,parseInt(qtyIn.value,10)||1));
       var quoteQty=q>=QUOTE_FROM, unit=unitPrice(q), goods=unit*q;
       var z=zoneFor(miles(zipIn.value)), trips=Math.ceil(q/PER_TRIP), del=null;
-      var outOH=OHIO_ONLY && z!==null && !inOhio(zipIn.value); if(outOH) z=-1;
+      var reg=region(zipIn.value); if(reg) z=-1;
+      var outOH=!reg && OHIO_ONLY && z!==null && !inOhio(zipIn.value); if(outOH) z=-1;
       var overBatch=q>BATCH_LEFT;
       $('c_unit').textContent=quoteQty?'By quote':money(unit);
       $('subtotal').textContent=quoteQty?'By quote':money(goods)+(q>1?' ('+q+' × '+money(unit)+')':'');
       if(z===null){ $('c_zone').textContent='(enter your ZIP code)'; $('c_delfee').textContent='–'; }
-      else if(z<0){ $('c_zone').textContent=outOH?'(outside Ohio: we quote)':'(more than 400 miles: we quote)'; $('c_delfee').textContent='By quote'; }
-      else { del=ZONES[z].fee*trips; $('c_zone').textContent='('+ZONES[z].name+(trips>1?', '+trips+' trips':'')+')'; $('c_delfee').textContent=money(del); }
+      else if(z<0){ $('c_zone').textContent=reg?REGION_LABEL[reg]:'(yes, we deliver there: we email your price*)'; $('c_delfee').textContent='Custom'; }
+      else { del=ZONES[z].fee*trips; $('c_zone').textContent='('+ZONES[z].name+')'; $('c_delfee').textContent=money(del); }
       $('c_total').textContent=(quoteQty||del===null)?(z===null&&!quoteQty?'–':'By quote'):money(goods+del);
       $('c_qtyf').value=q;
       var stripeOk=PAY_URL && STRIPE_ZONE1_QTY1 && q===1 && z===0;
-      var mode=!PAY_URL?'link':(stripeOk&&!overBatch?'stripe':((quoteQty||z===-1||overBatch)?'quote':'invoice'));
-      btn.textContent=mode==='link'?'Send me the payment link':mode==='stripe'?'Pay now · '+money(goods+del):mode==='quote'?'Get my quote':'Send me my invoice';
-      state={q:q,unit:unit,goods:goods,z:z,del:del,trips:trips,mode:mode,quoteQty:quoteQty,outOH:outOH,overBatch:overBatch};
+      var mode=!PAY_URL?((reg||outOH||quoteQty||overBatch)?'quote':'link'):(stripeOk&&!overBatch?'stripe':((quoteQty||z===-1||overBatch)?'quote':'invoice'));
+      btn.textContent=mode==='link'?'Send me the payment link':mode==='stripe'?'Pay now · '+money(goods+del):mode==='quote'?((quoteQty||overBatch)?'Get my quote':'Get my delivery price'):'Send me my invoice';
+      state={q:q,unit:unit,goods:goods,z:z,del:del,trips:trips,mode:mode,quoteQty:quoteQty,outOH:outOH,overBatch:overBatch,reg:reg};
       $('c_note').dataset.batch=overBatch?'1':'';
       var bn=$('c_batch'); if(bn){ bn.textContent=overBatch?('Only '+BATCH_LEFT+' tandoors are left in the batch on its way. For more, we\'ll confirm a ship date for the next batch before you pay.'):''; bn.style.display=overBatch?'block':'none'; }
     }
@@ -722,14 +725,14 @@
     window.addEventListener('load',update); update();
     $('cart').addEventListener('submit',function(){
       update(); var st=state;
-      var zone=st.z===null?'no ZIP':(st.z<0?(st.outOH?'OUTSIDE OHIO (QUOTE)':'over 400 mi (QUOTE)'):ZONES[st.z].name);
+      var zone=st.z===null?'no ZIP':(st.z<0?(st.reg?st.reg.toUpperCase()+' (CUSTOM DELIVERY QUOTE)':st.outOH?'OUTSIDE OHIO (CUSTOM DELIVERY QUOTE)':'over 650 mi (CUSTOM DELIVERY QUOTE)'):ZONES[st.z].name);
       var next={link:'wants payment link (opens 1 Jan)',stripe:'sent to Stripe',invoice:'SEND STRIPE INVOICE',quote:'NEEDS QUOTE before payment'}[st.mode];
       $('c_msg').value='PRE-ORDER CART | Home Tandoor x '+st.q+' | '+(st.quoteQty?'qty quote':money(st.unit)+' each = '+money(st.goods))+' | delivery '+zone+(st.del!==null?' '+money(st.del):'')+' | + tax | terms ticked | '+(st.overBatch?'OVER BATCH ('+BATCH_LEFT+' left): next-batch date first | ':'')+next;
       var f=this, email=f.querySelector('input[type=email]').value;
       setTimeout(function(){
         if(st.mode==='stripe'){ location.href=PAY_URL+'?prefilled_email='+encodeURIComponent(email); return; }
         if(st.mode==='invoice'){ $('thanks').textContent='Thank you. We\'ll email you a secure Stripe invoice for your order, with tax worked out, before anything is charged. No payment has been taken.'; }
-        if(st.mode==='quote'){ $('thanks').textContent='Thank you. We\'ll email you a written quote before you pay. No payment has been taken.'; }
+        if(st.mode==='quote'){ $('thanks').textContent='Thank you. We\'ll email you a custom price for your order, delivery included, before you pay. Delivery price and timing are confirmed in that quote. No payment has been taken.'; }
         f.style.display='none'; $('cartsub').style.display='none'; $('thanks').style.display='block';
       },600);
     });
