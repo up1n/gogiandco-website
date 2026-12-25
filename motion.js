@@ -73,24 +73,55 @@
   onMove.push(heroFilm);
   if('IntersectionObserver' in window) new IntersectionObserver(function(e){ heroSeen=e[0].isIntersecting; heroFilm(); }).observe(hero);
 
+  // Fire sound, made here from noise: a low roar, a hiss and random crackles. It plays only after a tap, and only near the film.
+  var sound=(function(){
+    var b=$('.film .sound'), AC=window.AudioContext||window.webkitAudioContext, ac, out, hiss, on=false, near=false, level=.15;
+    function loop(secs,fill){ var r=ac.sampleRate, n=Math.floor(secs*r), buf=ac.createBuffer(1,n,r), s=ac.createBufferSource(); fill(buf.getChannelData(0),r,n); s.buffer=buf; s.loop=true; return s; }
+    function build(){
+      ac=new AC(); out=ac.createGain(); out.gain.value=0; out.connect(ac.destination);
+      var roar=loop(7,function(d,r,n){ var y=0, i, f=Math.floor(r*.5); for(i=0;i<n;i++){ y+=(Math.random()*2-1-y)*.02; d[i]=y*3.2*(.75+.25*Math.sin(i/n*44)); } for(i=0;i<f;i++) d[i]=d[i]*(i/f)+d[n-f+i]*(1-i/f); }); roar.loopEnd=6.5; // the last half second is folded into the start, so the loop has no click
+      var pops=loop(11,function(d,r,n){
+        for(var k=0;k<150;k++){
+          var big=Math.random()<.14, at=Math.floor(Math.random()*(n-r*.06)), len=Math.floor(r*(big?.012+Math.random()*.03:.001+Math.random()*.005)), a=big?.35+Math.random()*.4:.06+Math.random()*.2, q=big?.35:.8, y=0;
+          for(var i=0;i<len;i++){ y+=(Math.random()*2-1-y)*q; d[at+i]+=y*a*Math.pow(1-i/len,3); }
+        }
+      });
+      var air=loop(5,function(d,r,n){ for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*.16; }), band=ac.createBiquadFilter();
+      band.type='bandpass'; band.frequency.value=5200; band.Q.value=.6; hiss=ac.createGain(); hiss.gain.value=level;
+      roar.connect(out); pops.connect(out); air.connect(band); band.connect(hiss); hiss.connect(out); [roar,pops,air].forEach(function(s){ s.start(); });
+    }
+    function set(){
+      if(!ac) return; var go=on && near && moving() && document.visibilityState!=='hidden';
+      if(go) ac.resume(); out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(go?.7:0,ac.currentTime,go?.35:.12);
+      if(!go) setTimeout(function(){ if(out.gain.value<.02) ac.suspend(); },900);
+    }
+    if(AC){
+      b.hidden=false;
+      b.addEventListener('click',function(){ if(!ac) build(); on=!on; near=true; b.setAttribute('aria-pressed',on); b.textContent=on?'Sound on':'Hear the fire'; set(); });
+      if('IntersectionObserver' in window) new IntersectionObserver(function(e){ near=e[0].isIntersecting; set(); }).observe($('.film')); else near=true;
+      document.addEventListener('visibilitychange',set); onMove.push(set);
+    }
+    return {scene:function(v){ if(v!==level){ level=v; if(ac) hiss.gain.setTargetAtTime(v,ac.currentTime,.4); } }};
+  })();
+
   // Scroll film. The scroll sets the target and the picture glides to it, so a mouse wheel feels smooth too.
   (function(){
-    var film=$('.film'), reel=$('.reel',film), figs=$$('figure',film), caps=$$('figcaption',film), clips=$$('video',film), unit=$('.unit',film), lidEl=$('.lid',film), glow=$('.glow',film), fl=$('.flames',film), full=$('.full',film), bar=$('.bar',film), skip=$('.skip',film);
-    // [starts to show, fully there, starts to go, gone] as a share of the whole scroll
-    var T=[[-1,-1,.19,.36],[.27,.35,.53,.59],[.54,.60,.77,.83],[.78,.84,2,2]];
+    var film=$('.film'), reel=$('.reel',film), figs=$$('figure',film), caps=$$('figcaption',film), clips=figs.map(function(f){ return $('video',f); }), unit=$('.unit',film), lidEl=$('.lid',film), glow=$('.glow',film), fl=$('.flames',film), night=$('.night',film), lit=$('.garden .unit',film), full=$('.full',film), bar=$('.bar',film), skip=$('.skip',film);
+    // [starts to show, fully there, starts to go, gone]; the whole film runs from 0 to END
+    var T=[[-1,-1,.19,.36],[.27,.35,.53,.59],[.54,.60,.77,.83],[.78,.84,.98,1.04],[1,1.06,1.2,1.26],[1.22,1.29,9,9]], END=1.43, LAST=T.length-1;
     var at=0, want=0, raf=0, last=0, near=false, playing=[];
     var clamp=function(n){ return n<0?0:n>1?1:n; }, span=function(p,a,b){ return clamp((p-a)/(b-a)); }, ease=function(n){ return n*n*(3-2*n); };
     var sparks=particles($('canvas',reel),phone?26:60,16,function(W,H){
       return {x:W*Math.random(), y:H*(.55+Math.random()*.5), vx:-14+Math.random()*28, vy:-(50+Math.random()*120), sway:26, t:0, w:Math.random()*6.3, life:2+Math.random()*3, r:1.6+Math.random()*4.4};
     },function(x,p,k){ put(x,HOT,p,p.r*(.4+k*.6),Math.min(1,p.t*2)*Math.min(1,k*2)*.9); });
-    function measure(){ var b=film.getBoundingClientRect(); want=clamp(-b.top/(b.height-innerHeight)); near=b.top<innerHeight*1.6 && b.bottom>-innerHeight*.5; }
+    function measure(){ var b=film.getBoundingClientRect(); want=clamp(-b.top/(b.height-innerHeight))*END; near=b.top<innerHeight*1.6 && b.bottom>-innerHeight*.5; }
     function paint(p){
       T.forEach(function(t,i){
         var o=i?ease(span(p,t[0],t[1])):1, live;
         // each new scene fades in over the one before, so the screen never dips to black
-        live=p>=t[0] && p<=(i<3?T[i+1][1]+.005:2);
+        live=p>=t[0] && p<=(i<LAST?T[i+1][1]+.005:9);
         figs[i].style.opacity=o; figs[i].style.visibility=live?'visible':'hidden'; figs[i].style.zIndex=i;
-        var c=ease(span(p,t[0]<0?-.01:t[1]-.03,t[0]<0?0:t[1]+.03))*(i<3?1-ease(span(p,t[2]-.05,t[2]+.01)):1);
+        var c=ease(span(p,t[0]<0?-.01:t[1]-.03,t[0]<0?0:t[1]+.03))*(i<LAST?1-ease(span(p,t[2]-.05,t[2]+.01)):1);
         caps[i].style.opacity=c; caps[i].style.transform='translate3d(0,'+((1-c)*(p>t[2]-.06?-36:46)).toFixed(1)+'px,0)'; caps[i].style.visibility=c>.02?'visible':'hidden';
         var v=clips[i], on=live && near && document.visibilityState!=='hidden';
         if(v && on!==playing[i]){ playing[i]=on; if(on){ if(v.dataset.once) try{ v.currentTime=0; }catch(e){} play(v); } else v.pause(); }
@@ -101,10 +132,14 @@
       glow.style.opacity=span(p,.03,.09); fl.style.opacity=span(p,.05,.11)*(1-span(p,.27,.33)); fl.style.transform='scaleY('+(.3+.55*ease(span(p,.05,.15))).toFixed(3)+')';
       clips[1].style.transform='scale('+(1.35-.35*ease(span(p,.27,.58))).toFixed(4)+')';
       clips[2].style.transform='scale('+(1.16-.16*span(p,.54,.82)).toFixed(4)+')';
-      full.style.transform='scale('+(1.22-.22*ease(span(p,.78,1))).toFixed(4)+')';
-      skip.style.visibility=p>.002&&p<.97?'visible':'hidden';
-      bar.style.transform='scaleX('+p.toFixed(4)+')';
-      sparks(near && p>.05 && p<.6);
+      full.style.transform='scale('+(1.22-.22*ease(span(p,.78,1.06))).toFixed(4)+')';
+      clips[4].style.transform='scale('+(1.18-.18*span(p,1,1.26)).toFixed(4)+')';
+      // sunset first, then the string lights come up with a small flicker
+      var n=span(p,1.29,1.38); night.style.opacity=(ease(n)*(n>.3&&n<.42?.72:1)).toFixed(3); lit.style.translate='0 '+((1-ease(span(p,1.22,1.31)))*5).toFixed(2)+'%';
+      skip.style.visibility=p>.002&&p<END-.03?'visible':'hidden';
+      bar.style.transform='scaleX('+(p/END).toFixed(4)+')';
+      sparks(near && (p>.05 && p<.6 || p>1.02));
+      sound.scene(p>1.02&&p<1.24?1:p>.33&&p<.6?.5:.15);
     }
     function frame(now){
       raf=0; if(!moving()) return;
@@ -115,8 +150,8 @@
     function wake(){ if(!moving()) return; measure(); if((near||playing.some(Boolean)) && !raf){ last=performance.now(); raf=requestAnimationFrame(frame); } }
     function reset(){
       if(moving()){ measure(); at=want; playing=[]; paint(at); wake(); return; }
-      clips.forEach(function(v){ v.pause(); }); sparks(false); playing=[];
-      figs.concat(caps,[unit,lidEl,glow,fl,full,bar,skip],clips).forEach(function(e){ e.removeAttribute('style'); });
+      clips.forEach(function(v){ if(v) v.pause(); }); sparks(false); playing=[];
+      figs.concat(caps,[unit,lidEl,glow,fl,full,bar,skip,night,lit],clips.filter(Boolean)).forEach(function(e){ e.removeAttribute('style'); });
     }
     addEventListener('scroll',wake,{passive:true}); addEventListener('resize',function(){ if(moving()) wake(); }); document.addEventListener('visibilitychange',wake); onMove.push(reset); reset();
   })();

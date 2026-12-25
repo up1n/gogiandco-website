@@ -156,14 +156,14 @@
   html:not(.move) .flames{display:none}
   .hero .shot canvas{top:-34%;height:134%}
 
-  /* scroll film: without movement it is a plain row of four pictures; with movement it fills the screen and follows the scroll */
+  /* scroll film: without movement it is a plain grid of six pictures; with movement it fills the screen and follows the scroll */
   .film{background:#060403}
-  .reel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);max-width:1136px;margin:0 auto;padding:clamp(40px,5vw,72px) clamp(20px,4vw,48px)}
+  .reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);max-width:1136px;margin:0 auto;padding:clamp(40px,5vw,72px) clamp(20px,4vw,48px)}
   .film figure>video,.film .full{width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:6px;display:block}
   .film .f1 .unit{position:relative;display:block;width:auto;aspect-ratio:726/900;height:clamp(150px,15vw,200px);margin:0 auto}
-  .film h2{font-size:22px;margin:14px 0 4px}.film .reel>canvas,.film .skip,.film .bar{display:none}
+  .film h2{font-size:22px;margin:14px 0 4px}.film .reel>canvas,.film .skip,.film .bar,.film .sound{display:none}
   .film figcaption{color:var(--cream)}.film .ctas{margin-top:16px}
-  .move .film{height:560vh}
+  .move .film{height:760vh}
   .move .reel{display:block;position:sticky;top:0;height:100vh;height:100svh;max-width:none;padding:0;overflow:hidden;background:radial-gradient(ellipse 60% 60% at 50% 46%,#3a230c,#120b05 60%,#060403)}
   .move .film figure{position:absolute;inset:0;opacity:0;visibility:hidden;will-change:opacity}
   .move .film figure>video,.move .film .full{position:absolute;inset:0;width:100%;height:100%;border-radius:0;will-change:transform}
@@ -172,13 +172,30 @@
   .move .film .flames{opacity:0;transform:none;transition:none}
   .move .film figure::after{content:"";position:absolute;inset:0;background:linear-gradient(75deg,rgba(6,4,3,.86),rgba(6,4,3,.35) 42%,transparent 66%),linear-gradient(0deg,rgba(6,4,3,.7),transparent 40%);pointer-events:none}
   .move .film .f3::after{background:linear-gradient(75deg,rgba(6,4,3,.7),transparent 46%),linear-gradient(0deg,rgba(6,4,3,.55),transparent 36%)}
+  .move .film .f6::after{background:linear-gradient(75deg,rgba(6,4,3,.62),transparent 50%)}
   .move .film .f1::after{background:linear-gradient(0deg,rgba(6,4,3,.75),transparent 34%)}
   .move .film figcaption{position:absolute;z-index:1;left:max(clamp(20px,4vw,48px),calc(50vw - 520px));bottom:clamp(64px,12vh,120px);max-width:min(30em,calc(100% - 40px));will-change:transform,opacity}
   .move .film h2{font-size:clamp(34px,5vw,64px);margin:0 0 8px}
   .move .film figcaption>p:not(.pnote){font-size:clamp(17px,1.5vw,20px)}
   .film .pnote{margin-top:14px}
   .move .film .reel>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .move .film .skip{display:inline-flex;align-items:center;position:absolute;z-index:2;right:clamp(16px,3vw,40px);top:92px;min-height:44px;padding:0 16px;border-radius:4px;background:rgba(18,12,6,.6);color:var(--gold-light);font-size:15px;text-decoration:none}
+  .move .film .tools{display:flex;gap:10px;position:absolute;z-index:7;right:clamp(16px,3vw,40px);top:92px}
+  .move .film .skip,.move .film .sound:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:4px;background:rgba(18,12,6,.6);color:var(--gold-light);font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+  .move .film .sound[aria-pressed=true]{background:var(--gold);color:#1d1503}
+  /* last scene: our tandoor lit in a garden, the sun goes down and the string lights come on */
+  .film .garden{position:relative;display:block;aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:#0b0706}
+  .film .garden>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .film .garden .unit{position:absolute;left:50%;bottom:5%;height:62%;width:auto;aspect-ratio:726/900;transform:translateX(-50%)}
+  .film .garden .unit>img{filter:brightness(.74) sepia(.22) saturate(1.15)}
+  .film .garden .floor{position:absolute;left:50%;bottom:0;width:90%;height:22%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,158,62,.34),rgba(255,140,50,.1) 55%,transparent);opacity:1}
+  .film .garden::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,rgba(6,4,3,.75),transparent)}
+  .film .garden .floor,.film .garden .unit{z-index:1}
+  .move .film .garden{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+  .move .film .garden .night{will-change:opacity}
+  .move .film .garden>img{transform:scale(1.16);transform-origin:0 24%}
+  .move .film .garden .unit{left:62%;bottom:7%;height:min(54vh,100vw)}
+  .move .film .garden .floor{left:62%;bottom:0;width:min(80vh,150vw);height:20vh}
+  .move .film .garden .flames{opacity:1;transform:scaleY(.8)}.film .garden .glow{opacity:1}
   .move .film .bar{display:block;position:absolute;z-index:2;left:0;bottom:0;width:100%;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:0 50%}
   .ribbon{scroll-margin-top:76px}
   .ribbon{display:flex;overflow:hidden;background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503}
@@ -363,7 +380,7 @@
   }
   @media (max-width:760px){
     html:not(.move) .reel{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .move .film{height:460vh}.move .film .f1 .unit{top:46%}.move .film figcaption{bottom:92px}.move .film .ctas .cta{width:auto}
+    .move .film{height:620vh}.move .film .f1 .unit{top:46%}.move .film .garden>img{object-position:76% 50%;transform:none}.move .film .garden .unit{left:50%;bottom:auto;top:23%;height:min(31vh,84vw)}.move .film .garden .floor{left:50%;bottom:auto;top:calc(23% + min(31vh,84vw) - 8vh);height:14vh}.move .film figcaption{bottom:92px}.move .film .ctas .cta{width:auto}
     .pillars .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
     
     .cards{grid-template-columns:minmax(0,1fr)}
@@ -436,12 +453,20 @@
       </figure>
       <figure class="f4">
         <img class="full" src="film/naan-done.webp" alt="Blistered naan on the clay wall of a tandoor" width="1600" height="1067" loading="lazy">
-        <figcaption><h2>Fresh naan. Your backyard.</h2><p>Then lower in the seekh kebabs, the tikka and the paneer.</p>
+        <figcaption><h2>Peel it off the wall.</h2><p>Blistered, smoky and too hot to hold. That's the good bit.</p></figcaption>
+      </figure>
+      <figure class="f5">
+        <video data-film="kebabs" data-phone="1" poster="film/kebabs.webp" muted loop playsinline preload="none" aria-label="Kebabs on skewers cooking beside an open fire"></video>
+        <figcaption><h2>Now the kebabs.</h2><p>Seekh kebab, chicken tikka, paneer. The fire's already going.</p><p class="pnote">Filmed on another cooker.</p></figcaption>
+      </figure>
+      <figure class="f6">
+        <div class="garden"><img src="film/garden-dusk.webp" alt="" width="1920" height="1280" loading="lazy"><img class="night" src="film/garden-night.webp" alt="" width="1920" height="1280" loading="lazy"><span class="floor"></span><span class="unit"><img src="home-open.webp" alt="Gogi &amp; Co. steel tandoor lit in a garden, string lights glowing in the evening" width="726" height="900" loading="lazy"><span class="glow"></span><span class="flames"><video data-film="flames" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span></span></div>
+        <figcaption><h2>Fresh naan. Your backyard.</h2><p>The sun goes down, the lights come on, and nobody wants to go home.</p>
           <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor</a></div>
-          <p class="pnote">Cooking footage shows another tandoor.</p></figcaption>
+          <p class="pnote">Cooking footage shows another tandoor. Garden scene is a composed picture. Outdoor use only, well clear of buildings, trees and anything that can burn.</p></figcaption>
       </figure>
       <canvas aria-hidden="true"></canvas>
-      <a class="skip" href="#after-film">Skip</a>
+      <div class="tools"><a class="skip" href="#after-film">Skip</a><button type="button" class="sound" aria-pressed="false" hidden>Hear the fire</button></div>
       <span class="bar" aria-hidden="true"></span>
     </div>
   </section>
