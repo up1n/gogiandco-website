@@ -673,7 +673,7 @@
         <input type="hidden" name="entry.784951016" value="Question">
         <input type="hidden" name="entry.1143454721" id="ask_msg" value="">
         <button type="submit">Send my question</button>
-        <p class="fine">We reply by email from order@gogiandco.com, usually within a day. We&rsquo;ll only use your details to answer you.</p>
+        <p class="fine">We reply by email from order@gogiandco.com. We&rsquo;ll only use your details to answer you.</p>
       </form>
       <div class="thanks" id="askthanks" role="status">Thank you. We&rsquo;ve got your question and will reply by email.</div>
       <iframe name="gf_sink3" title="" style="display:none"></iframe>
@@ -854,7 +854,7 @@
     // Back from Stripe: ?order=GOGI-1001&paid=1 (paid) or ?order=GOGI-1001 (payment page closed).
     var back=new URLSearchParams(location.search), backNo=back.get('order');
     if(backNo && /^(GOGI|TEST)-\d{1,6}$/.test(backNo)){
-      if(back.get('paid')==='1') thanks('Thank you, your payment for order '+backNo+' went through. Stripe emails your receipt, and we\'ll be in touch about delivery.');
+      if(back.get('paid')==='1') thanks('Thank you. Stripe emails your receipt as soon as your payment for order '+backNo+' is confirmed, and we\'ll be in touch about delivery.');
       else showErr('Payment for order '+backNo+' wasn\'t finished, so nothing was charged. You can try again below, or email order@gogiandco.com.');
     }
     [qtyIn,zipIn,$('c_fb')].forEach(function(el){ el.addEventListener('input',update); el.addEventListener('change',update); });
