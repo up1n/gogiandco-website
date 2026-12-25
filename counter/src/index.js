@@ -9,7 +9,7 @@ import PAGE from './dashboard.html';
 const KEEP_DAYS = 1095;
 const LIVE_MS = 75e3; // the page reports every 30 seconds
 const COUNTRY_ONLY = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH GB'.split(' '));
-const EVENTS = new Set(['cart_open', 'cart_start', 'order', 'quiz', 'quote', 'wholesale', 'chat']);
+const EVENTS = new Set(['cart_open', 'cart_start', 'order', 'reserve', 'ask', 'quiz', 'quote', 'wholesale', 'chat']);
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp|monitor|curl|wget|python/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

@@ -67,7 +67,7 @@ const dayName=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short'
 const langs=new Intl.DisplayNames(['en'],{type:'language'});
 const cookbook=c=>{try{return c&&c!=='index.html'?'Cookbook ('+langs.of(c)+')':'Cookbook'}catch{return 'Cookbook'}};
 const page=p=>({'/':'Home','/index.html':'Home','/privacy.html':'Privacy','/terms.html':'Terms','/preorder-terms.html':'Pre-order terms'})[p]||(p.startsWith('/cookbook')?cookbook(p.split('/')[2]):p);
-const DID={cart_open:'Opened the pre-order cart',cart_start:'Started filling in the cart',order:'Pressed the order button',quiz:'Used "Find your tandoor"',quote:'Asked for pricing',wholesale:'Sent a wholesale request',chat:'Opened the chat'};
+const DID={cart_open:'Opened the pre-order cart',cart_start:'Started filling in the cart',order:'Pressed the order button',reserve:'Sent a reservation',ask:'Sent a question',quiz:'Used "Find your tandoor"',quote:'Asked for pricing',wholesale:'Sent a wholesale request',chat:'Opened the chat'};
 function source(r){
   if(r.source) return r.source+' (tagged link)';
   const h=r.referrer; if(!h) return 'Typed in, or unknown';
