@@ -108,7 +108,7 @@ function checkoutForm(env, o) {
     mode: 'payment', client_reference_id: o.number, 'metadata[order]': o.number, 'payment_intent_data[metadata][order]': o.number,
     customer_email: o.email, 'phone_number_collection[enabled]': 'true',
     'line_items[0][quantity]': String(o.qty), 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(o.unit * 100),
-    'line_items[0][price_data][tax_behavior]': 'exclusive', 'line_items[0][price_data][product_data][name]': (o.test ? 'TEST ORDER - ' : '') + 'Gogi & Co. Home Tandoor (pre-order)',
+    'line_items[0][price_data][tax_behavior]': 'exclusive', 'line_items[0][price_data][product_data][name]': (o.test ? 'TEST ORDER - ' : '') + 'Gogi & Co. Home Tandoor Oven (pre-order)',
     'line_items[0][price_data][product_data][description]': 'Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Ships within 90 days of payment.',
     'shipping_address_collection[allowed_countries][0]': 'US',
     'shipping_options[0][shipping_rate_data][type]': 'fixed_amount', 'shipping_options[0][shipping_rate_data][display_name]': 'Delivery ' + o.zone,
@@ -136,7 +136,7 @@ async function toHubspot(env, o) {
     sales_country: /^[A-Za-z]\d[A-Za-z]/.test(o.zip || '') ? 'CA' : 'US' } }] });
   const contactId = c.results[0].id;
   const deal = await hubspot(env, '/crm/v3/objects/deals', 'POST', {
-    properties: { dealname: `${o.number} · ${o.qty} × Home Tandoor · ${LABEL[o.status]}`, pipeline: 'default', dealstage: STAGE[o.status],
+    properties: { dealname: `${o.number} · ${o.qty} × Home Tandoor Oven · ${LABEL[o.status]}`, pipeline: 'default', dealstage: STAGE[o.status],
       amount: o.total !== null ? String(o.total) : '', gogi_units: String(o.qty), gogi_delivery_zip: o.zip || '', hubspot_owner_id: HUBSPOT_OWNER,
       gogi_order_number: o.number, gogi_selling_entity: 'gogi_llc', ...(o.delivery !== null ? { gogi_delivery_method: 'local_delivery' } : {}) },
     associations: [{ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }] }],
@@ -152,7 +152,7 @@ async function toHubspot(env, o) {
 
 // Alert emails: the mailer (orders/mailer.gs) reads them from /feed, so nothing here sends email.
 const money = n => (n === null || n === undefined ? 'custom' : '$' + n.toLocaleString('en-US'));
-const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tandoor at ${money(o.unit)} = ${money(o.goods)}`,
+const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tandoor Oven at ${money(o.unit)} = ${money(o.goods)}`,
   `Delivery ${o.zone}: ${money(o.delivery)} · Total before tax ${money(o.total)}`, `ZIP ${o.zip} · ${o.email} · ${o.phone || 'no phone'}`,
   o.food_business ? `Food business: ${o.food_business} · Health dept approval: ${o.health_ok || '-'}` : ''].filter(Boolean).join('\n');
 
@@ -261,7 +261,7 @@ async function stripeEvent(req, env, ctx) {
         .bind(paidAt, paidAt + SHIP_DAYS * DAY, s.amount_total, shipZip, s.payment_intent || null, [fullNote, zipNote].filter(Boolean).join(' ') || null, number).run();
       if (!o.test) ctx.waitUntil(unshippedAlert(env, o.qty).catch(() => {}));
       if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) ctx.waitUntil(hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
-        dealstage: STAGE.paid, dealname: `${number} · ${o.qty} × Home Tandoor · Paid`, amount: String(s.amount_total / 100) } }).catch(() => {}));
+        dealstage: STAGE.paid, dealname: `${number} · ${o.qty} × Home Tandoor Oven · Paid`, amount: String(s.amount_total / 100) } }).catch(() => {}));
     }
   }
   if (ev.type === 'charge.refunded') {
@@ -293,7 +293,7 @@ async function updateOrder(req, env) {
     const r = await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND paid_at IS NULL")
       .bind(at, at + SHIP_DAYS * DAY, m.paid_total, `Marked paid by hand: ${money(m.paid_total / 100)} received ${m.paid}.`, m.number).run();
     if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) await hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
-      dealstage: STAGE.paid, dealname: `${m.number} · ${o.qty} × Home Tandoor · Paid`, amount: String(m.paid_total / 100) } }).catch(() => {});
+      dealstage: STAGE.paid, dealname: `${m.number} · ${o.qty} × Home Tandoor Oven · Paid`, amount: String(m.paid_total / 100) } }).catch(() => {});
     return json({ updated: r.meta.changes, ship_by: new Date(at + SHIP_DAYS * DAY).toISOString().slice(0, 10) }, 200);
   }
   const sets = [], vals = [];
@@ -477,11 +477,11 @@ async function feed(env) {
     ...paid.map(o => ({ kind: 'paid', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
       subject: `${t(o)}PAID ${o.number}: ${o.name}, ${money(o.paid_total / 100)}`,
       body: [`${o.number} · PAID ${money(o.paid_total / 100)} incl. tax and delivery`, `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone || 'not given'}`,
-        `${o.qty} × Home Tandoor · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+        `${o.qty} × Home Tandoor Oven · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
     ...shorts.map(o => ({ kind: 'short', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
       subject: o.paid_total === null || o.total === null ? `${t(o)}CHECK PAYMENT ${o.number}: ${o.name}, DON'T SHIP yet` : `${t(o)}PAID TOO LITTLE ${o.number}: got ${money(o.paid_total / 100)} of ${money(o.total)}, DON'T SHIP`,
       body: [`${o.number} · ${LABEL.short}`, `Stripe paid: ${o.paid_total === null ? 'not in US dollars, see note' : money(o.paid_total / 100)} · order total before tax: ${money(o.total)}`, `Name: ${o.name}`, `Email: ${o.email}`,
-        `Phone: ${o.phone || 'not given'}`, `${o.qty} × Home Tandoor · ZIP ${o.zip}`, 'Check the payment in Stripe, then refund it, or collect the rest and mark the order paid by hand once it arrives.', o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+        `Phone: ${o.phone || 'not given'}`, `${o.qty} × Home Tandoor Oven · ZIP ${o.zip}`, 'Check the payment in Stripe, then refund it, or collect the rest and mark the order paid by hand once it arrives.', o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
     ...asks.map(r => ({ kind: 'ask', ref: r.ref, reply_to: r.email, hubspot: r.hubspot_deal ? deal(r.hubspot_deal) : r.hubspot_contact ? `${HS}/0-1/${r.hubspot_contact}` : null,
       subject: `${t(r)}${KIND[r.kind]} from ${r.name}${r.qty ? `, ${r.qty} × ${r.product || 'tandoor'}` : ''} (${r.ref})`,
       body: askLines(r) + (r.note ? `\nNote: ${r.note}` : '') })),
