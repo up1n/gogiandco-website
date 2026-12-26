@@ -20,7 +20,7 @@ try {
     check(`${name}: the cart shows a total for 2 in Hilliard`, /^\$[\d,]{4,}$/.test(total), total);
     await page.fill('#c_name', 'Shop check'); await page.fill('#c_email', 'shop-check@example.com');
     if (await page.locator('#c_phone').isVisible()) await page.fill('#c_phone', '6145550100');
-    await page.check('#c_agree'); await page.click('#paybtn');
+    await page.selectOption('#c_fb', 'no'); await page.check('#c_agree'); await page.click('#paybtn');
     await page.waitForSelector('#thanks', { state: 'visible' }).catch(() => {});
     check(`${name}: the thank-you message shows`, await page.locator('#thanks').isVisible());
     const b = sent[0]?.body || {};

@@ -8,7 +8,7 @@ import { quote } from './pricing.js';
 
 const HUBSPOT_OWNER = '107831619';
 const STAGE = { ordered: 'decisionmakerboughtin', checkout: 'decisionmakerboughtin', review: 'appointmentscheduled', quote: 'appointmentscheduled', paid: 'contractsent' };
-const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid', short: 'Paid too little or in the wrong currency: do not ship', refunded: 'Refunded in full' };
+const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+ or food business, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid', short: 'Paid too little or in the wrong currency: do not ship', refunded: 'Refunded in full' };
 const EMAIL = /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,}$/;
 
 const SCHEMA = [
@@ -37,7 +37,7 @@ const setUp = db => (ready ??= db.batch(SCHEMA.map(s => db.prepare(s))).catch(e 
 const text = (v, n) => (typeof v === 'string' && v.trim() ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n) : null);
 const json = (body, status, origin) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...(origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {}) } });
 const paymentsOpen = (env, test) => test ? !!env.STRIPE_TEST_KEY : env.PAY_LIVE === 'true' && Date.now() >= Date.parse(env.PAY_OPENS_AT || '2027-01-01T05:00:00Z') && !!env.STRIPE_KEY;
-const DAY = 864e5, SHIP_DAYS = 90, TERMS_VERSION = 'preorder-terms 25 Dec 2026';
+const DAY = 864e5, SHIP_DAYS = 90, TERMS_VERSION = 'preorder-terms 26 Dec 2026';
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const same = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
 // The mailer has its own password (MAIL_KEY), so it can read only /feed, never /orders or /backup.
@@ -137,11 +137,11 @@ async function placeOrder(req, env, ctx) {
   if (m.agree !== true) return json({ error: 'Please tick the box to agree to the pre-order terms.' }, 400, origin);
 
   const q = quote(m.qty, zip, m.country === 'CA' || m.country === 'OTHER' ? m.country : 'US');
-  const food = q.review ? (m.food_business === 'yes' ? 'yes' : m.food_business === 'no' ? 'no' : null) : null;
+  const food = m.food_business === 'yes' ? 'yes' : m.food_business === 'no' ? 'no' : null;
   const health = food === 'yes' ? ({ yes: 'yes', not_yet: 'not yet', not_needed: 'not needed' }[m.health_ok] || null) : null;
   let status;
   if (q.byQuote || !q.flat) status = 'quote';
-  else if (q.review) status = 'review';
+  else if (q.review || food === 'yes') status = 'review'; // food businesses: approvals are checked before payment
   else status = paymentsOpen(env, test) ? 'checkout' : 'ordered';
 
   const db = env.DB; await setUp(db);
@@ -366,7 +366,7 @@ async function stats(env) {
   await setUp(env.DB);
   const { results } = await env.DB.prepare(`SELECT date(created / 1000, 'unixepoch', '-5 hours') AS day, status, COUNT(*) AS orders, SUM(qty) AS units, SUM(coalesce(paid_total, 0)) / 100 AS paid_dollars
     FROM orders WHERE test = 0 GROUP BY day, status ORDER BY day`).all();
-  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+), quote, paid, short (payment too small or not in dollars: NOT a sale until checked), refunded (refunded in full: NOT a sale).', rows: results }, 200);
+  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+ or food business), quote, paid, short (payment too small or not in dollars: NOT a sale until checked), refunded (refunded in full: NOT a sale).', rows: results }, 200);
 }
 
 async function list(env) {
