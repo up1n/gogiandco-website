@@ -4,7 +4,7 @@
 // and for test orders STRIPE_TEST_KEY, STRIPE_TEST_WEBHOOK_SECRET (Stripe test mode: no real money).
 // Test orders (cart opened with ?test=1) are numbered TEST-…, use Stripe test mode, skip HubSpot and are left out of /stats.
 // Variables: SITE, PAY_LIVE ("true" only after Upvan switches payments on), PAY_OPENS_AT (ISO time).
-import { quote } from './pricing.js';
+import { quote, unitPrice } from './pricing.js';
 
 const HUBSPOT_OWNER = '107831619';
 const STAGE = { ordered: 'decisionmakerboughtin', checkout: 'decisionmakerboughtin', review: 'appointmentscheduled', quote: 'appointmentscheduled', paid: 'contractsent' };
@@ -30,6 +30,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS mailed (kind TEXT NOT NULL, ref TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (kind, ref))',
   // Lasting pay links: a random token per order; the open Stripe page is reused so only one can be paid at a time.
   'CREATE TABLE IF NOT EXISTS paylinks (number TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, session TEXT, url TEXT, made INTEGER)',
+  // "Add one more": a buyer who just paid for one tandoor oven can add a second at the 2-oven price (one per paid order).
+  'CREATE TABLE IF NOT EXISTS addons (parent TEXT PRIMARY KEY, number TEXT NOT NULL, made INTEGER NOT NULL)',
 ];
 let ready;
 const setUp = db => (ready ??= db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
@@ -44,6 +46,13 @@ const same = (a, b) => { if (a.length !== b.length) return false; let r = 0; for
 const mailKeyOk = (req, env) => { const k = req.headers.get('x-key') || ''; return !new URL(req.url).searchParams.has('key') && !!env.MAIL_KEY && env.MAIL_KEY.length >= 12 && same(k, env.MAIL_KEY); };
 const keyOk = (req, env) => { const k = new URL(req.url).searchParams.get('key') || req.headers.get('x-key') || ''; return !!env.DASH_KEY && env.DASH_KEY.length >= 12 && same(k, env.DASH_KEY); };
 
+async function stripeGet(env, path, test) {
+  const r = await fetch('https://api.stripe.com/v1/' + path, { headers: { authorization: 'Bearer ' + (test ? env.STRIPE_TEST_KEY : env.STRIPE_KEY) } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Stripe ' + path.split('/')[0] + ': ' + r.status + ' ' + ((d.error && d.error.message) || ''));
+  return d;
+}
+
 async function stripe(env, path, form, test) {
   const r = await fetch('https://api.stripe.com/v1/' + path, { method: 'POST', headers: { authorization: 'Bearer ' + (test ? env.STRIPE_TEST_KEY : env.STRIPE_KEY), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) });
   const d = await r.json();
@@ -57,7 +66,7 @@ function checkoutForm(env, o) {
     mode: 'payment', client_reference_id: o.number, 'metadata[order]': o.number, 'payment_intent_data[metadata][order]': o.number,
     customer_email: o.email, 'phone_number_collection[enabled]': 'true',
     'line_items[0][quantity]': String(o.qty), 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(o.unit * 100),
-    'line_items[0][price_data][tax_behavior]': 'exclusive', 'line_items[0][price_data][product_data][name]': (o.test ? 'TEST ORDER - ' : '') + 'Gogi & Co. Home Tandoor Oven (pre-order)',
+    'line_items[0][price_data][tax_behavior]': 'exclusive', 'line_items[0][price_data][product_data][name]': (o.test ? 'TEST ORDER - ' : '') + 'Gogi & Co. Home Tandoor Oven (pre-order)' + (o.addon_of ? `, second oven for order ${o.addon_of}` : ''),
     'line_items[0][price_data][product_data][description]': 'Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Ships within 90 days of payment.',
     'shipping_address_collection[allowed_countries][0]': 'US',
     'shipping_options[0][shipping_rate_data][type]': 'fixed_amount', 'shipping_options[0][shipping_rate_data][display_name]': 'Delivery ' + o.zone,
@@ -65,7 +74,7 @@ function checkoutForm(env, o) {
     'shipping_options[0][shipping_rate_data][tax_behavior]': 'exclusive',
     'automatic_tax[enabled]': 'true', 'consent_collection[terms_of_service]': 'required',
     'custom_text[submit][message]': 'All sales final. Cancel before it leaves India: we keep $200 per tandoor plus costs. Full refund if not shipped in 90 days.',
-    success_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}&paid=1#join`, cancel_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}#join`,
+    success_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}&paid=1&cs={CHECKOUT_SESSION_ID}#join`, cancel_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}#join`,
   };
 }
 
@@ -149,9 +158,7 @@ async function placeOrder(req, env, ctx) {
   if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'orders', test ? 1 : 0)) return json({ error: 'We are getting a lot of orders right now. Please email order@gogiandco.com and we will take it from there.' }, 429, origin);
   const row = await db.prepare(`INSERT INTO orders (created, status, choice, qty, unit, goods, delivery, total, zone, zip, name, email, phone, food_business, health_ok, test, terms_version)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(now, status, choice, q.qty, q.unit, q.goods, q.delivery, q.total, q.zone, zip, name, email, phone, food, health, test ? 1 : 0, TERMS_VERSION).first();
-  // Real orders count GOGI-1001, GOGI-1002, … over real orders only; test orders are TEST-<row id>.
-  const number = test ? 'TEST-' + row.id : 'GOGI-' + (1000 + (await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE test = 0 AND id <= ?').bind(row.id).first()).n);
-  await db.prepare('UPDATE orders SET number = ? WHERE id = ?').bind(number, row.id).run();
+  const number = await numberOrder(db, row.id, test);
   const o = { number, status, qty: q.qty, unit: q.unit, goods: q.goods, delivery: q.delivery, total: q.total, zone: q.zone, zip, name, email, phone, food_business: food, health_ok: health, test };
 
   let url = null;
@@ -168,6 +175,70 @@ async function placeOrder(req, env, ctx) {
   }
   if (!test) ctx.waitUntil(toHubspot(env, o).catch(e => db.prepare('UPDATE orders SET note = trim(coalesce(note, \'\') || \' \' || ?) WHERE number = ?').bind(String(e.message).slice(0, 300), number).run()));
   return json({ number, status, total: q.total, checkout_url: url }, 200, origin);
+}
+
+// Real orders are GOGI-808, GOGI-809, … (Upvan, 26 Dec 2026: start from an auspicious 800-something number), counted over
+// real orders placed after the switch (row id NUMBERS_FROM_ID on); older ones kept their GOGI-10xx numbers. Test orders are TEST-<row id>.
+const FIRST_NUMBER = 808, NUMBERS_FROM_ID = 21;
+async function numberOrder(db, id, test) {
+  let number = test ? 'TEST-' + id : 'GOGI-' + (FIRST_NUMBER - 1 + (await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE test = 0 AND id >= ? AND id <= ?').bind(NUMBERS_FROM_ID, id).first()).n);
+  // never two orders with one number (e.g. if an old GOGI-10xx is ever reached): fall back to a number from the row id
+  const taken = await db.prepare('SELECT 1 FROM orders WHERE number = ? AND id != ?').bind(number, id).first();
+  if (taken) number = 'GOGI-9' + String(id).padStart(4, '0');
+  await db.prepare('UPDATE orders SET number = ? WHERE id = ?').bind(number, id).run();
+  return number;
+}
+
+// "Add one more" (thank-you page after paying for ONE tandoor oven): the second one costs what makes both $749 each
+// (TIERS price for 2), delivered with the first, so no second delivery fee. Proof = the paid Stripe checkout session for that order.
+// POST /addon {"number":"GOGI-808","cs":"cs_live_…"} -> {"checkout_url":…}
+async function addOne(req, env, ctx) {
+  const origin = req.headers.get('origin');
+  if (origin !== env.SITE) return json({ error: 'origin' }, 403);
+  const raw = await req.text();
+  if (raw.length > 1000) return json({ error: 'too long' }, 413, origin);
+  let m; try { m = JSON.parse(raw); } catch { m = null; }
+  if (!m || typeof m !== 'object') m = {};
+  const parent = typeof m.number === 'string' && /^(GOGI|TEST)-\d{1,6}$/.test(m.number) ? m.number : null;
+  const cs = typeof m.cs === 'string' && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(m.cs) ? m.cs : null;
+  const no = msg => json({ error: msg || 'This offer is not available for this order. Please email order@gogiandco.com and we will help.' }, 400, origin);
+  if (!parent || !cs) return no();
+  const db = env.DB; await setUp(db);
+  const o = await db.prepare('SELECT * FROM orders WHERE number = ?').bind(parent).first();
+  if (!o || o.qty !== 1 || !o.paid_at || o.status !== 'paid' || o.delivery === null || o.total === null) return no();
+  const test = !!o.test;
+  if (!paymentsOpen(env, test)) return no();
+  let s;
+  try { s = await stripeGet(env, 'checkout/sessions/' + cs, test); } catch (e) { return no(); }
+  if (s.client_reference_id !== parent || s.payment_status !== 'paid' || (s.payment_intent && o.payment_intent && s.payment_intent !== o.payment_intent)) return no();
+  const unit = unitPrice(2) * 2 - unitPrice(1);
+  if (m.check === true) return json({ ok: true, price: unit, each: unitPrice(2) }, 200, origin); // the thank-you page asks before showing the offer
+  const done = await db.prepare('SELECT a.number, x.paid_at, x.stripe_session FROM addons a JOIN orders x ON x.number = a.number WHERE a.parent = ?').bind(parent).first();
+  if (done && done.paid_at) return no('You have already added a second tandoor oven to this order. Thank you!');
+  let number, add;
+  if (done) {
+    number = done.number;
+    if (done.stripe_session) await stripe(env, `checkout/sessions/${done.stripe_session}/expire`, {}, test).catch(() => {});
+  } else {
+    const now = Date.now();
+    if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'orders', test ? 1 : 0)) return no('Please try again in a few minutes, or email order@gogiandco.com.');
+    const row = await db.prepare(`INSERT INTO orders (created, status, choice, qty, unit, goods, delivery, total, zone, zip, name, email, phone, food_business, health_ok, test, terms_version, note)
+      VALUES (?, 'checkout', ?, 1, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(now, o.choice, unit, unit, unit, `delivered with ${parent}`, o.zip, o.name, o.email, o.phone,
+      o.food_business, o.health_ok, o.test, TERMS_VERSION, `Second tandoor oven added to ${parent} (2-oven price, delivered together).`).first();
+    number = await numberOrder(db, row.id, test);
+    await db.prepare('INSERT OR IGNORE INTO addons (parent, number, made) VALUES (?, ?, ?)').bind(parent, number, now).run();
+    add = { number, status: 'checkout', qty: 1, unit, goods: unit, delivery: 0, total: unit, zone: `delivered with ${parent}`, zip: o.zip, name: o.name, email: o.email, phone: o.phone,
+      food_business: o.food_business, health_ok: o.health_ok, test };
+    if (!test) ctx.waitUntil(toHubspot(env, add).catch(() => {}));
+  }
+  const x = add || await db.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
+  try {
+    const sess = await stripe(env, 'checkout/sessions', checkoutForm(env, { ...x, test, addon_of: parent }), test);
+    await db.prepare('UPDATE orders SET stripe_session = ? WHERE number = ?').bind(sess.id, number).run();
+    return json({ number, checkout_url: sess.url }, 200, origin);
+  } catch (e) {
+    return no('We could not open the payment page just now. Please email order@gogiandco.com and we will send you a payment link.');
+  }
 }
 
 // Stripe tells us an order was paid. Signature check: https://docs.stripe.com/webhooks#verify-manually
@@ -552,6 +623,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': env.SITE, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (req.method === 'POST' && url.pathname === '/order') return placeOrder(req, env, ctx);
+    if (req.method === 'POST' && url.pathname === '/addon') return addOne(req, env, ctx);
     if (req.method === 'POST' && url.pathname === '/stripe') return stripeEvent(req, env, ctx);
     if (req.method === 'POST' && url.pathname === '/ask') return placeAsk(req, env, ctx);
     if (req.method === 'GET' && url.pathname === '/health') return health(env);
