@@ -635,7 +635,7 @@
         <div class="cart-total"><span>Tandoor ovens</span><strong id="subtotal">$799</strong></div>
         <div class="cart-total"><span>Delivery <small id="c_zone">(enter your ZIP code)</small></span><strong id="c_delfee">&ndash;</strong></div>
         <div class="cart-total grand"><span>Total before tax</span><strong id="c_total">&ndash;</strong></div>
-        <p class="cart-tax" id="c_note">Delivery only, no pickup. Outside our flat rates, delivery price and timing are confirmed in a custom quote before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later orders may cost more.</p>
+        <p class="cart-tax" id="c_note">Delivery only, no pickup. Outside our flat rates, delivery price and timing are confirmed in a custom quote before you pay. *Outside Ohio, “about” prices are estimates for one tandoor oven sent by freight carrier; we email the real price for you to accept before you pay. Sales tax is worked out at checkout. Freight and tariffs keep moving, so later orders may cost more.</p>
 
         <div class="cart-details">
           <label>Full name<input id="c_name" name="name" required maxlength="100" autocomplete="name"></label>
@@ -797,6 +797,15 @@
       if((p>=750&&p<=753)||(p>=760&&p<=762)) return 'dallas';
       return null; }
     var REGION_LABEL={canada:'(Canada: we email your delivery price*)',dallas:'(Dallas area: we email your delivery price*)'};
+    // Outside Ohio: freight-carrier estimate for ONE tandoor oven (one pallet, lift gate, home to home), by state.
+    // Warp marketplace quotes read 25 Dec 2026 for each state's main metro, rounded up to $25. Estimates only: we
+    // confirm the real price by email before payment. California held (checkout details first). [first ZIP3, last ZIP3, $, state]
+    var FREIGHT_EST=[[750,799,300,'Texas'],[885,885,300,'Texas'],[300,319,300,'Georgia'],[398,399,300,'Georgia'],[70,89,250,'New Jersey'],
+      [100,149,300,'New York'],[600,629,225,'Illinois'],[201,201,250,'Virginia'],[220,246,250,'Virginia'],[480,499,225,'Michigan'],
+      [460,479,225,'Indiana'],[270,289,250,'North Carolina'],[150,196,300,'Pennsylvania'],[320,339,275,'Florida'],[341,349,275,'Florida'],
+      [850,865,400,'Arizona'],[889,898,350,'Nevada'],[980,994,400,'Washington']];
+    function freightEst(zip){ var raw=(zip||'').trim(), d=raw.replace(/\D/g,''); if(d.length<5||/^[A-Za-z]/.test(raw)) return null; var p=+d.slice(0,3);
+      for(var i=0;i<FREIGHT_EST.length;i++){ var f=FREIGHT_EST[i]; if(p>=f[0]&&p<=f[1]) return {usd:f[2],state:f[3]}; } return null; }
     function zoneFor(mi){ if(mi===null) return null; for(var i=0;i<ZONES.length;i++){ if(mi<=ZONES[i].to) return i; } return -1; }
     var state={};
     function update(){
@@ -808,9 +817,12 @@
       $('c_unit').textContent=byQuote?'By quote':money(unit);
       $('subtotal').textContent=byQuote?'By quote':money(goods)+(q>1?' ('+q+' × '+money(unit)+')':'');
       if(z===null){ $('c_zone').textContent='(enter your ZIP code)'; $('c_delfee').textContent='–'; }
-      else if(z<0){ $('c_zone').textContent=reg?REGION_LABEL[reg]:'(yes, we deliver there: we email your price*)'; $('c_delfee').textContent='Custom'; }
+      else if(z<0){ var fe=(q===1&&!byQuote&&reg!=='canada')?freightEst(zipIn.value):null;
+        if(fe){ $('c_zone').textContent='(estimated freight delivery to '+fe.state+', confirmed by email before you pay*)'; $('c_delfee').textContent='about '+money(fe.usd)+'*'; }
+        else { $('c_zone').textContent=reg?REGION_LABEL[reg]:'(yes, we deliver there: we email your price*)'; $('c_delfee').textContent='Custom'; } }
       else { del=ZONES[z].fee; $('c_zone').textContent='('+ZONES[z].name+')'; $('c_delfee').textContent=money(del); }
-      $('c_total').textContent=(byQuote||del===null)?(z===null&&!byQuote?'–':'By quote'):money(goods+del);
+      var feT=(z===-1&&q===1&&!byQuote&&reg!=='canada')?freightEst(zipIn.value):null;
+      $('c_total').textContent=feT?'about '+money(goods+feT.usd)+'*':(byQuote||del===null)?(z===null&&!byQuote?'–':'By quote'):money(goods+del);
       var mode=(byQuote||z===-1)?'quote':review?'review':PAY_OPEN?'pay':'order';
       btn.textContent=mode==='quote'?(byQuote?'Get my quote':'Get my delivery price'):mode==='review'?'Send my order':mode==='pay'?(del===null?'Pay now':'Pay now · '+money(goods+del)):'Place my order';
       $('c_food').hidden=!review; $('c_fb').required=review;
