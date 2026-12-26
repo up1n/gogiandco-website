@@ -62,7 +62,7 @@ function quote(qty, zip) {
 const HUBSPOT_OWNER = '107831619';
 const STAGE = { ordered: 'decisionmakerboughtin', checkout: 'decisionmakerboughtin', review: 'appointmentscheduled', quote: 'appointmentscheduled', paid: 'contractsent' };
 const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid' };
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[A-Za-z]{2,}$/;
+const EMAIL = /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,}$/;
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT UNIQUE, created INTEGER NOT NULL,
@@ -144,7 +144,7 @@ async function toHubspot(env, o) {
   await env.DB.prepare('UPDATE orders SET hubspot_deal = ? WHERE number = ?').bind(deal.id, o.number).run();
   await hubspot(env, '/crm/v3/objects/tasks', 'POST', {
     properties: { hs_timestamp: new Date().toISOString(), hs_task_subject: `New website order ${o.number}: ${o.name}, ${o.qty} tandoor${o.qty > 1 ? 's' : ''}`,
-      hs_task_body: summary(o), hs_task_status: 'NOT_STARTED', hs_task_priority: 'HIGH', hs_task_type: 'TODO', hubspot_owner_id: HUBSPOT_OWNER },
+      hs_task_body: esc(summary(o)).replace(/\n/g, '<br>'), hs_task_status: 'NOT_STARTED', hs_task_priority: 'HIGH', hs_task_type: 'TODO', hubspot_owner_id: HUBSPOT_OWNER },
     associations: [{ to: { id: deal.id }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 216 }] },
       { to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 204 }] }],
   });
@@ -349,6 +349,8 @@ async function backup(env) {
 // Test requests (page opened with ?test=1) are TEST-ASK-…, skip HubSpot and are left out of counts.
 const PRODUCT = { 'Home round tandoor': 'home_round', 'Commercial square tandoor': 'commercial_square', 'Copper tandoor': 'copper', 'Clay pot / liner': 'clay_liner' };
 const KIND = { question: 'Question', quote: 'Price request', wholesale: 'Wholesale request (6+)', finder: 'Tandoor finder' };
+const pick = (map, v) => (typeof v === 'string' && Object.hasOwn(map, v) ? map[v] : undefined);
+const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const band = q => (q >= 30 ? '30_plus' : q >= 20 ? '20_29' : q >= 10 ? '10_19' : q >= 8 ? '8_9' : q >= 6 ? '6_7' : '');
 const COOK = { 'Outdoors on charcoal': 'outdoors_charcoal', 'Indoors': 'indoors', 'I’m reselling them': 'reselling', "I'm reselling them": 'reselling' };
 const HEALTH = { 'Yes': 'yes', 'Not yet': 'not_yet', 'Doesn’t apply to me': 'not_applicable', "Doesn't apply to me": 'not_applicable' };
@@ -368,19 +370,19 @@ async function askToHubspot(env, r) {
     gogi_lead_form: r.kind === 'wholesale' ? 'wholesale_form' : r.kind === 'finder' ? 'tandoor_finder' : 'pricing_form' };
   if (r.phone) props.phone = r.phone;
   if (r.zip) props.zip = r.zip;
-  if (COUNTRY[r.country]) props.sales_country = COUNTRY[r.country];
-  if (PRODUCT[r.product]) props.product_interest = PRODUCT[r.product];
+  if (pick(COUNTRY, r.country)) props.sales_country = pick(COUNTRY, r.country);
+  if (pick(PRODUCT, r.product)) props.product_interest = pick(PRODUCT, r.product);
   if (r.kind === 'wholesale') {
     if (band(r.qty)) props.gogi_quantity_band = band(r.qty);
-    if (COOK[r.where_used]) props.gogi_cook_location = COOK[r.where_used];
-    if (HEALTH[r.health_ok]) props.gogi_health_approval = HEALTH[r.health_ok];
+    if (pick(COOK, r.where_used)) props.gogi_cook_location = pick(COOK, r.where_used);
+    if (pick(HEALTH, r.health_ok)) props.gogi_health_approval = pick(HEALTH, r.health_ok);
   }
   if (r.kind === 'finder') { props.gogi_finder_answers = (r.message || '').slice(0, 1000); if (r.optin) { props.gogi_email_optin = 'yes'; props.gogi_email_optin_date = new Date().toISOString().slice(0, 10); } }
   const c = await hubspot(env, '/crm/v3/objects/contacts/batch/upsert', 'POST', { inputs: [{ idProperty: 'email', id: r.email, properties: props }] });
   const contactId = c.results[0].id, assoc = [];
   await env.DB.prepare('UPDATE requests SET hubspot_contact = ? WHERE ref = ?').bind(contactId, r.ref).run();
   // Questions and wholesale buyers who would cook indoors get a contact and a task, no deal (indoors = certified-model interest list).
-  if (r.kind !== 'question' && !(r.kind === 'wholesale' && COOK[r.where_used] === 'indoors')) {
+  if (r.kind !== 'question' && !(r.kind === 'wholesale' && pick(COOK, r.where_used) === 'indoors')) {
     const what = r.kind === 'wholesale' ? `Wholesale ${r.qty}+ × ${r.product || 'tandoor'}` : r.kind === 'finder' ? 'Tandoor finder' : `${r.qty || 1} × ${r.product || 'tandoor'}`;
     const deal = await hubspot(env, '/crm/v3/objects/deals', 'POST', {
       properties: { dealname: `${r.ref} · ${what} · ${r.name}`, pipeline: 'default', dealstage: 'appointmentscheduled', hubspot_owner_id: HUBSPOT_OWNER,
@@ -392,7 +394,7 @@ async function askToHubspot(env, r) {
   }
   assoc.push({ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 204 }] });
   await hubspot(env, '/crm/v3/objects/tasks', 'POST', {
-    properties: { hs_timestamp: new Date().toISOString(), hs_task_subject: `Reply: ${KIND[r.kind]} from ${r.name} (${r.ref})`, hs_task_body: askLines(r),
+    properties: { hs_timestamp: new Date().toISOString(), hs_task_subject: `Reply: ${KIND[r.kind]} from ${r.name} (${r.ref})`, hs_task_body: esc(askLines(r)).replace(/\n/g, '<br>'),
       hs_task_status: 'NOT_STARTED', hs_task_priority: 'HIGH', hs_task_type: 'EMAIL', hubspot_owner_id: HUBSPOT_OWNER },
     associations: assoc,
   });
@@ -409,7 +411,7 @@ async function placeAsk(req, env, ctx) {
   const name = text(m.name, 100), email = text(m.email, 254);
   if (!name || !email || !EMAIL.test(email)) return json({ error: 'Please give your name and a valid email.' }, 400, origin);
   const message = text(m.message, 3000), product = text(m.product, 60);
-  const kind = KIND[m.form] ? m.form : /^TANDOOR FINDER/.test(message || '') ? 'finder' : /^WHOLESALE/.test(message || '') ? 'wholesale' : product === 'Just a question' ? 'question' : 'quote';
+  const kind = pick(KIND, m.form) ? m.form : /^TANDOOR FINDER/.test(message || '') ? 'finder' : /^WHOLESALE/.test(message || '') ? 'wholesale' : product === 'Just a question' ? 'question' : 'quote';
   const qty = Number.isInteger(+m.qty) && +m.qty > 0 && +m.qty < 100000 && kind !== 'question' ? +m.qty : null;
   const test = m.test === true ? 1 : 0;
   const db = env.DB; await setUp(db);
@@ -436,10 +438,10 @@ const HS = 'https://app-na2.hubspot.com/contacts/248437447/record';
 const et = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET';
 async function feed(env) {
   await setUp(env.DB);
-  const since = Date.now() - 7 * DAY;
-  const { results: neworders } = await env.DB.prepare(`SELECT * FROM orders WHERE created > ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new') ORDER BY id LIMIT 20`).bind(since).all();
+  const since = Date.now() - 7 * DAY, settled = Date.now() - 30e3; // 30 s: lets the HubSpot copy finish, so its link is in the email
+  const { results: neworders } = await env.DB.prepare(`SELECT * FROM orders WHERE created > ? AND created < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const { results: paid } = await env.DB.prepare(`SELECT * FROM orders WHERE paid_at > ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid') ORDER BY paid_at LIMIT 20`).bind(since).all();
-  const { results: asks } = await env.DB.prepare(`SELECT * FROM requests WHERE created > ? AND ref IS NOT NULL AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask') ORDER BY id LIMIT 20`).bind(since).all();
+  const { results: asks } = await env.DB.prepare(`SELECT * FROM requests WHERE created > ? AND created < ? AND ref IS NOT NULL AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const t = o => (o.test ? 'TEST (not real): ' : '');
   const deal = id => (id ? `${HS}/0-3/${id}` : null);
   const items = [

@@ -16,25 +16,48 @@ function checkNow() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return; // the previous run is still going
   try {
-    var key = PropertiesService.getScriptProperties().getProperty('MAIL_KEY');
+    var props = PropertiesService.getScriptProperties();
+    var key = props.getProperty('MAIL_KEY');
     if (!key) throw new Error('Add MAIL_KEY in Project Settings > Script Properties.');
     var r = UrlFetchApp.fetch(FEED, { headers: { 'x-key': key }, muteHttpExceptions: true });
     if (r.getResponseCode() !== 200) throw new Error('Order system answered ' + r.getResponseCode());
     var items = JSON.parse(r.getContentText()).items || [];
-    var label = GmailApp.getUserLabelByName(LABEL) || GmailApp.createLabel(LABEL);
+    var sent = JSON.parse(props.getProperty('SENT') || '{}'); // kind:ref -> time sent, so nothing is ever sent twice
+    var label = null;
     items.forEach(function (it) {
-      GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), replyTo: it.reply_to || TO, name: 'Gogi & Co. website' });
-      Utilities.sleep(1500);
-      GmailApp.search('to:' + TO + ' subject:"' + it.ref + '" newer_than:1d', 0, 3).forEach(function (t) {
-        t.addLabel(label); t.markImportant(); t.moveToInbox();
-      });
-      // Marked one at a time, so a failure part-way never sends the same email twice.
-      UrlFetchApp.fetch(FEED, { method: 'post', contentType: 'application/json', headers: { 'x-key': key },
-        payload: JSON.stringify({ done: [{ kind: it.kind, ref: it.ref }] }) });
+      var id = it.kind + ':' + it.ref;
+      if (!sent[id]) {
+        try {
+          GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), replyTo: it.reply_to || TO, name: 'Gogi & Co. website' });
+        } catch (e) { // e.g. Gmail refuses the customer's address as reply-to: send it anyway, without it
+          try { GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), name: 'Gogi & Co. website' }); }
+          catch (e2) { console.error('Could not send ' + id + ': ' + e2); return; } // try again next minute; the others still go
+        }
+        sent[id] = Date.now();
+        props.setProperty('SENT', JSON.stringify(trim(sent)));
+      }
+      try {
+        UrlFetchApp.fetch(FEED, { method: 'post', contentType: 'application/json', headers: { 'x-key': key },
+          payload: JSON.stringify({ done: [{ kind: it.kind, ref: it.ref }] }) });
+      } catch (e) { console.error('Could not mark ' + id + ' done: ' + e); } // already recorded above, so no repeat email
+      try {
+        label = label || GmailApp.getUserLabelByName(LABEL) || GmailApp.createLabel(LABEL);
+        Utilities.sleep(1500);
+        GmailApp.search('to:' + TO + ' subject:"' + it.ref + '" newer_than:1d', 0, 3).forEach(function (t) {
+          t.addLabel(label); t.markImportant(); t.moveToInbox();
+        });
+      } catch (e) { console.error('Could not label ' + id + ': ' + e); }
     });
   } finally {
     lock.releaseLock();
   }
+}
+
+// Keeps the sent list to the last 14 days (the order system only offers items up to 7 days old).
+function trim(sent) {
+  var cut = Date.now() - 14 * 864e5, out = {};
+  Object.keys(sent).forEach(function (k) { if (sent[k] > cut) out[k] = sent[k]; });
+  return out;
 }
 
 function plain(it) {
