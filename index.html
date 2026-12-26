@@ -123,9 +123,10 @@
   .lid{transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .35s .35s}
   .lift .lid{transform:translate(4%,-26%) rotate(5deg)}
   .open .lid{transform:translate(34%,-62%) rotate(16deg);opacity:0}
-  .glow{position:absolute;left:22%;right:22.5%;top:9.5%;height:15.5%;border-radius:50%;background:radial-gradient(ellipse at 50% 78%,rgba(255,196,84,.95),rgba(255,112,26,.7) 45%,rgba(160,40,0,0) 78%);mix-blend-mode:screen;opacity:0;transition:opacity .8s}
+  /* fire stays inside: hot clay in the mouth and coals behind the open charcoal door, drawn on one see-through layer over home-open.webp */
+  .glow{position:absolute;inset:0;background:url(home-hot.webp) 0 0/100% 100%;opacity:0;transition:opacity .8s}
   .open .glow{opacity:1;animation:flick 2.6s .8s infinite alternate}
-  @keyframes flick{0%{opacity:.95}35%{opacity:.7}60%{opacity:1}100%{opacity:.8}}
+  @keyframes flick{0%{opacity:.98}35%{opacity:.86}60%{opacity:1}100%{opacity:.9}}
   .dusk{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 60% 46% at 50% 22%,#8a4a12,#2a190a 62%,#120c06);opacity:0;transition:opacity .9s}
   .open .dusk{opacity:1}
   .shot canvas,.explore canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -134,9 +135,9 @@
   .js .hero .unit{cursor:pointer;translate:calc(var(--px,0)*-22px) calc(var(--py,0)*-12px)}
   .js .hero .lit{background-position:calc(50% + var(--px,0)*60px) calc(50% + var(--py,0)*40px);background-size:125% 125%}
 
-  /* first screen: embers behind everything, a warm light that follows the mouse, text that rises in */
+  /* first screen: a warm light that follows the mouse, text that rises in */
   .top{position:relative}.top>.hero{position:relative;z-index:1}
-  .embers,.torch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .torch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .torch{background:radial-gradient(circle 340px at var(--mx,74%) var(--my,50%),rgba(255,176,64,.2),transparent);opacity:0;transition:opacity .5s}
   .top:hover .torch{opacity:1}
   .move .say>*,.move .story>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
@@ -149,10 +150,10 @@
   @keyframes shine{0%{transform:translateX(-110%)}18%,100%{transform:translateX(110%)}}
   .movebtn{position:absolute;right:14px;bottom:14px;min-height:36px;padding:6px 12px;background:rgba(18,12,6,.7);color:var(--gold-light);font-size:14px}
   html:not(.move) .movebtn{background:linear-gradient(170deg,#fbe6a8,#e8bd5f);color:#1d1503}
-  /* real flames standing in the mouth of the tandoor: the lower edge follows the rim, the sides fade out */
-  .flames{position:absolute;left:21%;right:21.5%;bottom:75.6%;height:62%;overflow:hidden;border-radius:0 0 50% 50%/0 0 12.5% 12.5%;mix-blend-mode:screen;pointer-events:none;opacity:0;transform:scaleY(.25);transform-origin:50% 100%;transition:opacity .9s .35s,transform 1.6s .35s cubic-bezier(.2,.7,.2,1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
-  .flames video{width:100%;height:100%;object-fit:fill;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
-  .open .flames.on{opacity:1;transform:scaleY(.56)}
+  /* real flames, only behind the charcoal door: the shape is the door opening, so nothing leaves the oven */
+  .flames{position:absolute;left:38.8%;top:86.3%;width:23.2%;height:11.2%;overflow:hidden;clip-path:polygon(0 19%,33% 22%,35% 2%,65% 2%,70% 20%,99% 14%,95% 90%,50% 100%,3% 94%);mix-blend-mode:screen;pointer-events:none;opacity:0;transition:opacity .9s .35s}
+  .flames video{position:absolute;left:0;bottom:-12%;width:100%;height:150%;object-fit:fill}
+  .open .flames.on{opacity:.85}
   html:not(.move) .flames{display:none}
   .hero .shot canvas{top:-34%;height:134%}
 
@@ -169,7 +170,7 @@
   .move .film figure>video,.move .film .full{position:absolute;inset:0;width:100%;height:100%;border-radius:0;will-change:transform}
   .move .film .f1 .unit{position:absolute;left:50%;top:56%;height:min(66vh,128vw);margin:0;transform:translate(-50%,-50%);transform-origin:50% 18%;will-change:transform}
   .move .film .lid{transition:none}
-  .move .film .flames{opacity:0;transform:none;transition:none}
+  .move .film .flames{opacity:0;transition:none}
   .move .film figure::after{content:"";position:absolute;inset:0;background:linear-gradient(75deg,rgba(6,4,3,.86),rgba(6,4,3,.35) 42%,transparent 66%),linear-gradient(0deg,rgba(6,4,3,.7),transparent 40%);pointer-events:none}
   .move .film .f3::after{background:linear-gradient(75deg,rgba(6,4,3,.7),transparent 46%),linear-gradient(0deg,rgba(6,4,3,.55),transparent 36%)}
   .move .film .f6::after{background:linear-gradient(75deg,rgba(6,4,3,.62),transparent 50%)}
@@ -195,7 +196,7 @@
   .move .film .garden>img{transform:scale(1.16);transform-origin:0 24%}
   .move .film .garden .unit{left:62%;bottom:7%;height:min(54vh,100vw)}
   .move .film .garden .floor{left:62%;bottom:0;width:min(80vh,150vw);height:20vh}
-  .move .film .garden .flames{opacity:1;transform:scaleY(.8)}.film .garden .glow{opacity:1}
+  .move .film .garden .flames{opacity:.85}.film .garden .glow{opacity:1}
   .move .film .bar{display:block;position:absolute;z-index:2;left:0;bottom:0;width:100%;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:0 50%}
   .ribbon{scroll-margin-top:76px}
   .ribbon{display:flex;overflow:hidden;background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503}
@@ -408,7 +409,7 @@
 <body>
 <main>
 <div class="top">
-<canvas class="embers" aria-hidden="true"></canvas><span class="torch" aria-hidden="true"></span>
+<span class="torch" aria-hidden="true"></span>
 <header>
   <div class="wrap">
     <a class="logo" href="/"><span>GOGI &amp; CO.</span></a>
@@ -456,7 +457,7 @@
         <figcaption><h2>Peel it off the wall.</h2><p>Blistered, smoky and too hot to hold. That's the good bit.</p></figcaption>
       </figure>
       <figure class="f5">
-        <video data-film="kebabs" data-phone="1" poster="film/kebabs.webp" muted loop playsinline preload="none" aria-label="Kebabs on skewers cooking beside an open fire"></video>
+        <video data-film="seekh" data-phone="1" poster="film/seekh.webp" muted loop playsinline preload="none" aria-label="Seekh kebabs on long steel skewers cooking over glowing charcoal"></video>
         <figcaption><h2>Now the kebabs.</h2><p>Seekh kebab, chicken tikka, paneer. The fire's already going.</p><p class="pnote">Filmed on another cooker.</p></figcaption>
       </figure>
       <figure class="f6">
