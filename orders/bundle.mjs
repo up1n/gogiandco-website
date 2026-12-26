@@ -10,6 +10,6 @@ const read = f => readFileSync(new URL('src/' + f, import.meta.url), 'utf8');
 const strip = (js, line) => { if (!js.includes(line)) throw new Error('import line not found: ' + line); return js.replace(line, ''); };
 const zip = read('zipmiles.js').replace('export default ', 'const ZIP_MILES = ');
 const pricing = strip(read('pricing.js'), "import ZIP_MILES from './zipmiles.js';").replace(/^export /gm, '');
-const main = strip(read('index.js'), "import { quote } from './pricing.js';");
+const main = strip(read('index.js'), "import { quote, unitPrice } from './pricing.js';");
 mkdirSync(new URL('dist/', import.meta.url), { recursive: true });
 writeFileSync(new URL('dist/worker.js', import.meta.url), '// Built by bundle.mjs. Edit src/, not this file.\n' + zip + '\n' + pricing + '\n' + main);

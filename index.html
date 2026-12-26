@@ -333,6 +333,12 @@
   .cart button{width:100%;min-height:50px;font-size:17px}
   .fine,.asterisk{font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:14px}
   .thanks{display:none;font:400 23px/1.25 var(--display);color:var(--gold-light)}
+  .join.paid .wrap:first-child{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  .join.paid .wrap:first-child>div:first-child,.join.paid .tease{display:none}
+  .join.paid .wrap:first-child>div{max-width:640px}.join.paid .thanks{font-size:20px;line-height:1.35}
+  .addone{margin-top:30px;padding:24px 26px;border:1px solid var(--gold);border-radius:14px;background:rgba(0,0,0,.18)}
+  .addone h3{font:400 23px/1.2 var(--display);color:var(--gold-light);margin:0 0 10px}
+  .addone p{margin:0 0 14px}.addone .fine{margin:12px 0 0;color:rgba(255,255,255,.78)}.addone button{width:100%;min-height:50px;font-size:17px}.addone button[disabled]{opacity:.65;cursor:progress}
 
   .quote{background:var(--deep);border-top:1px solid var(--line)}
   .quote .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px clamp(32px,5vw,64px);padding-block:clamp(48px,5vw,76px)}
@@ -659,6 +665,13 @@
         <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor oven is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
       <div class="thanks" id="thanks" role="status"></div>
+      <div class="addone" id="addone" hidden>
+        <h3>Want a second one? Buy 2, save $50 on each.</h3>
+        <p>Add one more tandoor oven now for <strong id="addprice">$699</strong>. It comes with your first one, with no extra delivery fee, so both work out at <span id="addeach">$749</span> each.</p>
+        <button type="button" id="addbtn">Add one more and pay</button>
+        <p class="fine">Secure payment by Stripe, sales tax added at checkout. Same pre-order terms as your first tandoor oven.</p>
+        <p class="fine" id="adderr" role="alert" hidden></p>
+      </div>
       </div>
     </div>
     <div class="wrap how">
@@ -843,10 +856,31 @@
     }
     function thanks(t){ form.hidden=true; form.style.display='none'; $('cartsub').style.display='none'; var th=$('thanks'); th.textContent=t; th.style.display='block'; th.scrollIntoView({block:'center'}); }
     function showErr(t){ err.textContent=t; err.hidden=false; }
+    // After paying for ONE tandoor oven: offer a second at the 2-oven price. The order system checks the paid order first.
+    function addOne(no, cs){
+      if(!cs || !/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(cs)) return;
+      var ADD=ORDERS_API.replace(/\/order$/,'/addon'), box=$('addone'), b=$('addbtn'), e=$('adderr');
+      function post(check){ return fetch(ADD,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({number:no,cs:cs,check:check})}).then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d||{}}; }); }); }
+      post(true).then(function(res){
+        if(!res.ok||!res.d.ok) return;
+        $('addprice').textContent=money(res.d.price); $('addeach').textContent=money(res.d.each); box.hidden=false;
+      }).catch(function(){});
+      b.addEventListener('click',function(){
+        b.disabled=true; e.hidden=true; var label=b.textContent; b.textContent='Opening payment…';
+        post(false).then(function(res){
+          if(res.ok && res.d.checkout_url && /^https:\/\/checkout\.stripe\.com\//.test(res.d.checkout_url)){ location.href=res.d.checkout_url; return; }
+          throw new Error(res.d.error||'');
+        }).catch(function(x){ e.textContent=(x&&x.message)||'Something went wrong. Please email order@gogiandco.com.'; e.hidden=false; b.disabled=false; b.textContent=label; });
+      });
+    }
     // Back from Stripe: ?order=GOGI-1001&paid=1 (paid) or ?order=GOGI-1001 (payment page closed).
     var back=new URLSearchParams(location.search), backNo=back.get('order');
     if(backNo && /^(GOGI|TEST)-\d{1,6}$/.test(backNo)){
-      if(back.get('paid')==='1') thanks('Thank you. Stripe emails your receipt as soon as your payment for order '+backNo+' is confirmed, and we\'ll be in touch about delivery.');
+      if(back.get('paid')==='1'){
+        $('join').classList.add('paid');
+        thanks('Thank you for your order '+backNo+'. Stripe will email your receipt as soon as your payment is confirmed. We\'ll email you when your tandoor oven is on its way, and again to arrange delivery. It ships within 90 days of payment, or your money back.');
+        addOne(backNo, back.get('cs'));
+      }
       else showErr('Payment for order '+backNo+' wasn\'t finished, so nothing was charged. You can try again below, or email order@gogiandco.com.');
     }
     [qtyIn,zipIn,$('c_fb'),$('c_country')].forEach(function(el){ el.addEventListener('input',update); el.addEventListener('change',update); });
