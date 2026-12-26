@@ -61,7 +61,7 @@ function quote(qty, zip) {
 
 const HUBSPOT_OWNER = '107831619';
 const STAGE = { ordered: 'decisionmakerboughtin', checkout: 'decisionmakerboughtin', review: 'appointmentscheduled', quote: 'appointmentscheduled', paid: 'contractsent' };
-const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid' };
+const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid', short: 'Paid too little or in the wrong currency: do not ship' };
 const EMAIL = /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,}$/;
 
 const SCHEMA = [
@@ -108,7 +108,7 @@ function checkoutForm(env, o) {
     mode: 'payment', client_reference_id: o.number, 'metadata[order]': o.number, 'payment_intent_data[metadata][order]': o.number,
     customer_email: o.email, 'phone_number_collection[enabled]': 'true',
     'line_items[0][quantity]': String(o.qty), 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(o.unit * 100),
-    'line_items[0][price_data][tax_behavior]': 'exclusive', 'line_items[0][price_data][product_data][name]': (o.test ? 'TEST ORDER - ' : '') + 'Gogi & Co. Home Tandoor (pre-order)',
+    'line_items[0][price_data][tax_behavior]': 'exclusive', 'line_items[0][price_data][product_data][name]': (o.test ? 'TEST ORDER - ' : '') + 'Gogi & Co. Home Tandoor Oven (pre-order)',
     'line_items[0][price_data][product_data][description]': 'Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Ships within 90 days of payment.',
     'shipping_address_collection[allowed_countries][0]': 'US',
     'shipping_options[0][shipping_rate_data][type]': 'fixed_amount', 'shipping_options[0][shipping_rate_data][display_name]': 'Delivery ' + o.zone,
@@ -136,7 +136,7 @@ async function toHubspot(env, o) {
     sales_country: /^[A-Za-z]\d[A-Za-z]/.test(o.zip || '') ? 'CA' : 'US' } }] });
   const contactId = c.results[0].id;
   const deal = await hubspot(env, '/crm/v3/objects/deals', 'POST', {
-    properties: { dealname: `${o.number} · ${o.qty} × Home Tandoor · ${LABEL[o.status]}`, pipeline: 'default', dealstage: STAGE[o.status],
+    properties: { dealname: `${o.number} · ${o.qty} × Home Tandoor Oven · ${LABEL[o.status]}`, pipeline: 'default', dealstage: STAGE[o.status],
       amount: o.total !== null ? String(o.total) : '', gogi_units: String(o.qty), gogi_delivery_zip: o.zip || '', hubspot_owner_id: HUBSPOT_OWNER,
       gogi_order_number: o.number, gogi_selling_entity: 'gogi_llc', ...(o.delivery !== null ? { gogi_delivery_method: 'local_delivery' } : {}) },
     associations: [{ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }] }],
@@ -152,7 +152,7 @@ async function toHubspot(env, o) {
 
 // Alert emails: the mailer (orders/mailer.gs) reads them from /feed, so nothing here sends email.
 const money = n => (n === null || n === undefined ? 'custom' : '$' + n.toLocaleString('en-US'));
-const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tandoor at ${money(o.unit)} = ${money(o.goods)}`,
+const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tandoor Oven at ${money(o.unit)} = ${money(o.goods)}`,
   `Delivery ${o.zone}: ${money(o.delivery)} · Total before tax ${money(o.total)}`, `ZIP ${o.zip} · ${o.email} · ${o.phone || 'no phone'}`,
   o.food_business ? `Food business: ${o.food_business} · Health dept approval: ${o.health_ok || '-'}` : ''].filter(Boolean).join('\n');
 
@@ -224,45 +224,78 @@ async function stripeEvent(req, env, ctx) {
   const v1 = sig.split(',').filter(p => p.startsWith('v1=')).map(p => p.slice(3));
   const t = +parts.t;
   if (!t || Math.abs(Date.now() / 1000 - t) > 300) return new Response('bad signature', { status: 400 });
-  let ok = false;
-  for (const secret of [env.STRIPE_WEBHOOK_SECRET, env.STRIPE_TEST_WEBHOOK_SECRET].filter(Boolean)) {
+  // Which secret signed it decides which orders it may touch: the test secret only test orders, the live secret only real ones.
+  let mode = null;
+  for (const [secret, m] of [[env.STRIPE_WEBHOOK_SECRET, 0], [env.STRIPE_TEST_WEBHOOK_SECRET, 1]]) {
+    if (!secret || mode !== null) continue;
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const mac = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${t}.${body}`)));
-    if (v1.some(s => same(s, mac))) ok = true;
+    if (v1.some(s => same(s, mac))) mode = m;
   }
-  if (!ok) return new Response('bad signature', { status: 400 });
+  if (mode === null) return new Response('bad signature', { status: 400 });
   const ev = JSON.parse(body);
   if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid') {
     const s = ev.data.object, number = s.client_reference_id || (s.metadata && s.metadata.order);
     const ship = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
     const shipZip = ship.address && ship.address.postal_code || null;
     await setUp(env.DB);
-    const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
-    if (o && !o.paid_at) { // Stripe can send the same event twice: the first one sets the 90-day date
+    const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ? AND test = ?').bind(number, mode).first();
+    // Paying less than the order total (or not in dollars) never marks it paid. More is normal: tax is added at checkout.
+    // A custom-quote order has no total, so it always waits for a person to check the amount.
+    const short = o && (s.currency !== 'usd' || o.total === null || o.total === undefined || !(s.amount_total >= Math.round(o.total * 100)));
+    const usd = s.currency === 'usd';
+    const got = usd ? money((s.amount_total || 0) / 100) : `${s.amount_total} ${String(s.currency || 'no currency').toUpperCase()}`;
+    if (o && !o.paid_at && short && o.status !== 'short') {
+      // paid_total only for dollars, so the email never shows foreign money as dollars
+      await env.DB.prepare("UPDATE orders SET status = 'short', paid_total = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND status != 'short'")
+        .bind(usd ? (s.amount_total || 0) : null, s.payment_intent || null, `Stripe payment ${got} vs order total ${money(o.total)}: NOT marked paid, do not ship until checked.`, number).run();
+    } else if (o && !o.paid_at && short && s.payment_intent && s.payment_intent !== o.payment_intent) {
+      // a second part-payment: not added up automatically, so leave a note to check Stripe
+      await env.DB.prepare("UPDATE orders SET note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND instr(coalesce(note, ''), ?) = 0")
+        .bind(`Another payment ${got} (${s.payment_intent}): check Stripe and mark paid by hand if the total is covered.`, number, s.payment_intent).run();
+    } else if (o && !o.paid_at && !short) { // Stripe can send the same event twice: the first one sets the 90-day date
+      const fullNote = o.status === 'short' ? 'Later paid in full: the earlier short-payment warning no longer applies.' : null;
       const zipNote = shipZip && shipZip.slice(0, 5) !== String(o.zip).slice(0, 5) ? `Delivery ZIP at checkout ${shipZip} differs from cart ZIP ${o.zip}: check the delivery fee.` : null;
       const paidAt = Date.now();
       await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, ship_zip = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || coalesce(?, '')) WHERE number = ?")
-        .bind(paidAt, paidAt + SHIP_DAYS * DAY, s.amount_total, shipZip, s.payment_intent || null, zipNote, number).run();
+        .bind(paidAt, paidAt + SHIP_DAYS * DAY, s.amount_total, shipZip, s.payment_intent || null, [fullNote, zipNote].filter(Boolean).join(' ') || null, number).run();
       if (!o.test) ctx.waitUntil(unshippedAlert(env, o.qty).catch(() => {}));
       if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) ctx.waitUntil(hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
-        dealstage: STAGE.paid, dealname: `${number} · ${o.qty} × Home Tandoor · Paid`, amount: String(s.amount_total / 100) } }).catch(() => {}));
+        dealstage: STAGE.paid, dealname: `${number} · ${o.qty} × Home Tandoor Oven · Paid`, amount: String(s.amount_total / 100) } }).catch(() => {}));
     }
   }
   if (ev.type === 'charge.refunded') {
     const c = ev.data.object;
     await setUp(env.DB);
-    if (c.payment_intent) await env.DB.prepare('UPDATE orders SET refunded_at = ?, refund_total = ? WHERE payment_intent = ?').bind(Date.now(), c.amount_refunded, c.payment_intent).run();
+    if (c.payment_intent) await env.DB.prepare('UPDATE orders SET refunded_at = ?, refund_total = ? WHERE payment_intent = ? AND test = ?').bind(Date.now(), c.amount_refunded, c.payment_intent, mode).run();
   }
   return new Response('ok');
 }
 
 // Owner updates after payment, for the 90-day rules: shipped, delivered, promised_by, delay notice (with the new date), refund,
-// and a notices log (notice: "week8" | "delay" | …, drafted, sent, buyer_reply). POST /update?key=…
+// and a notices log (notice: "week8" | "delay" | …, drafted, sent, buyer_reply), and paid by hand (paid + paid_total). POST /update?key=…
 // body {"number":"GOGI-1001","shipped":"2027-02-10"} or {"number":…,"delay_notice":"2027-03-01","new_date":"2027-04-15"} or {"number":…,"refunded":"2027-03-02","refund_total":82400}
 const dayMs = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(v + 'T12:00:00Z') : null);
 async function updateOrder(req, env) {
   let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
+  if (!m || typeof m !== 'object') return json({ error: 'bad request' }, 400);
   await setUp(env.DB);
+  // Money that arrived outside website checkout (Stripe invoice, second part-payment): {"number":…,"paid":"2027-01-05","paid_total":82400}
+  // Starts the 90 days from that date. Refused if the order is already paid or the amount is missing.
+  if (m.paid !== undefined) {
+    if (typeof m.number !== 'string' || !dayMs(m.paid) || !Number.isInteger(m.paid_total) || m.paid_total <= 0) return json({ error: 'paid needs number, paid (YYYY-MM-DD) and paid_total in cents' }, 400);
+    const at = dayMs(m.paid);
+    // the 90-day clock starts here, so a mistyped year is refused: not in the future (1 day slack), not over 60 days old
+    if (at > Date.now() + DAY || at < Date.now() - 60 * DAY) return json({ error: 'paid date must be within the last 60 days' }, 400);
+    const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(m.number).first();
+    if (!o) return json({ error: 'no such order' }, 404);
+    if (o.paid_at) return json({ error: 'already paid' }, 409);
+    const r = await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND paid_at IS NULL")
+      .bind(at, at + SHIP_DAYS * DAY, m.paid_total, `Marked paid by hand: ${money(m.paid_total / 100)} received ${m.paid}.`, m.number).run();
+    if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) await hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
+      dealstage: STAGE.paid, dealname: `${m.number} · ${o.qty} × Home Tandoor Oven · Paid`, amount: String(m.paid_total / 100) } }).catch(() => {});
+    return json({ updated: r.meta.changes, ship_by: new Date(at + SHIP_DAYS * DAY).toISOString().slice(0, 10) }, 200);
+  }
   const sets = [], vals = [];
   if (dayMs(m.shipped)) { sets.push('shipped_at = ?'); vals.push(dayMs(m.shipped)); }
   if (dayMs(m.delay_notice)) { sets.push('delay_notice_at = ?'); vals.push(dayMs(m.delay_notice)); }
@@ -315,7 +348,7 @@ async function stats(env) {
   await setUp(env.DB);
   const { results } = await env.DB.prepare(`SELECT date(created / 1000, 'unixepoch', '-5 hours') AS day, status, COUNT(*) AS orders, SUM(qty) AS units, SUM(coalesce(paid_total, 0)) / 100 AS paid_dollars
     FROM orders WHERE test = 0 GROUP BY day, status ORDER BY day`).all();
-  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+), quote, paid.', rows: results }, 200);
+  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+), quote, paid, short (payment too small or not in dollars: NOT a sale until checked).', rows: results }, 200);
 }
 
 async function list(env) {
@@ -433,6 +466,7 @@ async function feed(env) {
   const since = Date.now() - 7 * DAY, settled = Date.now() - 30e3; // 30 s: lets the HubSpot copy finish, so its link is in the email
   const { results: neworders } = await env.DB.prepare(`SELECT * FROM orders WHERE created > ? AND created < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const { results: paid } = await env.DB.prepare(`SELECT * FROM orders WHERE paid_at > ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid') ORDER BY paid_at LIMIT 20`).bind(since).all();
+  const { results: shorts } = await env.DB.prepare(`SELECT * FROM orders WHERE status = 'short' AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'short') ORDER BY id LIMIT 20`).all();
   const { results: asks } = await env.DB.prepare(`SELECT * FROM requests WHERE created > ? AND created < ? AND ref IS NOT NULL AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const t = o => (o.test ? 'TEST (not real): ' : '');
   const deal = id => (id ? `${HS}/0-3/${id}` : null);
@@ -443,7 +477,11 @@ async function feed(env) {
     ...paid.map(o => ({ kind: 'paid', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
       subject: `${t(o)}PAID ${o.number}: ${o.name}, ${money(o.paid_total / 100)}`,
       body: [`${o.number} · PAID ${money(o.paid_total / 100)} incl. tax and delivery`, `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone || 'not given'}`,
-        `${o.qty} × Home Tandoor · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+        `${o.qty} × Home Tandoor Oven · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+    ...shorts.map(o => ({ kind: 'short', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
+      subject: o.paid_total === null || o.total === null ? `${t(o)}CHECK PAYMENT ${o.number}: ${o.name}, DON'T SHIP yet` : `${t(o)}PAID TOO LITTLE ${o.number}: got ${money(o.paid_total / 100)} of ${money(o.total)}, DON'T SHIP`,
+      body: [`${o.number} · ${LABEL.short}`, `Stripe paid: ${o.paid_total === null ? 'not in US dollars, see note' : money(o.paid_total / 100)} · order total before tax: ${money(o.total)}`, `Name: ${o.name}`, `Email: ${o.email}`,
+        `Phone: ${o.phone || 'not given'}`, `${o.qty} × Home Tandoor Oven · ZIP ${o.zip}`, 'Check the payment in Stripe, then refund it, or collect the rest and mark the order paid by hand once it arrives.', o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
     ...asks.map(r => ({ kind: 'ask', ref: r.ref, reply_to: r.email, hubspot: r.hubspot_deal ? deal(r.hubspot_deal) : r.hubspot_contact ? `${HS}/0-1/${r.hubspot_contact}` : null,
       subject: `${t(r)}${KIND[r.kind]} from ${r.name}${r.qty ? `, ${r.qty} × ${r.product || 'tandoor'}` : ''} (${r.ref})`,
       body: askLines(r) + (r.note ? `\nNote: ${r.note}` : '') })),
@@ -452,7 +490,7 @@ async function feed(env) {
 }
 async function feedDone(req, env) {
   let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
-  const done = Array.isArray(m && m.done) ? m.done.filter(d => d && ['new', 'paid', 'ask'].includes(d.kind) && typeof d.ref === 'string').slice(0, 100) : [];
+  const done = Array.isArray(m && m.done) ? m.done.filter(d => d && ['new', 'paid', 'short', 'ask'].includes(d.kind) && typeof d.ref === 'string').slice(0, 100) : [];
   await setUp(env.DB);
   if (done.length) await env.DB.batch(done.map(d => env.DB.prepare('INSERT OR IGNORE INTO mailed (kind, ref, at) VALUES (?, ?, ?)').bind(d.kind, d.ref.slice(0, 40), Date.now())));
   return json({ marked: done.length }, 200);
