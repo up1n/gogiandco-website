@@ -8,7 +8,7 @@ import { quote } from './pricing.js';
 
 const HUBSPOT_OWNER = '107831619';
 const STAGE = { ordered: 'decisionmakerboughtin', checkout: 'decisionmakerboughtin', review: 'appointmentscheduled', quote: 'appointmentscheduled', paid: 'contractsent' };
-const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid', short: 'Paid too little or in the wrong currency: do not ship' };
+const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid', short: 'Paid too little or in the wrong currency: do not ship', refunded: 'Refunded in full' };
 const EMAIL = /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,}$/;
 
 const SCHEMA = [
@@ -186,7 +186,17 @@ async function stripeEvent(req, env, ctx) {
     const ship = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
     const shipZip = ship.address && ship.address.postal_code || null;
     await setUp(env.DB);
-    const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ? AND test = ?').bind(number, mode).first();
+    const o = number ? await env.DB.prepare('SELECT * FROM orders WHERE number = ? AND test = ?').bind(String(number), mode).first() : null;
+    // Money with no order to match (old payment link, wrong number, test/live mix-up): never lose it, email it via /feed.
+    if (!o) {
+      const d = s.customer_details || {};
+      const ref = `${mode ? 'TEST-' : ''}PAY-${String(s.id || Date.now()).slice(-12)}`;
+      await env.DB.prepare(`INSERT OR IGNORE INTO requests (ref, created, kind, name, email, phone, zip, message, test) VALUES (?, ?, 'stray', ?, ?, ?, ?, ?, ?)`)
+        .bind(ref, Date.now(), text(d.name, 100) || 'Stripe customer', text(d.email, 254) || 'no email', text(d.phone, 30) || null, shipZip,
+          `Stripe payment ${s.currency === 'usd' ? money((s.amount_total || 0) / 100) : `${s.amount_total} ${String(s.currency || '').toUpperCase()}`}, checkout ${s.id || '?'}, payment ${s.payment_intent || '?'}, order number given: ${number ? String(number).slice(0, 40) : 'none'}. Nothing was marked paid. Find the buyer's order or refund in Stripe.`,
+          mode).run();
+      return new Response('ok');
+    }
     // Paying less than the order total (or not in dollars) never marks it paid. More is normal: tax is added at checkout.
     // A custom-quote order has no total, so it always waits for a person to check the amount.
     const short = o && (s.currency !== 'usd' || o.total === null || o.total === undefined || !(s.amount_total >= Math.round(o.total * 100)));
@@ -214,7 +224,9 @@ async function stripeEvent(req, env, ctx) {
   if (ev.type === 'charge.refunded') {
     const c = ev.data.object;
     await setUp(env.DB);
-    if (c.payment_intent) await env.DB.prepare('UPDATE orders SET refunded_at = ?, refund_total = ? WHERE payment_intent = ? AND test = ?').bind(Date.now(), c.amount_refunded, c.payment_intent, mode).run();
+    // A full refund takes the order out of 'paid' (sales, duties, unshipped count); a part refund leaves it paid.
+    if (c.payment_intent) await env.DB.prepare("UPDATE orders SET refunded_at = ?, refund_total = ?, status = CASE WHEN status = 'paid' AND ? >= coalesce(paid_total, 0) AND coalesce(paid_total, 0) > 0 THEN 'refunded' ELSE status END WHERE payment_intent = ? AND test = ?")
+      .bind(Date.now(), c.amount_refunded, c.amount_refunded, c.payment_intent, mode).run();
   }
   return new Response('ok');
 }
@@ -223,6 +235,39 @@ async function stripeEvent(req, env, ctx) {
 // and a notices log (notice: "week8" | "delay" | …, drafted, sent, buyer_reply), and paid by hand (paid + paid_total). POST /update?key=…
 // body {"number":"GOGI-1001","shipped":"2027-02-10"} or {"number":…,"delay_notice":"2027-03-01","new_date":"2027-04-15"} or {"number":…,"refunded":"2027-03-02","refund_total":82400}
 const dayMs = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(v + 'T12:00:00Z') : null);
+// Pay links for orders placed before payments opened. The link never expires: each click makes a fresh Stripe page.
+async function payToken(env, number) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.DASH_KEY || ''), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('pay:' + number))).slice(0, 24);
+}
+const payPage = (msg, status = 200) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gogi & Co. payment</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:34em;margin:3em auto;padding:0 1em"><h1>Gogi & Co.</h1><p>${msg}</p><p>Questions? Email <a href="mailto:order@gogiandco.com">order@gogiandco.com</a>.</p>`, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
+
+async function payLink(url, env) {
+  const number = String(url.searchParams.get('o') || '').slice(0, 20), t = url.searchParams.get('t') || '';
+  if (!env.DASH_KEY || env.DASH_KEY.length < 12 || !/^(GOGI|TEST)-\d+$/.test(number) || !same(t, await payToken(env, number))) return payPage('This payment link is not valid. Please email us and we will send a new one.', 404);
+  await setUp(env.DB);
+  const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
+  if (!o) return payPage('We could not find this order. Please email us.', 404);
+  if (o.paid_at || o.status === 'paid' || o.status === 'refunded') return payPage(`Order ${number} is already paid. Thank you!`);
+  if (o.total === null || o.total === undefined || !['ordered', 'checkout'].includes(o.status)) return payPage(`Order ${number} needs a quick check from us before payment. We will email you.`);
+  if (!paymentsOpen(env, !!o.test)) return payPage(`Payment for order ${number} opens on 1 January 2027. Please use this same link then.`);
+  try {
+    const s = await stripe(env, 'checkout/sessions', checkoutForm(env, o), !!o.test);
+    await env.DB.prepare("UPDATE orders SET stripe_session = ?, status = 'checkout' WHERE number = ?").bind(s.id, number).run();
+    return Response.redirect(s.url, 303);
+  } catch (e) {
+    await env.DB.prepare("UPDATE orders SET note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ?").bind(('Pay link failed: ' + e.message).slice(0, 300), number).run();
+    return payPage('The payment page could not open just now. Please try again in a few minutes, or email us and we will send an invoice.', 502);
+  }
+}
+
+// Owner list: every unpaid order with a price, and its lasting pay link (for the 1 January emails).
+async function payLinks(env, origin) {
+  await setUp(env.DB);
+  const r = await env.DB.prepare("SELECT number, name, email, qty, total, test FROM orders WHERE paid_at IS NULL AND status IN ('ordered', 'checkout') AND total IS NOT NULL ORDER BY id").all();
+  return json(await Promise.all(r.results.map(async o => ({ ...o, pay_link: `${origin}/pay?o=${o.number}&t=${await payToken(env, o.number)}` }))), 200);
+}
+
 async function updateOrder(req, env) {
   let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
   if (!m || typeof m !== 'object') return json({ error: 'bad request' }, 400);
@@ -254,7 +299,11 @@ async function updateOrder(req, env) {
       .bind(m.number, m.notice.slice(0, 40), dayMs(m.drafted) || Date.now(), dayMs(m.sent), text(m.buyer_reply, 500)).run();
     if (!sets.length) return json({ updated: 1 }, 200);
   }
-  if (dayMs(m.refunded)) { sets.push('refunded_at = ?', 'refund_total = ?'); vals.push(dayMs(m.refunded), Number.isInteger(m.refund_total) ? m.refund_total : null); }
+  if (dayMs(m.refunded)) {
+    const rt = Number.isInteger(m.refund_total) ? m.refund_total : null;
+    sets.push('refunded_at = ?', 'refund_total = ?', "status = CASE WHEN status = 'paid' AND ? IS NOT NULL AND ? >= coalesce(paid_total, 0) AND coalesce(paid_total, 0) > 0 THEN 'refunded' ELSE status END");
+    vals.push(dayMs(m.refunded), rt, rt, rt);
+  }
   if (!sets.length || typeof m.number !== 'string') return json({ error: 'nothing to update' }, 400);
   const r = await env.DB.prepare(`UPDATE orders SET ${sets.join(', ')} WHERE number = ?`).bind(...vals, m.number).run();
   return json({ updated: r.meta.changes }, 200);
@@ -295,7 +344,7 @@ async function stats(env) {
   await setUp(env.DB);
   const { results } = await env.DB.prepare(`SELECT date(created / 1000, 'unixepoch', '-5 hours') AS day, status, COUNT(*) AS orders, SUM(qty) AS units, SUM(coalesce(paid_total, 0)) / 100 AS paid_dollars
     FROM orders WHERE test = 0 GROUP BY day, status ORDER BY day`).all();
-  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+), quote, paid, short (payment too small or not in dollars: NOT a sale until checked).', rows: results }, 200);
+  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+), quote, paid, short (payment too small or not in dollars: NOT a sale until checked), refunded (refunded in full: NOT a sale).', rows: results }, 200);
 }
 
 async function list(env) {
@@ -320,7 +369,7 @@ async function backup(env) {
 // only a question, and a same-day task with every detail), and emailed to order@gogiandco.com by the mailer.
 // Test requests (page opened with ?test=1) are TEST-ASK-…, skip HubSpot and are left out of counts.
 const PRODUCT = { 'Home round tandoor': 'home_round', 'Commercial square tandoor': 'commercial_square', 'Copper tandoor': 'copper', 'Clay pot / liner': 'clay_liner' };
-const KIND = { question: 'Question', quote: 'Price request', wholesale: 'Wholesale request (6+)', finder: 'Tandoor finder' };
+const KIND = { question: 'Question', quote: 'Price request', wholesale: 'Wholesale request (6+)', finder: 'Tandoor finder', stray: 'PAYMENT WITH NO MATCHING ORDER, check Stripe' };
 const pick = (map, v) => (typeof v === 'string' && Object.hasOwn(map, v) ? map[v] : undefined);
 const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const band = q => (q >= 30 ? '30_plus' : q >= 20 ? '20_29' : q >= 10 ? '10_19' : q >= 8 ? '8_9' : q >= 6 ? '6_7' : '');
@@ -455,6 +504,8 @@ export default {
     if (req.method === 'GET' && url.pathname === '/stats') return keyOk(req, env) ? stats(env) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/duties') return keyOk(req, env) ? duties(env) : new Response('locked', { status: 401 });
     if (req.method === 'POST' && url.pathname === '/update') return keyOk(req, env) ? updateOrder(req, env) : new Response('locked', { status: 401 });
+    if (req.method === 'GET' && url.pathname === '/pay') return payLink(url, env);
+    if (req.method === 'GET' && url.pathname === '/paylinks') return keyOk(req, env) ? payLinks(env, url.origin) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/orders') return keyOk(req, env) ? list(env) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/backup') return keyOk(req, env) && !url.searchParams.has('key') ? backup(env) : new Response('locked', { status: 401 });
     return new Response('Gogi & Co. orders', { status: 404 });
