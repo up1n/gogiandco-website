@@ -6,7 +6,7 @@
   function start(){
     if(started) return; started=true;
     import('/model-viewer.min.js').then(function(){
-      var m=document.createElement('model-viewer'), a={src:'/tandoor.glb',alt:'3D model of the round steel home tandoor','camera-controls':'','touch-action':'pan-y','disable-zoom':'',
+      var m=document.createElement('model-viewer'), a={src:'/tandoor.glb',alt:'3D model of the round steel home tandoor oven','camera-controls':'','touch-action':'pan-y','disable-zoom':'',
         'camera-orbit':'25deg 72deg 1.45m',ar:'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'fixed','environment-image':'neutral','shadow-intensity':'1',exposure:'1.15','interaction-prompt':'none'};
       if(!matchMedia('(prefers-reduced-motion:reduce)').matches){ a['auto-rotate']=''; a['auto-rotate-delay']='0'; a['rotation-per-second']='14deg'; }
       Object.keys(a).forEach(function(k){ m.setAttribute(k,a[k]); });
