@@ -225,15 +225,18 @@ async function stripeEvent(req, env, ctx) {
 const dayMs = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(v + 'T12:00:00Z') : null);
 async function updateOrder(req, env) {
   let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
+  if (!m || typeof m !== 'object') return json({ error: 'bad request' }, 400);
   await setUp(env.DB);
   // Money that arrived outside website checkout (Stripe invoice, second part-payment): {"number":…,"paid":"2027-01-05","paid_total":82400}
   // Starts the 90 days from that date. Refused if the order is already paid or the amount is missing.
   if (m.paid !== undefined) {
     if (typeof m.number !== 'string' || !dayMs(m.paid) || !Number.isInteger(m.paid_total) || m.paid_total <= 0) return json({ error: 'paid needs number, paid (YYYY-MM-DD) and paid_total in cents' }, 400);
+    const at = dayMs(m.paid);
+    // the 90-day clock starts here, so a mistyped year is refused: not in the future (1 day slack), not over 60 days old
+    if (at > Date.now() + DAY || at < Date.now() - 60 * DAY) return json({ error: 'paid date must be within the last 60 days' }, 400);
     const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(m.number).first();
     if (!o) return json({ error: 'no such order' }, 404);
     if (o.paid_at) return json({ error: 'already paid' }, 409);
-    const at = dayMs(m.paid);
     const r = await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND paid_at IS NULL")
       .bind(at, at + SHIP_DAYS * DAY, m.paid_total, `Marked paid by hand: ${money(m.paid_total / 100)} received ${m.paid}.`, m.number).run();
     if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) await hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
