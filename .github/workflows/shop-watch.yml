@@ -1,0 +1,26 @@
+name: Shop watch
+# The order page in a real browser and the order system's own health. Nothing is ordered. security/watch.gs reads the result and emails.
+on:
+  schedule: [{ cron: '23 */6 * * *' }]
+  workflow_dispatch:
+  pull_request:
+    paths: ['index.html', 'orders/**', 'security/**', '.github/workflows/shop-watch.yml']
+permissions:
+  contents: read
+jobs:
+  shop:
+    name: Order page and order system
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts --prefix security playwright-core@1.66.1
+      - name: Order page (a pull request tests its own page before it goes live)
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then python3 -m http.server 8080 >/dev/null 2>&1 & sleep 2; node security/order-page.mjs http://localhost:8080/
+          else node security/order-page.mjs; fi
+      - if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: |
+          curl -s -m 20 --retry 2 -w '\n%{http_code}\n' https://gogi-orders.order-8a4.workers.dev/health | tee /tmp/h
+          tail -1 /tmp/h | grep -qx 200

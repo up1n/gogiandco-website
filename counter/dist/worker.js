@@ -44,6 +44,20 @@ async function visitorHash(db, day, ip, ua) {
   return (await sha(`${row.salt}|${ip}|${ua}`)).slice(0, 16);
 }
 
+// Flood limit, so junk visits can't use up the free daily database writes the order system shares.
+// Real pages send about 2 messages a minute. The sender's address is in memory only, never stored.
+const WINDOW = 10 * 60e3, PER_SENDER = 300, NEW_VIEWS = 60, VIEWS_A_DAY = 15000, senders = new Map();
+let today = { day: '', views: 0 };
+const sender = ip => { if (!ip.includes(':')) return ip; const [a, b] = ip.split('::'), h = a ? a.split(':') : [], t = b ? b.split(':') : [];
+  return (b === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t]).slice(0, 4).map(x => parseInt(x, 16) || 0).join(':'); };
+function flooding(ip, isView, now) {
+  if (senders.size > 5000) senders.clear();
+  const who = sender(ip); let s = senders.get(who);
+  if (!s || s.from < now - WINDOW) senders.set(who, s = { from: now, all: 0, views: 0 });
+  if (isView) s.views++;
+  return ++s.all > PER_SENDER || s.views > NEW_VIEWS;
+}
+
 async function collect(req, env) {
   const done = new Response(null, { status: 204 });
   const ua = req.headers.get('user-agent') || '';
@@ -54,10 +68,13 @@ async function collect(req, env) {
   let m; try { m = JSON.parse(raw); } catch { return done; }
   if (!m || typeof m !== 'object' || !UUID.test(m.id)) return done;
   const db = env.DB, now = Date.now();
+  if (flooding(req.headers.get('cf-connecting-ip') || '', m.t === 'view', now)) return done;
   await setUp(db);
 
   if (m.t === 'view') {
     const { day, hour } = localTime(now), cf = req.cf || {};
+    if (today.day !== day) today = { day, views: (await db.prepare('SELECT COUNT(*) AS n FROM views WHERE day = ?').bind(day).first()).n };
+    if (++today.views > VIEWS_A_DAY) return done;
     const country = text(cf.country, 2);
     const coarse = !country || COUNTRY_ONLY.has(country) || (country === 'CA' && (!cf.regionCode || cf.regionCode === 'QC'));
     const visitor = coarse ? null : await visitorHash(db, day, req.headers.get('cf-connecting-ip') || '', ua);

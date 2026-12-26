@@ -28,6 +28,7 @@ is   "order system /feed is locked" "$(code $O/feed)" 401
 is   "order system /feed refuses a password in the address" "$(code "$O/feed?key=wrong-password-check")" 401
 is   "order system /update is locked" "$(code -X POST -d '{}' $O/update)" 401
 is   "orders refused from other websites" "$(code -X POST -H 'origin: https://example.com' -d '{}' $O/order)" 403
+is   "questions refused from other websites" "$(code -X POST -H 'origin: https://example.com' -d '{}' $O/ask)" 403
 is   "fake payment message refused" "$(code -X POST -d '{}' $O/stripe)" 400
 for p in api/live api/report export.csv; do is "visitor data /$p is locked" "$(code $V/$p)" 401; done
 echo; [ $bad = 0 ] && echo "All checks passed." || { echo "$bad check(s) failed."; exit 1; }
