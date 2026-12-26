@@ -342,7 +342,7 @@
   .join.paid .wrap:first-child>div{max-width:640px}.join.paid .thanks{font-size:20px;line-height:1.35}
   .addone{margin-top:30px;padding:24px 26px;border:1px solid var(--gold);border-radius:14px;background:rgba(0,0,0,.18)}
   .addone h3{font:400 23px/1.2 var(--display);color:var(--gold-light);margin:0 0 10px}
-  .addone p{margin:0 0 14px}.addone .fine{margin:12px 0 0;color:rgba(255,255,255,.78)}.addone button{width:100%;min-height:50px;font-size:17px}.addone button[disabled]{opacity:.65;cursor:progress}
+  .addone p{margin:0 0 14px}.addone .fine{margin:12px 0 0;color:rgba(255,255,255,.78)}.addone button{width:100%;min-height:50px;font-size:17px}.cart .unpaid-note{margin:0 0 16px;padding:12px 14px;border:1px solid var(--gold);border-radius:10px;font-weight:600}.addone button[disabled]{opacity:.65;cursor:progress}
 
   .quote{background:var(--deep);border-top:1px solid var(--line)}
   .quote .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px clamp(32px,5vw,64px);padding-block:clamp(48px,5vw,76px)}
@@ -885,7 +885,9 @@
         thanks('Thank you for your order '+backNo+'. Stripe will email your receipt as soon as your payment is confirmed. We\'ll email you when your tandoor oven is on its way, and again to arrange delivery. It ships within 90 days of payment, or your money back.');
         addOne(backNo, back.get('cs'));
       }
-      else showErr('Payment for order '+backNo+' wasn\'t finished, so nothing was charged. You can try again below, or email order@gogiandco.com.');
+      else { var nb=document.createElement('p'); nb.className='fine unpaid-note'; nb.setAttribute('role','alert');
+        nb.textContent='Payment for order '+backNo+' wasn\'t finished, so nothing was charged. You can try again below, or email order@gogiandco.com.';
+        form.insertBefore(nb, form.firstChild); }
     }
     [qtyIn,zipIn,$('c_fb'),$('c_country')].forEach(function(el){ el.addEventListener('input',update); el.addEventListener('change',update); });
     window.addEventListener('load',update); update();
