@@ -88,7 +88,7 @@ const keyOk = (req, env) => { const k = new URL(req.url).searchParams.get('key')
 async function stripe(env, path, form, test) {
   const r = await fetch('https://api.stripe.com/v1/' + path, { method: 'POST', headers: { authorization: 'Bearer ' + (test ? env.STRIPE_TEST_KEY : env.STRIPE_KEY), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) });
   const d = await r.json();
-  if (!r.ok) throw new Error('Stripe: ' + (d.error && d.error.message || r.status));
+  if (!r.ok) throw new Error('Stripe: ' + (r.status === 401 ? 'key refused, check the Stripe secret in Cloudflare' : d.error && d.error.message || r.status));
   return d;
 }
 
@@ -142,8 +142,9 @@ async function toHubspot(env, o) {
 
 // Email alert to order@gogiandco.com: a private Google Form ("Gogi & Co. new website orders (alerts)", owner order@gogiandco.com)
 // with "email me on each response" switched on. Orders never go to the pricing sheet.
+// This address is public, so anyone could send a fake alert: check Stripe before shipping. The secret ALERT_FORM (a new form's address) replaces it.
 const ALERT_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSeply34b01atuyFvJ8dF11faTPbDG7MHyv7YA_ZTS7LsF_zPA/formResponse';
-const alertEmail = body => fetch(ALERT_FORM, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+const alertEmail = (env, body) => fetch(env.ALERT_FORM || ALERT_FORM, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
   body: new URLSearchParams({ 'entry.1090606091': body.slice(0, 3000) }) });
 
 const money = n => (n === null || n === undefined ? 'custom' : '$' + n.toLocaleString('en-US'));
@@ -151,12 +152,26 @@ const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tan
   `Delivery ${o.zone}: ${money(o.delivery)} · Total before tax ${money(o.total)}`, `ZIP ${o.zip} · ${o.email} · ${o.phone || 'no phone'}`,
   o.food_business ? `Food business: ${o.food_business} · Health dept approval: ${o.health_ok || '-'}` : ''].filter(Boolean).join('\n');
 
+// Stops a script from flooding us with fake orders (each one also makes an email and a HubSpot deal).
+// Per sender: IP address in memory only, never stored. Overall: counted from the orders table.
+const WINDOW = 10 * 60e3, PER_SENDER = 5, OVERALL = 40, senders = new Map();
+async function tooMany(db, ip, now) {
+  const recent = (senders.get(ip) || []).filter(t => t > now - WINDOW);
+  if (ip && recent.length >= PER_SENDER) return true;
+  const r = await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE created > ?').bind(now - WINDOW).first();
+  if (r.n >= OVERALL) return true;
+  if (senders.size > 5000) senders.clear();
+  if (ip) senders.set(ip, [...recent, now]);
+  return false;
+}
+
 async function placeOrder(req, env, ctx) {
   const origin = req.headers.get('origin');
   if (origin !== env.SITE) return json({ error: 'origin' }, 403);
   const raw = await req.text();
   if (raw.length > 4000) return json({ error: 'too long' }, 413, origin);
   let m; try { m = JSON.parse(raw); } catch { return json({ error: 'bad request' }, 400, origin); }
+  if (!m || typeof m !== 'object') return json({ error: 'bad request' }, 400, origin);
   if (m.website) return json({ number: 'GOGI-0', status: 'ordered' }, 200, origin);
   const test = m.test === true && !!env.STRIPE_TEST_KEY; // honeypot: bots fill the hidden field
   const name = text(m.name, 100), email = text(m.email, 254), phone = text(m.phone, 30), zip = text(m.zip, 10);
@@ -174,6 +189,7 @@ async function placeOrder(req, env, ctx) {
 
   const db = env.DB; await setUp(db);
   const now = Date.now();
+  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now)) return json({ error: 'We are getting a lot of orders right now. Please email order@gogiandco.com and we will take it from there.' }, 429, origin);
   const row = await db.prepare(`INSERT INTO orders (created, status, choice, qty, unit, goods, delivery, total, zone, zip, name, email, phone, food_business, health_ok, test, terms_version)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(now, status, choice, q.qty, q.unit, q.goods, q.delivery, q.total, q.zone, zip, name, email, phone, food, health, test ? 1 : 0, TERMS_VERSION).first();
   // Real orders count GOGI-1001, GOGI-1002, … over real orders only; test orders are TEST-<row id>.
@@ -193,7 +209,7 @@ async function placeOrder(req, env, ctx) {
       await db.prepare("UPDATE orders SET status = 'ordered', note = ? WHERE number = ?").bind(String(e.message).slice(0, 300), number).run();
     }
   }
-  ctx.waitUntil(alertEmail(`${test ? 'TEST ORDER (not real)' : 'NEW WEBSITE ORDER'}\n${name}\n${summary(o)}`).catch(() => {}));
+  ctx.waitUntil(alertEmail(env, `${test ? 'TEST ORDER (not real)' : 'NEW WEBSITE ORDER'}\n${name}\n${summary(o)}`).catch(() => {}));
   if (!test) ctx.waitUntil(toHubspot(env, o).catch(e => db.prepare('UPDATE orders SET note = trim(coalesce(note, \'\') || \' \' || ?) WHERE number = ?').bind(String(e.message).slice(0, 300), number).run()));
   return json({ number, status, total: q.total, checkout_url: url }, 200, origin);
 }
@@ -219,12 +235,12 @@ async function stripeEvent(req, env, ctx) {
     const shipZip = ship.address && ship.address.postal_code || null;
     await setUp(env.DB);
     const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
-    if (o) {
+    if (o && !o.paid_at) { // Stripe can send the same event twice: the first one sets the 90-day date
       const zipNote = shipZip && shipZip.slice(0, 5) !== String(o.zip).slice(0, 5) ? `Delivery ZIP at checkout ${shipZip} differs from cart ZIP ${o.zip}: check the delivery fee.` : null;
       const paidAt = Date.now();
       await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, ship_zip = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || coalesce(?, '')) WHERE number = ?")
         .bind(paidAt, paidAt + SHIP_DAYS * DAY, s.amount_total, shipZip, s.payment_intent || null, zipNote, number).run();
-      ctx.waitUntil(alertEmail(`${o.test ? 'TEST PAYMENT (not real)' : 'PAID'}: ${number}\n${o.name} · ${o.email}\nPaid ${money(s.amount_total / 100)} incl. tax · ship by ${new Date(paidAt + SHIP_DAYS * DAY).toISOString().slice(0, 10)}${zipNote ? '\n' + zipNote : ''}`).catch(() => {}));
+      ctx.waitUntil(alertEmail(env, `${o.test ? 'TEST PAYMENT (not real)' : 'PAID'}: ${number}\n${o.name} · ${o.email}\nPaid ${money(s.amount_total / 100)} incl. tax · ship by ${new Date(paidAt + SHIP_DAYS * DAY).toISOString().slice(0, 10)}${zipNote ? '\n' + zipNote : ''}`).catch(() => {}));
       if (!o.test) ctx.waitUntil(unshippedAlert(env, o.qty).catch(() => {}));
       if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) ctx.waitUntil(hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
         dealstage: STAGE.paid, dealname: `${number} · ${o.qty} × Home Tandoor · Paid`, amount: String(s.amount_total / 100) } }).catch(() => {}));
@@ -309,6 +325,13 @@ async function list(env) {
   return new Response(JSON.stringify(results, null, 1), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 }
 
+// Everything in the database, for the weekly backup (security/backup.gs). GET /backup with the password in the x-key header only.
+async function backup(env) {
+  await setUp(env.DB);
+  const [orders, notices] = await env.DB.batch([env.DB.prepare('SELECT * FROM orders ORDER BY id'), env.DB.prepare('SELECT * FROM notices ORDER BY id')]);
+  return new Response(JSON.stringify({ made: new Date().toISOString(), orders: orders.results, notices: notices.results }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -319,6 +342,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/duties') return keyOk(req, env) ? duties(env) : new Response('locked', { status: 401 });
     if (req.method === 'POST' && url.pathname === '/update') return keyOk(req, env) ? updateOrder(req, env) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/orders') return keyOk(req, env) ? list(env) : new Response('locked', { status: 401 });
+    if (req.method === 'GET' && url.pathname === '/backup') return keyOk(req, env) && !url.searchParams.has('key') ? backup(env) : new Response('locked', { status: 401 });
     return new Response('Gogi & Co. orders', { status: 404 });
   },
 };
