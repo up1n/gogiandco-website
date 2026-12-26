@@ -336,7 +336,7 @@ async function health(env) {
         one("SELECT 1 FROM requests WHERE created > ? AND created < ? AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask')", ...late),
         one("SELECT 1 FROM orders WHERE paid_at > ? AND paid_at < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid')", ...late),
         one('SELECT 1 FROM orders WHERE created > ? AND created < ? AND test = 0 AND hubspot_deal IS NULL', ...late),
-        one('SELECT 1 FROM requests WHERE created > ? AND created < ? AND test = 0 AND hubspot_contact IS NULL', ...late),
+        one("SELECT 1 FROM requests WHERE created > ? AND created < ? AND test = 0 AND kind != 'stray' AND hubspot_contact IS NULL", ...late), // stray payments are emailed only
         env.DB.prepare("SELECT at FROM mailed WHERE kind = 'backup' AND ref = 'last'"),
       ]);
       const yes = i => r[i].results[0].yes === 1;
