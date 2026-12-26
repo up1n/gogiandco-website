@@ -643,8 +643,8 @@
           <label>Email<input id="c_email" name="email" type="email" required maxlength="254" autocomplete="email"></label>
           <label>Phone<input id="c_phone" name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
         </div>
-        <div class="cart-food" id="c_food" hidden>
-          <label>Is this for a food business?<select id="c_fb"><option value="">Choose one</option><option value="no">No, home use</option><option value="yes">Yes, a food business</option></select></label>
+        <div class="cart-food" id="c_food">
+          <label>Is this for a food business?<select id="c_fb" required><option value="">Choose one</option><option value="no">No, home use</option><option value="yes">Yes, a food business</option></select></label>
           <label id="c_hlab" hidden>Has your health department approved this tandoor oven?<select id="c_ho"><option value="">Choose one</option><option value="yes">Yes</option><option value="not_yet">Not yet</option><option value="not_needed">Not needed</option></select></label>
           <p class="fine">For outdoor charcoal use. Not yet NSF certified or gas listed: licensed food businesses need approval from their health and fire departments first.</p>
         </div>
@@ -687,6 +687,10 @@
       <details><summary>Do you deliver to me?</summary><p>Yes, anywhere in the US, California too, and Canada and other countries by quote. There’s no pickup. Enter your ZIP code in the cart to see your delivery price. Further out, we’ll email you a custom price before you pay.*</p><p><small>*Delivery price and timing are confirmed in your custom quote before you pay.</small></p></details>
       <details><summary>When will it arrive?</summary><p>We aim to ship in about 45 to 50 days, but that’s a target, not a promise, because it comes by sea from India. If it hasn’t shipped within 90 days of payment, you can wait or take a full refund.</p></details>
       <details><summary>What if I change my mind?</summary><p>All sales are final. You can still cancel before your tandoor oven leaves India, but we keep a fee and any costs already paid for your order. The <a href="/preorder-terms.html">pre-order terms</a> have the details.</p></details>
+      <details><summary>How heavy is it, and where do you leave it?</summary><p>About 154 lb in its crate, so plan on two people to move it.* We agree the delivery spot with you beforehand, and someone needs to be there to look it over.</p><p><small>*Approximate. Weight and size can vary a little, because each one is made by hand.</small></p></details>
+      <details><summary>What if it arrives damaged?</summary><p>Email photos to <a href="mailto:order@gogiandco.com">order@gogiandco.com</a> within 48 hours of delivery, and don’t light it. We’ll send a part, repair it, replace it or refund it, at our choice. See our <a href="/terms.html">terms</a>.</p></details>
+      <details><summary>Is there a warranty?</summary><p>No. Our tandoor ovens are sold as is, with no warranty, as far as the law allows. Hairline cracks in the clay and color changes in the steel are normal with heat. Some states give buyers rights we can’t limit, and you keep those.</p></details>
+      <details><summary>Which charcoal should I use, and can it stay out in the rain?</summary><p>Use lump charcoal and a chimney starter, and never lighter fluid. Keep the clay dry: once the oven is completely cold, cover it. Wet clay can crack when it heats.</p></details>
       <details><summary>Can I use it in my restaurant or catering business?</summary><p>Our tandoor ovens aren’t NSF certified or gas listed yet. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. <a href="#wholesale">See wholesale</a>.</p></details>
     </div>
   </div></section>
@@ -825,10 +829,10 @@
       else { del=ZONES[z].fee; $('c_zone').textContent='('+ZONES[z].name+')'; $('c_delfee').textContent=money(del); }
       var feT=(z===-1&&q===1&&!byQuote&&(!reg||reg==='dallas'))?freightEst(zipIn.value):null;
       $('c_total').textContent=feT?'about '+money(goods+feT.usd)+'*':(byQuote||del===null)?(z===null&&!byQuote?'–':'By quote'):money(goods+del);
+      var fbYes=$('c_fb').value==='yes'; if(fbYes) review=true; // a food business: we check approvals before payment
       var mode=(byQuote||z===-1)?'quote':review?'review':PAY_OPEN?'pay':'order';
       btn.textContent=mode==='quote'?(byQuote?'Get my quote':'Get my delivery price'):mode==='review'?'Send my order':mode==='pay'?(del===null?'Pay now':'Pay now · '+money(goods+del)):'Place my order';
-      $('c_food').hidden=!review; $('c_fb').required=review;
-      var fbYes=review && $('c_fb').value==='yes'; $('c_hlab').hidden=!fbYes; $('c_ho').required=fbYes;
+      $('c_hlab').hidden=!fbYes; $('c_ho').required=fbYes;
       state={q:q,mode:mode};
     }
     if(TEST){ var tb=document.createElement('p'); tb.className='fine test-banner'; tb.style.cssText='background:#b00020;color:#fff;padding:8px 10px;border-radius:4px;font-weight:600'; tb.textContent='TEST MODE: Stripe test card only (4242 4242 4242 4242, any future date, any CVC). No real money. This order is not counted.'; form.insertBefore(tb, form.firstChild); }
