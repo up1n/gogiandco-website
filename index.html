@@ -35,7 +35,7 @@
     --display:Gloock,Georgia,serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-  html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+  html{overflow-x:clip;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
   body{background:var(--deep);color:var(--cream);font:16px/1.6 Hind,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
   img{display:block;max-width:100%;height:auto}
   a{color:inherit;text-underline-offset:3px}
@@ -324,7 +324,7 @@
   .cart-total.grand{border-top:1px solid #dccfae;margin-top:8px;padding-top:12px;font-weight:600}
   .cart .qty{align-items:flex-end;margin-top:12px;font-size:14px}
   .qty input{width:56px;padding:6px;text-align:center;appearance:textfield}.qty input::-webkit-inner-spin-button{display:none}
-  .cart .cart-zip{margin-top:16px}
+  .cart .cart-zip{margin-top:16px}.cart .cart-zip select{padding-left:8px}
   .stepper{display:flex;gap:4px}.cart .stepper button{width:44px;min-height:46px;padding:0;background:#f1e6c8;font-size:22px}
   .cart-tax{font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:6px}
   .cart-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 16px}
@@ -332,6 +332,10 @@
   .qf .agree{flex-direction:row}.agree input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--em)}
   .cart button{width:100%;min-height:50px;font-size:17px}
   .fine,.asterisk{font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:14px}
+  /* long jumps inside the page fade through black (motion.js), so the fire film never races past */
+  .veil{position:fixed;inset:0;z-index:40;background:#0b0805;opacity:0;pointer-events:none;transition:opacity .35s}.veil.on{opacity:1}
+  .move .join.paid .thanks,.move .join.paid .addone{animation:settle 1.4s .3s cubic-bezier(.2,.7,.2,1) both}.move .join.paid .addone{animation-delay:1.1s}
+  @keyframes settle{from{opacity:0;transform:translateY(18px)}}
   .thanks{display:none;font:400 23px/1.25 var(--display);color:var(--gold-light)}
   .join.paid .wrap:first-child{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
   .join.paid .wrap:first-child>div:first-child,.join.paid .tease{display:none}
@@ -400,7 +404,7 @@
   @media (max-width:560px){
     .cart-item{grid-template-columns:84px minmax(0,1fr);gap:14px}
     .cart-item img{width:84px;height:100px}
-    .ci-price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}
+    .ci-price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}.ci-price .per{margin:0 auto 0 8px}
     .cart-details,.qf,.six{grid-template-columns:minmax(0,1fr)}
     .fmatch{grid-template-columns:minmax(0,1fr)}.fmatch .cta{width:100%}
     .fopt{padding-inline:12px;font-size:16px}
@@ -409,7 +413,7 @@
   .chatbox{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:270px}
   .chatbox .chatbtn{order:2;min-height:44px;padding:8px 20px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   .chatnote{order:1;font-size:14px;line-height:1.45;color:var(--cream);background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:4px}
-  html:not(.move){scroll-behavior:auto}html:not(.move) *{transition:none!important;animation:none!important}
+  html:not(.move) *{transition:none!important;animation:none!important}
 </style>
 </head>
 <body>

@@ -148,6 +148,21 @@
     addEventListener('scroll',wake,{passive:true}); addEventListener('resize',function(){ if(moving()) wake(); }); document.addEventListener('visibilitychange',wake); onMove.push(reset); reset();
   })();
 
+  // Links inside the page: a short hop glides; a long one (or one past the fire film) fades out, jumps and fades in.
+  (function(){
+    var veil=document.createElement('span'), busy=false; veil.className='veil'; veil.setAttribute('aria-hidden','true'); document.body.appendChild(veil);
+    function jump(hash,to){ if(location.hash===hash) to.scrollIntoView(); else location.hash=hash; }
+    document.addEventListener('click',function(e){
+      var a=e.target.closest&&e.target.closest('a[href^="#"]'), hash=a&&a.getAttribute('href'), to=hash&&hash.length>1&&document.getElementById(hash.slice(1));
+      if(!to || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !moving()) return;
+      e.preventDefault(); if(busy) return;
+      var film=$('.film').getBoundingClientRect(), y=to.getBoundingClientRect().top, past=film.bottom>0 && film.top<innerHeight || (film.top>0)!==(film.top>y);
+      if(!past && Math.abs(y)<innerHeight*1.5){ history.pushState(null,'',hash); to.scrollIntoView({behavior:'smooth'}); return; }
+      busy=true; veil.classList.add('on');
+      setTimeout(function(){ jump(hash,to); setTimeout(function(){ veil.classList.remove('on'); busy=false; },120); },360);
+    });
+  })();
+
   // Pause or play all movement.
   var mb=$('.movebtn');
   function label(){ mb.textContent=moving()?'Pause':'Play the fire'; }
