@@ -223,11 +223,11 @@ async function addOne(req, env, ctx) {
     const now = Date.now();
     if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'orders', test ? 1 : 0)) return no('Please try again in a few minutes, or email order@gogiandco.com.');
     const row = await db.prepare(`INSERT INTO orders (created, status, choice, qty, unit, goods, delivery, total, zone, zip, name, email, phone, food_business, health_ok, test, terms_version, note)
-      VALUES (?, 'checkout', ?, 1, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(now, o.choice, unit, unit, unit, `delivered with ${parent}`, o.zip, o.name, o.email, o.phone,
+      VALUES (?, 'checkout', ?, 1, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(now, o.choice, unit, unit, unit, `together with ${parent}`, o.zip, o.name, o.email, o.phone,
       o.food_business, o.health_ok, o.test, TERMS_VERSION, `Second tandoor oven added to ${parent} (2-oven price, delivered together).`).first();
     number = await numberOrder(db, row.id, test);
     await db.prepare('INSERT OR IGNORE INTO addons (parent, number, made) VALUES (?, ?, ?)').bind(parent, number, now).run();
-    add = { number, status: 'checkout', qty: 1, unit, goods: unit, delivery: 0, total: unit, zone: `delivered with ${parent}`, zip: o.zip, name: o.name, email: o.email, phone: o.phone,
+    add = { number, status: 'checkout', qty: 1, unit, goods: unit, delivery: 0, total: unit, zone: `together with ${parent}`, zip: o.zip, name: o.name, email: o.email, phone: o.phone,
       food_business: o.food_business, health_ok: o.health_ok, test };
     if (!test) ctx.waitUntil(toHubspot(env, add).catch(() => {}));
   }
