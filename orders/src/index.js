@@ -177,21 +177,21 @@ async function placeOrder(req, env, ctx) {
   return json({ number, status, total: q.total, checkout_url: url }, 200, origin);
 }
 
-// Real orders are GOGI-808, GOGI-809, … (Upvan, 26 Dec 2026: start from an auspicious 800-something number), counted over
-// real orders placed after the switch (row id NUMBERS_FROM_ID on); older ones kept their GOGI-10xx numbers. Test orders are TEST-<row id>.
+// Real orders are plain numbers 808, 809, … (Upvan, 26 Dec 2026: start from an auspicious 800-something number, no "GOGI" in front),
+// counted over real orders placed after the switch (row id NUMBERS_FROM_ID on); older ones kept their GOGI-10xx numbers. Test orders are TEST-<row id>.
 const FIRST_NUMBER = 808, NUMBERS_FROM_ID = 21;
 async function numberOrder(db, id, test) {
-  let number = test ? 'TEST-' + id : 'GOGI-' + (FIRST_NUMBER - 1 + (await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE test = 0 AND id >= ? AND id <= ?').bind(NUMBERS_FROM_ID, id).first()).n);
+  let number = test ? 'TEST-' + id : String(FIRST_NUMBER - 1 + (await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE test = 0 AND id >= ? AND id <= ?').bind(NUMBERS_FROM_ID, id).first()).n);
   // never two orders with one number (e.g. if an old GOGI-10xx is ever reached): fall back to a number from the row id
   const taken = await db.prepare('SELECT 1 FROM orders WHERE number = ? AND id != ?').bind(number, id).first();
-  if (taken) number = 'GOGI-9' + String(id).padStart(4, '0');
+  if (taken) number = '9' + String(id).padStart(5, '0');
   await db.prepare('UPDATE orders SET number = ? WHERE id = ?').bind(number, id).run();
   return number;
 }
 
 // "Add one more" (thank-you page after paying for ONE tandoor oven): the second one costs what makes both $749 each
 // (TIERS price for 2), delivered with the first, so no second delivery fee. Proof = the paid Stripe checkout session for that order.
-// POST /addon {"number":"GOGI-808","cs":"cs_live_…"} -> {"checkout_url":…}
+// POST /addon {"number":"808","cs":"cs_live_…"} -> {"checkout_url":…}
 async function addOne(req, env, ctx) {
   const origin = req.headers.get('origin');
   if (origin !== env.SITE) return json({ error: 'origin' }, 403);
@@ -199,7 +199,7 @@ async function addOne(req, env, ctx) {
   if (raw.length > 1000) return json({ error: 'too long' }, 413, origin);
   let m; try { m = JSON.parse(raw); } catch { m = null; }
   if (!m || typeof m !== 'object') m = {};
-  const parent = typeof m.number === 'string' && /^(GOGI|TEST)-\d{1,6}$/.test(m.number) ? m.number : null;
+  const parent = typeof m.number === 'string' && /^(GOGI-|TEST-)?\d{1,6}$/.test(m.number) ? m.number : null;
   const cs = typeof m.cs === 'string' && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(m.cs) ? m.cs : null;
   const no = msg => json({ error: msg || 'This offer is not available for this order. Please email order@gogiandco.com and we will help.' }, 400, origin);
   if (!parent || !cs) return no();
@@ -326,7 +326,7 @@ async function payLink(req, url, env) {
   if (req.method === 'POST') { const f = await req.formData().catch(() => null); number = f && f.get('o'); t = f && f.get('t'); }
   number = String(number || '').slice(0, 20); t = String(t || '').slice(0, 64);
   await setUp(env.DB);
-  const link = /^(GOGI|TEST)-\d+$/.test(number) && t.length === 36 ? await env.DB.prepare('SELECT * FROM paylinks WHERE number = ?').bind(number).first() : null;
+  const link = /^(GOGI-|TEST-)?\d{1,7}$/.test(number) && t.length === 36 ? await env.DB.prepare('SELECT * FROM paylinks WHERE number = ?').bind(number).first() : null;
   if (!link || !same(t, link.token)) return payPage('This payment link is not valid. Please email us and we will send a new one.', 404);
   const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
   if (!o) return payPage('We could not find this order. Please email us.', 404);
