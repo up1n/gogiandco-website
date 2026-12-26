@@ -243,15 +243,22 @@ async function stripeEvent(req, env, ctx) {
     // Paying less than the order total (or not in dollars) never marks it paid. More is normal: tax is added at checkout.
     // A custom-quote order has no total, so it always waits for a person to check the amount.
     const short = o && (s.currency !== 'usd' || o.total === null || o.total === undefined || !(s.amount_total >= Math.round(o.total * 100)));
-    if (o && !o.paid_at && short) {
-      const why = `Stripe payment ${s.currency === 'usd' ? money((s.amount_total || 0) / 100) : `${s.amount_total} ${String(s.currency).toUpperCase()}`} vs order total ${money(o.total)}: NOT marked paid, do not ship until checked.`;
+    const usd = s.currency === 'usd';
+    const got = usd ? money((s.amount_total || 0) / 100) : `${s.amount_total} ${String(s.currency || 'no currency').toUpperCase()}`;
+    if (o && !o.paid_at && short && o.status !== 'short') {
+      // paid_total only for dollars, so the email never shows foreign money as dollars
       await env.DB.prepare("UPDATE orders SET status = 'short', paid_total = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND status != 'short'")
-        .bind(s.amount_total || 0, s.payment_intent || null, why, number).run();
-    } else if (o && !o.paid_at) { // Stripe can send the same event twice: the first one sets the 90-day date
+        .bind(usd ? (s.amount_total || 0) : null, s.payment_intent || null, `Stripe payment ${got} vs order total ${money(o.total)}: NOT marked paid, do not ship until checked.`, number).run();
+    } else if (o && !o.paid_at && short && s.payment_intent && s.payment_intent !== o.payment_intent) {
+      // a second part-payment: not added up automatically, so leave a note to check Stripe
+      await env.DB.prepare("UPDATE orders SET note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND instr(coalesce(note, ''), ?) = 0")
+        .bind(`Another payment ${got} (${s.payment_intent}): check Stripe and mark paid by hand if the total is covered.`, number, s.payment_intent).run();
+    } else if (o && !o.paid_at && !short) { // Stripe can send the same event twice: the first one sets the 90-day date
+      const fullNote = o.status === 'short' ? 'Later paid in full: the earlier short-payment warning no longer applies.' : null;
       const zipNote = shipZip && shipZip.slice(0, 5) !== String(o.zip).slice(0, 5) ? `Delivery ZIP at checkout ${shipZip} differs from cart ZIP ${o.zip}: check the delivery fee.` : null;
       const paidAt = Date.now();
       await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, ship_zip = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || coalesce(?, '')) WHERE number = ?")
-        .bind(paidAt, paidAt + SHIP_DAYS * DAY, s.amount_total, shipZip, s.payment_intent || null, zipNote, number).run();
+        .bind(paidAt, paidAt + SHIP_DAYS * DAY, s.amount_total, shipZip, s.payment_intent || null, [fullNote, zipNote].filter(Boolean).join(' ') || null, number).run();
       if (!o.test) ctx.waitUntil(unshippedAlert(env, o.qty).catch(() => {}));
       if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) ctx.waitUntil(hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
         dealstage: STAGE.paid, dealname: `${number} · ${o.qty} × Home Tandoor · Paid`, amount: String(s.amount_total / 100) } }).catch(() => {}));
@@ -324,7 +331,7 @@ async function stats(env) {
   await setUp(env.DB);
   const { results } = await env.DB.prepare(`SELECT date(created / 1000, 'unixepoch', '-5 hours') AS day, status, COUNT(*) AS orders, SUM(qty) AS units, SUM(coalesce(paid_total, 0)) / 100 AS paid_dollars
     FROM orders WHERE test = 0 GROUP BY day, status ORDER BY day`).all();
-  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+), quote, paid.', rows: results }, 200);
+  return json({ untouched_total_cents: await untouched(env), note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+), quote, paid, short (payment too small or not in dollars: NOT a sale until checked).', rows: results }, 200);
 }
 
 async function list(env) {
@@ -455,9 +462,9 @@ async function feed(env) {
       body: [`${o.number} · PAID ${money(o.paid_total / 100)} incl. tax and delivery`, `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone || 'not given'}`,
         `${o.qty} × Home Tandoor · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
     ...shorts.map(o => ({ kind: 'short', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
-      subject: `${t(o)}PAID TOO LITTLE ${o.number}: got ${money(o.paid_total / 100)} of ${money(o.total)}, DON'T SHIP`,
-      body: [`${o.number} · ${LABEL.short}`, `Stripe paid: ${money(o.paid_total / 100)} · order total before tax: ${money(o.total)}`, `Name: ${o.name}`, `Email: ${o.email}`,
-        `Phone: ${o.phone || 'not given'}`, `${o.qty} × Home Tandoor · ZIP ${o.zip}`, 'Check the payment in Stripe, then refund it or collect the rest.', o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+      subject: o.paid_total === null || o.total === null ? `${t(o)}CHECK PAYMENT ${o.number}: ${o.name}, DON'T SHIP yet` : `${t(o)}PAID TOO LITTLE ${o.number}: got ${money(o.paid_total / 100)} of ${money(o.total)}, DON'T SHIP`,
+      body: [`${o.number} · ${LABEL.short}`, `Stripe paid: ${o.paid_total === null ? 'not in US dollars, see note' : money(o.paid_total / 100)} · order total before tax: ${money(o.total)}`, `Name: ${o.name}`, `Email: ${o.email}`,
+        `Phone: ${o.phone || 'not given'}`, `${o.qty} × Home Tandoor · ZIP ${o.zip}`, 'Check the payment in Stripe, then refund it, or collect the rest and mark the order paid by hand once it arrives.', o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
     ...asks.map(r => ({ kind: 'ask', ref: r.ref, reply_to: r.email, hubspot: r.hubspot_deal ? deal(r.hubspot_deal) : r.hubspot_contact ? `${HS}/0-1/${r.hubspot_contact}` : null,
       subject: `${t(r)}${KIND[r.kind]} from ${r.name}${r.qty ? `, ${r.qty} × ${r.product || 'tandoor'}` : ''} (${r.ref})`,
       body: askLines(r) + (r.note ? `\nNote: ${r.note}` : '') })),
