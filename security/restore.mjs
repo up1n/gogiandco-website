@@ -9,7 +9,7 @@ const data = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const sql = v => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : "'" + String(v).replaceAll("'", "''") + "'");
 const col = c => { if (!/^[a-z_]+$/.test(c)) throw new Error('odd column name: ' + c); return c; };
 const out = schema.map(s => s + ';');
-for (const table of ['orders', 'notices']) for (const row of data[table]) {
+for (const table of ['orders', 'notices', 'requests', 'mailed']) for (const row of data[table] || []) {
   const cols = Object.keys(row).map(col);
   out.push(`INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(c => sql(row[c])).join(', ')});`);
 }

@@ -1,6 +1,6 @@
 // Website orders for gogiandco.com: the cart posts here, the order gets a number and is saved in D1 (private),
 // paying orders go to Stripe Checkout, and each order is copied to HubSpot as a deal with a task for Upvan.
-// Secrets (set in Cloudflare by the owner, never committed): STRIPE_KEY, STRIPE_WEBHOOK_SECRET, HUBSPOT_TOKEN, DASH_KEY,
+// Secrets (set in Cloudflare by the owner, never committed): STRIPE_KEY, STRIPE_WEBHOOK_SECRET, HUBSPOT_TOKEN, DASH_KEY, MAIL_KEY (mailer, /feed only),
 // and for test orders STRIPE_TEST_KEY, STRIPE_TEST_WEBHOOK_SECRET (Stripe test mode: no real money).
 // Test orders (cart opened with ?test=1) are numbered TEST-…, use Stripe test mode, skip HubSpot and are left out of /stats.
 // Variables: SITE, PAY_LIVE ("true" only after Upvan switches payments on), PAY_OPENS_AT (ISO time).
@@ -20,6 +20,14 @@ const SCHEMA = [
     terms_version TEXT, test INTEGER NOT NULL DEFAULT 0, hubspot_deal TEXT, note TEXT)`,
   'CREATE INDEX IF NOT EXISTS orders_created ON orders (created)',
   `CREATE TABLE IF NOT EXISTS notices (id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT NOT NULL, type TEXT NOT NULL, drafted_at INTEGER, sent_at INTEGER, buyer_reply TEXT)`,
+  // Questions, price requests, wholesale requests and tandoor-finder answers from the website form (not orders).
+  `CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT UNIQUE, created INTEGER NOT NULL, kind TEXT NOT NULL,
+    product TEXT, qty INTEGER, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, zip TEXT, country TEXT, business TEXT, what_they_do TEXT,
+    where_used TEXT, health_ok TEXT, heard TEXT, optin INTEGER NOT NULL DEFAULT 0, message TEXT, test INTEGER NOT NULL DEFAULT 0,
+    hubspot_contact TEXT, hubspot_deal TEXT, note TEXT)`,
+  'CREATE INDEX IF NOT EXISTS requests_created ON requests (created)',
+  // Which alert emails the mailer (Apps Script at order@gogiandco.com, orders/mailer.gs) has sent: kind new | paid | ask.
+  'CREATE TABLE IF NOT EXISTS mailed (kind TEXT NOT NULL, ref TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (kind, ref))',
 ];
 let ready;
 const setUp = db => (ready ??= db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
@@ -30,6 +38,8 @@ const paymentsOpen = (env, test) => test ? !!env.STRIPE_TEST_KEY : env.PAY_LIVE 
 const DAY = 864e5, SHIP_DAYS = 90, TERMS_VERSION = 'preorder-terms 25 Dec 2026';
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const same = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+// The mailer has its own password (MAIL_KEY), so it can read only /feed, never /orders or /backup.
+const mailKeyOk = (req, env) => { const k = req.headers.get('x-key') || ''; return !new URL(req.url).searchParams.has('key') && !!env.MAIL_KEY && env.MAIL_KEY.length >= 12 && same(k, env.MAIL_KEY); };
 const keyOk = (req, env) => { const k = new URL(req.url).searchParams.get('key') || req.headers.get('x-key') || ''; return !!env.DASH_KEY && env.DASH_KEY.length >= 12 && same(k, env.DASH_KEY); };
 
 async function stripe(env, path, form, test) {
@@ -102,13 +112,13 @@ const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tan
 // Stops a script from flooding us with fake orders (each one also makes an email and a HubSpot deal).
 // Per sender: IP address in memory only, never stored. Overall: counted from the orders table.
 const WINDOW = 10 * 60e3, PER_SENDER = 5, OVERALL = 40, senders = new Map();
-async function tooMany(db, ip, now) {
-  const recent = (senders.get(ip) || []).filter(t => t > now - WINDOW);
+async function tooMany(db, ip, now, table = 'orders') {
+  const recent = (senders.get(table + ip) || []).filter(t => t > now - WINDOW);
   if (ip && recent.length >= PER_SENDER) return true;
-  const r = await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE created > ?').bind(now - WINDOW).first();
+  const r = await db.prepare(`SELECT COUNT(*) AS n FROM ${table === 'requests' ? 'requests' : 'orders'} WHERE created > ?`).bind(now - WINDOW).first();
   if (r.n >= OVERALL) return true;
   if (senders.size > 5000) senders.clear();
-  if (ip) senders.set(ip, [...recent, now]);
+  if (ip) senders.set(table + ip, [...recent, now]);
   return false;
 }
 
@@ -275,8 +285,130 @@ async function list(env) {
 // Everything in the database, for the weekly backup (security/backup.gs). GET /backup with the password in the x-key header only.
 async function backup(env) {
   await setUp(env.DB);
-  const [orders, notices] = await env.DB.batch([env.DB.prepare('SELECT * FROM orders ORDER BY id'), env.DB.prepare('SELECT * FROM notices ORDER BY id')]);
-  return new Response(JSON.stringify({ made: new Date().toISOString(), orders: orders.results, notices: notices.results }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  const [orders, notices, requests, mailed] = await env.DB.batch(['orders', 'notices', 'requests', 'mailed'].map(t => env.DB.prepare(`SELECT * FROM ${t} ORDER BY ${t === 'mailed' ? 'at' : 'id'}`)));
+  return new Response(JSON.stringify({ made: new Date().toISOString(), orders: orders.results, notices: notices.results, requests: requests.results, mailed: mailed.results }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+}
+
+
+// ---- Website form: questions, price requests, wholesale (6+) and tandoor-finder answers ----
+// POST /ask from gogiandco.com. Saved in D1 (table requests), copied to HubSpot straight away (contact, a deal unless it is
+// only a question, and a same-day task with every detail), and emailed to order@gogiandco.com by the mailer.
+// Test requests (page opened with ?test=1) are TEST-ASK-…, skip HubSpot and are left out of counts.
+const PRODUCT = { 'Home round tandoor': 'home_round', 'Commercial square tandoor': 'commercial_square', 'Copper tandoor': 'copper', 'Clay pot / liner': 'clay_liner' };
+const KIND = { question: 'Question', quote: 'Price request', wholesale: 'Wholesale request (6+)', finder: 'Tandoor finder' };
+const band = q => (q >= 30 ? '30_plus' : q >= 20 ? '20_29' : q >= 10 ? '10_19' : q >= 8 ? '8_9' : q >= 6 ? '6_7' : '');
+const COOK = { 'Outdoors on charcoal': 'outdoors_charcoal', 'Indoors': 'indoors', 'I’m reselling them': 'reselling', "I'm reselling them": 'reselling' };
+const HEALTH = { 'Yes': 'yes', 'Not yet': 'not_yet', 'Doesn’t apply to me': 'not_applicable', "Doesn't apply to me": 'not_applicable' };
+const COUNTRY = { 'United States': 'US', 'Canada': 'CA', 'Mexico': 'MX' };
+
+const askLines = r => [`${r.ref} · ${KIND[r.kind]}${r.test ? ' · TEST (not real)' : ''}`, r.created ? `Sent: ${et(r.created)}` : '',
+  `Name: ${r.name}`, `Email: ${r.email}`, `Phone: ${r.phone || 'not given'}`, `ZIP or postal code: ${r.zip || 'not given'}${r.country ? ' · ' + r.country : ''}`,
+  r.product ? `About: ${r.product}` : '', r.qty ? `How many: ${r.qty}` : '', r.business ? `Business: ${r.business}` : '',
+  r.what_they_do ? `What they do: ${r.what_they_do}` : '', r.where_used ? `Where used: ${r.where_used}` : '', r.health_ok ? `Health department approval: ${r.health_ok}` : '',
+  r.heard ? `Found us through: ${r.heard}` : '', r.kind === 'finder' ? `News and offers by email: ${r.optin ? 'YES (they ticked the box)' : 'no'}` : '',
+  r.message ? `Message: ${r.message}` : ''].filter(Boolean).join('\n');
+
+async function askToHubspot(env, r) {
+  if (!env.HUBSPOT_TOKEN) return;
+  const [first, ...rest] = r.name.split(' ');
+  const props = { email: r.email, firstname: first, lastname: rest.join(' '), gogi_lead_source: 'website_form',
+    gogi_lead_form: r.kind === 'wholesale' ? 'wholesale_form' : r.kind === 'finder' ? 'tandoor_finder' : 'pricing_form' };
+  if (r.phone) props.phone = r.phone;
+  if (r.zip) props.zip = r.zip;
+  if (COUNTRY[r.country]) props.sales_country = COUNTRY[r.country];
+  if (PRODUCT[r.product]) props.product_interest = PRODUCT[r.product];
+  if (r.kind === 'wholesale') {
+    if (band(r.qty)) props.gogi_quantity_band = band(r.qty);
+    if (COOK[r.where_used]) props.gogi_cook_location = COOK[r.where_used];
+    if (HEALTH[r.health_ok]) props.gogi_health_approval = HEALTH[r.health_ok];
+  }
+  if (r.kind === 'finder') { props.gogi_finder_answers = (r.message || '').slice(0, 1000); if (r.optin) { props.gogi_email_optin = 'yes'; props.gogi_email_optin_date = new Date().toISOString().slice(0, 10); } }
+  const c = await hubspot(env, '/crm/v3/objects/contacts/batch/upsert', 'POST', { inputs: [{ idProperty: 'email', id: r.email, properties: props }] });
+  const contactId = c.results[0].id, assoc = [];
+  await env.DB.prepare('UPDATE requests SET hubspot_contact = ? WHERE ref = ?').bind(contactId, r.ref).run();
+  // Questions and wholesale buyers who would cook indoors get a contact and a task, no deal (indoors = certified-model interest list).
+  if (r.kind !== 'question' && !(r.kind === 'wholesale' && COOK[r.where_used] === 'indoors')) {
+    const what = r.kind === 'wholesale' ? `Wholesale ${r.qty}+ × ${r.product || 'tandoor'}` : r.kind === 'finder' ? 'Tandoor finder' : `${r.qty || 1} × ${r.product || 'tandoor'}`;
+    const deal = await hubspot(env, '/crm/v3/objects/deals', 'POST', {
+      properties: { dealname: `${r.ref} · ${what} · ${r.name}`, pipeline: 'default', dealstage: 'appointmentscheduled', hubspot_owner_id: HUBSPOT_OWNER,
+        gogi_order_number: r.ref, gogi_selling_entity: 'gogi_llc', ...(r.qty ? { gogi_units: String(r.qty) } : {}), ...(r.zip ? { gogi_delivery_zip: r.zip } : {}) },
+      associations: [{ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }] }],
+    });
+    await env.DB.prepare('UPDATE requests SET hubspot_deal = ? WHERE ref = ?').bind(deal.id, r.ref).run();
+    assoc.push({ to: { id: deal.id }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 216 }] });
+  }
+  assoc.push({ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 204 }] });
+  await hubspot(env, '/crm/v3/objects/tasks', 'POST', {
+    properties: { hs_timestamp: new Date().toISOString(), hs_task_subject: `Reply: ${KIND[r.kind]} from ${r.name} (${r.ref})`, hs_task_body: askLines(r),
+      hs_task_status: 'NOT_STARTED', hs_task_priority: 'HIGH', hs_task_type: 'EMAIL', hubspot_owner_id: HUBSPOT_OWNER },
+    associations: assoc,
+  });
+}
+
+async function placeAsk(req, env, ctx) {
+  const origin = req.headers.get('origin');
+  if (origin !== env.SITE) return json({ error: 'origin' }, 403);
+  const raw = await req.text();
+  if (raw.length > 6000) return json({ error: 'too long' }, 413, origin);
+  let m; try { m = JSON.parse(raw); } catch { return json({ error: 'bad request' }, 400, origin); }
+  if (!m || typeof m !== 'object') return json({ error: 'bad request' }, 400, origin);
+  if (m.website) return json({ ref: 'ASK-0' }, 200, origin); // honeypot
+  const name = text(m.name, 100), email = text(m.email, 254);
+  if (!name || !email || !EMAIL.test(email)) return json({ error: 'Please give your name and a valid email.' }, 400, origin);
+  const message = text(m.message, 3000), product = text(m.product, 60);
+  const kind = KIND[m.form] ? m.form : /^TANDOOR FINDER/.test(message || '') ? 'finder' : /^WHOLESALE/.test(message || '') ? 'wholesale' : product === 'Just a question' ? 'question' : 'quote';
+  const qty = Number.isInteger(+m.qty) && +m.qty > 0 && +m.qty < 100000 && kind !== 'question' ? +m.qty : null;
+  const test = m.test === true ? 1 : 0;
+  const db = env.DB; await setUp(db);
+  const now = Date.now();
+  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'requests')) return json({ error: 'We are getting a lot of messages right now. Please email order@gogiandco.com.' }, 429, origin);
+  const r = { created: now, kind, product: kind === 'question' ? null : product, qty, name, email, phone: text(m.phone, 30), zip: text(m.zip, 10), country: text(m.country, 40),
+    business: text(m.business, 120), what_they_do: kind === 'wholesale' ? text(m.what_they_do, 60) : null, where_used: kind === 'wholesale' ? text(m.where_used, 60) : null,
+    health_ok: kind === 'wholesale' ? text(m.health_ok, 60) : null, heard: text(m.heard, 60), optin: m.optin === true ? 1 : 0, message, test };
+  if (r.business === 'QUESTION (website)') r.business = null;
+  const row = await db.prepare(`INSERT INTO requests (created, kind, product, qty, name, email, phone, zip, country, business, what_they_do, where_used, health_ok, heard, optin, message, test)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(r.created, r.kind, r.product, r.qty, r.name, r.email, r.phone, r.zip, r.country, r.business,
+    r.what_they_do, r.where_used, r.health_ok, r.heard, r.optin, r.message, r.test).first();
+  r.ref = test ? `TEST-ASK-${row.id}` : `ASK-${1000 + row.id}`;
+  await db.prepare('UPDATE requests SET ref = ? WHERE id = ?').bind(r.ref, row.id).run();
+  if (!test) ctx.waitUntil(askToHubspot(env, r).catch(e => db.prepare("UPDATE requests SET note = trim(coalesce(note, '') || ' ' || ?) WHERE ref = ?").bind(String(e.message).slice(0, 300), r.ref).run()));
+  return json({ ref: r.ref }, 200, origin);
+}
+
+// ---- One complete email per order, payment and request ----
+// The mailer (Apps Script in order@gogiandco.com, orders/mailer.gs) asks every minute: GET /feed (password in x-key),
+// sends one email per item, then POST /feed with {"done":[{"kind":"new","ref":"GOGI-1001"},…]}. Nothing is public:
+// the alerts come from the database itself, so nobody can fake one.
+const HS = 'https://app-na2.hubspot.com/contacts/248437447/record';
+const et = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET';
+async function feed(env) {
+  await setUp(env.DB);
+  const since = Date.now() - 7 * DAY;
+  const { results: neworders } = await env.DB.prepare(`SELECT * FROM orders WHERE created > ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new') ORDER BY id LIMIT 20`).bind(since).all();
+  const { results: paid } = await env.DB.prepare(`SELECT * FROM orders WHERE paid_at > ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid') ORDER BY paid_at LIMIT 20`).bind(since).all();
+  const { results: asks } = await env.DB.prepare(`SELECT * FROM requests WHERE created > ? AND ref IS NOT NULL AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask') ORDER BY id LIMIT 20`).bind(since).all();
+  const t = o => (o.test ? 'TEST (not real): ' : '');
+  const deal = id => (id ? `${HS}/0-3/${id}` : null);
+  const items = [
+    ...neworders.map(o => ({ kind: 'new', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
+      subject: `${t(o)}New order ${o.number}: ${o.name}, ${o.qty} tandoor${o.qty > 1 ? 's' : ''}, ${money(o.total)}`,
+      body: [summary(o), `Name: ${o.name}`, `Placed: ${et(o.created)}`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+    ...paid.map(o => ({ kind: 'paid', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
+      subject: `${t(o)}PAID ${o.number}: ${o.name}, ${money(o.paid_total / 100)}`,
+      body: [`${o.number} · PAID ${money(o.paid_total / 100)} incl. tax and delivery`, `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone || 'not given'}`,
+        `${o.qty} × Home Tandoor · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+    ...asks.map(r => ({ kind: 'ask', ref: r.ref, reply_to: r.email, hubspot: r.hubspot_deal ? deal(r.hubspot_deal) : r.hubspot_contact ? `${HS}/0-1/${r.hubspot_contact}` : null,
+      subject: `${t(r)}${KIND[r.kind]} from ${r.name}${r.qty ? `, ${r.qty} × ${r.product || 'tandoor'}` : ''} (${r.ref})`,
+      body: askLines(r) + (r.note ? `\nNote: ${r.note}` : '') })),
+  ];
+  return json({ items }, 200);
+}
+async function feedDone(req, env) {
+  let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
+  const done = Array.isArray(m && m.done) ? m.done.filter(d => d && ['new', 'paid', 'ask'].includes(d.kind) && typeof d.ref === 'string').slice(0, 100) : [];
+  await setUp(env.DB);
+  if (done.length) await env.DB.batch(done.map(d => env.DB.prepare('INSERT OR IGNORE INTO mailed (kind, ref, at) VALUES (?, ?, ?)').bind(d.kind, d.ref.slice(0, 40), Date.now())));
+  return json({ marked: done.length }, 200);
 }
 
 export default {
@@ -285,6 +417,9 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': env.SITE, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (req.method === 'POST' && url.pathname === '/order') return placeOrder(req, env, ctx);
     if (req.method === 'POST' && url.pathname === '/stripe') return stripeEvent(req, env, ctx);
+    if (req.method === 'POST' && url.pathname === '/ask') return placeAsk(req, env, ctx);
+    if (req.method === 'GET' && url.pathname === '/feed') return mailKeyOk(req, env) ? feed(env) : new Response('locked', { status: 401 });
+    if (req.method === 'POST' && url.pathname === '/feed') return mailKeyOk(req, env) ? feedDone(req, env) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/stats') return keyOk(req, env) ? stats(env) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/duties') return keyOk(req, env) ? duties(env) : new Response('locked', { status: 401 });
     if (req.method === 'POST' && url.pathname === '/update') return keyOk(req, env) ? updateOrder(req, env) : new Response('locked', { status: 401 });

@@ -23,6 +23,9 @@ grep -q 'v=DKIM1' <<<"$(txt google._domainkey.$D)" && ok "DKIM record" || no "DK
 m=$(txt _dmarc.$D); case "$m" in *p=reject*|*p=quarantine*) ok "DMARC blocks fake email from us";; *p=none*) note "DMARC only watches (p=none): fake email from us is not blocked yet";; *) no "DMARC record";; esac
 [ -n "$(dig +short DS $D @1.1.1.1)" ] && ok "DNSSEC on" || note "DNSSEC is off"
 for p in orders stats duties; do is "order system /$p is locked" "$(code $O/$p)" 401; is "order system /$p refuses a wrong password" "$(code "$O/$p?key=wrong-password-check")" 401; done
+is   "order system /backup is locked" "$(code $O/backup)" 401
+is   "order system /feed is locked" "$(code $O/feed)" 401
+is   "order system /feed refuses a password in the address" "$(code "$O/feed?key=wrong-password-check")" 401
 is   "order system /update is locked" "$(code -X POST -d '{}' $O/update)" 401
 is   "orders refused from other websites" "$(code -X POST -H 'origin: https://example.com' -d '{}' $O/order)" 403
 is   "fake payment message refused" "$(code -X POST -d '{}' $O/stripe)" 400
