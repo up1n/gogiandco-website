@@ -45,9 +45,10 @@ export const inOhio = zip => { const p = +String(zip || '').replace(/\D/g, '').s
 const zoneLabel = (reg, est) => est ? `custom, freight est. about $${est.usd} to ${est.state}: confirm price` : (reg || 'custom');
 
 // Everything the order needs: price per tandoor, goods, delivery fee (null = custom quote), total before tax.
-export function quote(qty, zip) {
+export function quote(qty, zip, country = 'US') {
   const q = Math.max(1, Math.min(999, Math.floor(+qty) || 1));
-  const reg = region(zip), mi = reg ? null : miles(zip);
+  // Outside the US: always a custom quote (freight, duties and import rules checked first). Never turned away.
+  const reg = country === 'OTHER' ? 'outside US and Canada: ask which country' : country === 'CA' ? 'canada' : region(zip), mi = reg ? null : miles(zip);
   let zone = null;
   if (!reg && mi !== null && mi !== Infinity && (!OHIO_ONLY || inOhio(zip))) zone = ZONES.findIndex(z => mi <= z.to);
   if (zone === -1) zone = null;
@@ -57,6 +58,6 @@ export function quote(qty, zip) {
   const delivery = zone === null ? null : ZONES[zone].fee;
   return {
     qty: q, unit, goods, delivery, total: goods !== null && delivery !== null ? goods + delivery : null,
-    zone: zone === null ? zoneLabel(reg, q === 1 && reg !== 'canada' ? freightEst(zip) : null) : ZONES[zone].name, flat: zone !== null, byQuote, review: q >= REVIEW_FROM,
+    zone: zone === null ? zoneLabel(reg, q === 1 && (!reg || reg === 'dallas') ? freightEst(zip) : null) : ZONES[zone].name, flat: zone !== null, byQuote, review: q >= REVIEW_FROM,
   };
 }
