@@ -273,12 +273,26 @@ async function stripeEvent(req, env, ctx) {
 }
 
 // Owner updates after payment, for the 90-day rules: shipped, delivered, promised_by, delay notice (with the new date), refund,
-// and a notices log (notice: "week8" | "delay" | …, drafted, sent, buyer_reply). POST /update?key=…
+// and a notices log (notice: "week8" | "delay" | …, drafted, sent, buyer_reply), and paid by hand (paid + paid_total). POST /update?key=…
 // body {"number":"GOGI-1001","shipped":"2027-02-10"} or {"number":…,"delay_notice":"2027-03-01","new_date":"2027-04-15"} or {"number":…,"refunded":"2027-03-02","refund_total":82400}
 const dayMs = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(v + 'T12:00:00Z') : null);
 async function updateOrder(req, env) {
   let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
   await setUp(env.DB);
+  // Money that arrived outside website checkout (Stripe invoice, second part-payment): {"number":…,"paid":"2027-01-05","paid_total":82400}
+  // Starts the 90 days from that date. Refused if the order is already paid or the amount is missing.
+  if (m.paid !== undefined) {
+    if (typeof m.number !== 'string' || !dayMs(m.paid) || !Number.isInteger(m.paid_total) || m.paid_total <= 0) return json({ error: 'paid needs number, paid (YYYY-MM-DD) and paid_total in cents' }, 400);
+    const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(m.number).first();
+    if (!o) return json({ error: 'no such order' }, 404);
+    if (o.paid_at) return json({ error: 'already paid' }, 409);
+    const at = dayMs(m.paid);
+    const r = await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND paid_at IS NULL")
+      .bind(at, at + SHIP_DAYS * DAY, m.paid_total, `Marked paid by hand: ${money(m.paid_total / 100)} received ${m.paid}.`, m.number).run();
+    if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) await hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
+      dealstage: STAGE.paid, dealname: `${m.number} · ${o.qty} × Home Tandoor · Paid`, amount: String(m.paid_total / 100) } }).catch(() => {});
+    return json({ updated: r.meta.changes, ship_by: new Date(at + SHIP_DAYS * DAY).toISOString().slice(0, 10) }, 200);
+  }
   const sets = [], vals = [];
   if (dayMs(m.shipped)) { sets.push('shipped_at = ?'); vals.push(dayMs(m.shipped)); }
   if (dayMs(m.delay_notice)) { sets.push('delay_notice_at = ?'); vals.push(dayMs(m.delay_notice)); }
