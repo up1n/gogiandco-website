@@ -121,7 +121,7 @@
       var side=innerWidth>900?innerWidth*.14:0, z=ease(span(p,.12,.36)), s=Math.exp(z*Math.log(6)), up=ease(span(p,0,.07));
       unit.style.transform='translate3d(calc(-50% + '+(side*(1-z)).toFixed(1)+'px),-50%,0) scale('+s.toFixed(4)+')';
       lidEl.style.transform='translate3d('+(up*44)+'%,'+(-up*96)+'%,0) rotate('+(up*20)+'deg)'; lidEl.style.opacity=1-span(up,.55,1);
-      glow.style.opacity=span(p,.03,.09); fl.style.opacity=.85*span(p,.05,.11)*(1-span(p,.27,.33));
+      glow.style.opacity=span(p,.03,.09); fl.style.opacity=.22*span(p,.05,.11)*(1-span(p,.27,.33));
       clips[1].style.transform='scale('+(1.35-.35*ease(span(p,.27,.58))).toFixed(4)+')';
       clips[2].style.transform='scale('+(1.16-.16*span(p,.54,.82)).toFixed(4)+')';
       full.style.transform='scale('+(1.22-.22*ease(span(p,.78,1.06))).toFixed(4)+')';
