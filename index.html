@@ -875,6 +875,26 @@
       setTimeout(function(){ form.style.display='none'; $('qnote').style.display='none'; $('qthanks').style.display='block'; },400);
     });
   })();
+  // The question form and the tandoor finder also go to our order system (POST /ask): straight into HubSpot and one
+  // complete email to order@gogiandco.com. The Google Form copy stays for now (wholesale thank-you email and dashboard).
+  (function(){
+    var ASK='https://gogi-orders.order-8a4.workers.dev/ask', TEST=/[?&]test=1(&|$)/.test(location.search);
+    var $=function(id){return document.getElementById(id);}, v=function(id){var e=$(id); return e?e.value.trim():'';};
+    function send(d){ d.test=TEST; try{ fetch(ASK,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d),keepalive:true}).catch(function(){}); }catch(e){} }
+    var own=v('q_msg');
+    $('quoteform').addEventListener('submit',function(){ own=$('q_msg').value.trim(); },true);
+    $('quoteform').addEventListener('submit',function(){
+      var six=!$('q_six').hidden, ask=v('q_product')==='Just a question';
+      send({form:ask?'question':six?'wholesale':'quote', product:v('q_product'), qty:ask?null:+v('q_qty')||1, name:v('q_name'), email:v('q_email'), phone:v('q_phone'),
+        zip:v('q_zip'), country:v('q_country'), business:six?v('q_biz'):'', what_they_do:six?v('ws_biz'):'', where_used:six?v('ws_use'):'', health_ok:six?v('ws_ok'):'', message:own});
+    });
+    $('finderform').addEventListener('submit',function(){
+      // finder.js writes the answers into f_msg in its own submit handler, which runs after this one.
+      setTimeout(function(){ var f=$('finderform').elements;
+        send({form:'finder', product:'Home round tandoor', name:f['entry.677654624'].value.trim(), email:f['entry.2017669193'].value.trim(), zip:f['entry.498541994'].value.trim(),
+          phone:f['entry.1101337000'].value.trim(), heard:v('f_heard'), optin:$('f_news').checked, message:v('f_msg')}); },0);
+    });
+  })();
   // The cart, with its prices, opens when someone hits Pre-order now. Without scripts it is simply visible.
   (function(){
     var j=document.getElementById('join'), open=function(){ j.classList.remove('shut'); };
