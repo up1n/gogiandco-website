@@ -34,7 +34,8 @@ function checkNow() {
           catch (e2) { console.error('Could not send ' + id + ': ' + e2); return; } // try again next minute; the others still go
         }
         sent[id] = Date.now();
-        props.setProperty('SENT', JSON.stringify(trim(sent)));
+        sent = trim(sent);
+        try { props.setProperty('SENT', JSON.stringify(sent)); } catch (e) { console.error('Could not save the sent list: ' + e); } // the mark below still stops repeats
       }
       try {
         UrlFetchApp.fetch(FEED, { method: 'post', contentType: 'application/json', headers: { 'x-key': key },
@@ -53,10 +54,11 @@ function checkNow() {
   }
 }
 
-// Keeps the sent list to the last 14 days (the order system only offers items up to 7 days old).
+// Keeps the newest 150 sent refs, within 14 days (a Script Property holds at most 9 KB; the feed offers items up to 7 days old).
 function trim(sent) {
-  var cut = Date.now() - 14 * 864e5, out = {};
-  Object.keys(sent).forEach(function (k) { if (sent[k] > cut) out[k] = sent[k]; });
+  var cut = Date.now() - 14 * 864e5;
+  var keys = Object.keys(sent).filter(function (k) { return sent[k] > cut; }).sort(function (a, b) { return sent[b] - sent[a]; }).slice(0, 150);
+  var out = {}; keys.forEach(function (k) { out[k] = sent[k]; });
   return out;
 }
 
