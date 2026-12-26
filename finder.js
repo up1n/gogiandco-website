@@ -9,20 +9,20 @@
   var WHO=['who','Who is it for?',['My home','Catering or events','A restaurant','I need a new clay pot']];
   var PATHS={
     'My home':[['people','How many people do you usually cook for?',['2 to 4','5 to 8','9 or more']],COOK,WHEN],
-    'Catering or events':[['count','How many tandoors do you need?',['1 or 2','3 to 5','6 or more']],COOK,WHEN],
+    'Catering or events':[['count','How many tandoor ovens do you need?',['1 or 2','3 to 5','6 or more']],COOK,WHEN],
     'A restaurant':[['fuel','What would you like to cook on?',['Charcoal','Gas','Not sure yet']],WHEN],
-    'I need a new clay pot':[['size','What size is your tandoor?',['Small','Standard','Full size','Not sure']],WHEN]
+    'I need a new clay pot':[['size','What size is your tandoor oven?',['Small','Standard','Full size','Not sure']],WHEN]
   };
   var RESULTS={
-    home:{img:'home.webp',alt:'Round stainless steel home tandoor',title:'The home tandoor',product:'Home round tandoor',
+    home:{img:'home.webp',alt:'Round stainless steel home tandoor oven',title:'The home tandoor oven',product:'Home round tandoor',
       text:'Round stainless steel with a real clay pot inside, sized for the backyard. For outdoor charcoal use.',cta:['#join','Pre-order now'],
       ask:'Got a question first? Leave your details and we’ll email you back.'},
-    square:{img:'square.webp',alt:'Large square stainless steel commercial tandoor on castors',title:'The commercial tandoor',product:'Commercial square tandoor',
+    square:{img:'square.webp',alt:'Large square stainless steel commercial tandoor oven on castors',title:'The commercial tandoor oven',product:'Commercial square tandoor',
       text:'Big, square and stainless steel, on heavy castors, for outdoor catering and events. Not yet NSF certified, so check with your health and fire departments before you buy.',ask:'Leave your details and we’ll email you pricing.'},
-    resto:{img:'square.webp',alt:'Large square stainless steel commercial tandoor on castors',title:'Talk to us first',product:'Commercial square tandoor',
-      text:'Our tandoors aren’t NSF certified or gas listed yet, so we don’t offer them for restaurant kitchens today. We’re looking into certification, but can’t promise when or whether it will come.',ask:'Leave your details and we’ll tell you if a certified one becomes available.'},
-    pot:{img:'liner.webp',alt:'Clay tandoor pot',title:'A replacement clay pot',product:'Clay pot / liner',
-      text:'We supply clay pots in small, standard and full sizes. Measure the inside of your tandoor if you can, and we’ll help you match it. Or start fresh with a new home tandoor.',cta:['#join','See the home tandoor'],ask:'Leave your details and we’ll email you pricing.'}
+    resto:{img:'square.webp',alt:'Large square stainless steel commercial tandoor oven on castors',title:'Talk to us first',product:'Commercial square tandoor',
+      text:'Our tandoor ovens aren’t NSF certified or gas listed yet, so we don’t offer them for restaurant kitchens today. We’re looking into certification, but can’t promise when or whether it will come.',ask:'Leave your details and we’ll tell you if a certified one becomes available.'},
+    pot:{img:'liner.webp',alt:'Clay pot for a tandoor oven',title:'A replacement clay pot',product:'Clay pot / liner',
+      text:'We supply clay pots in small, standard and full sizes. Measure the inside of your tandoor oven if you can, and we’ll help you match it. Or start fresh with a new home tandoor oven.',cta:['#join','See the home tandoor oven'],ask:'Leave your details and we’ll email you pricing.'}
   };
   var answers={}, at=0, steps=[WHO];
 
