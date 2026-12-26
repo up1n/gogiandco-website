@@ -776,7 +776,7 @@
 <script src="zip-miles.js"></script>
 <script>
   // Cart: each order goes to our order system (Cloudflare Worker "gogi-orders", code in orders/), gets a number
-  // (GOGI-1001 and up) and is copied to HubSpot. Nothing goes to the question sheet. Full payment only, no reservations.
+  // (808 and up) and is copied to HubSpot. Nothing goes to the question sheet. Full payment only, no reservations.
   // The Worker works the price out again (orders/src/pricing.js): change prices and delivery in both places.
   (function(){
     // ---- EASY SWAPS (one place) ----
@@ -879,7 +879,7 @@
     }
     // Back from Stripe: ?order=GOGI-1001&paid=1 (paid) or ?order=GOGI-1001 (payment page closed).
     var back=new URLSearchParams(location.search), backNo=back.get('order');
-    if(backNo && /^(GOGI|TEST)-\d{1,6}$/.test(backNo)){
+    if(backNo && /^(GOGI-|TEST-)?\d{1,6}$/.test(backNo)){
       if(back.get('paid')==='1'){
         $('join').classList.add('paid');
         thanks('Thank you for your order '+backNo+'. Stripe will email your receipt as soon as your payment is confirmed. We\'ll email you when your tandoor oven is on its way, and again to arrange delivery. It ships within 90 days of payment, or your money back.');
