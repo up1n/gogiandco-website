@@ -1,4 +1,4 @@
-// Interactive parts of the home page: lid, sparks, part explorer, sticky header, scroll reveals.
+// Interactive parts of the home page: lid, heat haze, part explorer, sticky header, scroll reveals.
 // The page works without this file: the lid stays on.
 (function(){
   // html.move means movement is on. It starts off for visitors whose device asks for less motion; the Pause/Play button changes it.
@@ -29,22 +29,14 @@
   var HOT=dot(32,[[0,'#fff6cf'],[.2,'#ffd879'],[.45,'rgba(255,128,32,.55)'],[1,'rgba(255,90,10,0)']]), SMOKE=dot(128,[[0,'rgba(255,226,186,.5)'],[.5,'rgba(230,190,150,.2)'],[1,'rgba(200,160,120,0)']]);
   function put(x,img,p,r,a){ x.globalAlpha=Math.max(0,a); x.drawImage(img,p.x-r,p.y-r,r*2,r*2); }
 
-  // Sparks and smoke rise out of the clay pot while the lid is off.
+  // A little heat haze rises from the clay pot while the lid is off. No sparks or flames leave the oven.
   function fire(stage){
     var c=$('canvas',stage);
-    return particles(c,90,38,function(){
-      var u=$('.unit',stage).getBoundingClientRect(), b=c.getBoundingClientRect(), smoke=Math.random()<.14;
-      return {smoke:smoke, x:u.left-b.left+u.width*(.34+Math.random()*.31), y:u.top-b.top+u.height*(.14+Math.random()*.06), t:0, w:Math.random()*6.3,
-        vx:(Math.random()-.5)*(smoke?10:34), vy:-(smoke?24+Math.random()*18:46+Math.random()*95), sway:smoke?10:20, life:smoke?2.6+Math.random()*1.4:.9+Math.random()*1.7, r:smoke?20:2.4+Math.random()*4.4};
-    },function(x,p,k){
-      if(p.smoke) put(x,SMOKE,p,p.r+p.t*24,Math.min(1,p.t*1.5)*k*.6); else put(x,HOT,p,p.r*(.5+k*.5),Math.min(1,k*1.8)*(.75+.25*Math.sin(p.t*22+p.w)));
-    });
+    return particles(c,16,4,function(){
+      var u=$('.unit',stage).getBoundingClientRect(), b=c.getBoundingClientRect();
+      return {x:u.left-b.left+u.width*(.36+Math.random()*.27), y:u.top-b.top+u.height*(.13+Math.random()*.05), t:0, w:Math.random()*6.3, vx:(Math.random()-.5)*10, vy:-(22+Math.random()*16), sway:10, life:2.6+Math.random()*1.4, r:20};
+    },function(x,p,k){ put(x,SMOKE,p,p.r+p.t*24,Math.min(1,p.t*1.2)*k*.42); });
   }
-
-  // Slow embers drift up behind the whole first screen.
-  particles($('.embers'),innerWidth<700?22:46,7,function(W,H){
-    return {x:Math.random()*W, y:H*(.45+Math.random()*.6), vx:8-Math.random()*16, vy:-(16+Math.random()*30), sway:14, t:0, w:Math.random()*6.3, life:5+Math.random()*5, r:1.6+Math.random()*3.6};
-  },function(x,p,k){ put(x,HOT,p,p.r,Math.min(1,p.t)*Math.min(1,k*2)*.75); })(true);
 
   // Hero: take the lid off, put it back.
   var hero=$('.hero .shot'), lid=$('.lidbtn'), heroFire=fire(hero);
@@ -61,7 +53,7 @@
   if(document.readyState==='complete') show1(); else addEventListener('load',show1);
 
   // Real footage: a clip is fetched only when its scene is near, and phones get a smaller, upright cut.
-  // Where a clip can't play (data saver, low power mode) the still picture or the drawn sparks stay.
+  // Where a clip can't play (data saver, low power mode) the still picture or the glow stay.
   var saver=navigator.connection&&navigator.connection.saveData, phone=innerWidth<=760;
   function play(v){
     if(saver || !moving()) return;
@@ -129,7 +121,7 @@
       var side=innerWidth>900?innerWidth*.14:0, z=ease(span(p,.12,.36)), s=Math.exp(z*Math.log(6)), up=ease(span(p,0,.07));
       unit.style.transform='translate3d(calc(-50% + '+(side*(1-z)).toFixed(1)+'px),-50%,0) scale('+s.toFixed(4)+')';
       lidEl.style.transform='translate3d('+(up*44)+'%,'+(-up*96)+'%,0) rotate('+(up*20)+'deg)'; lidEl.style.opacity=1-span(up,.55,1);
-      glow.style.opacity=span(p,.03,.09); fl.style.opacity=span(p,.05,.11)*(1-span(p,.27,.33)); fl.style.transform='scaleY('+(.3+.55*ease(span(p,.05,.15))).toFixed(3)+')';
+      glow.style.opacity=span(p,.03,.09); fl.style.opacity=.85*span(p,.05,.11)*(1-span(p,.27,.33));
       clips[1].style.transform='scale('+(1.35-.35*ease(span(p,.27,.58))).toFixed(4)+')';
       clips[2].style.transform='scale('+(1.16-.16*span(p,.54,.82)).toFixed(4)+')';
       full.style.transform='scale('+(1.22-.22*ease(span(p,.78,1.06))).toFixed(4)+')';
@@ -138,7 +130,7 @@
       var n=span(p,1.29,1.38); night.style.opacity=(ease(n)*(n>.3&&n<.42?.72:1)).toFixed(3); lit.style.translate='0 '+((1-ease(span(p,1.22,1.31)))*5).toFixed(2)+'%';
       skip.style.visibility=p>.002&&p<END-.03?'visible':'hidden';
       bar.style.transform='scaleX('+(p/END).toFixed(4)+')';
-      sparks(near && (p>.05 && p<.6 || p>1.02));
+      sparks(near && p>.36 && p<.54);
       sound.scene(p>1.02&&p<1.24?1:p>.33&&p<.6?.5:.15);
     }
     function frame(now){
