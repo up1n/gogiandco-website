@@ -159,7 +159,7 @@
       var film=$('.film').getBoundingClientRect(), y=to.getBoundingClientRect().top, past=film.bottom>0 && film.top<innerHeight || (film.top>0)!==(film.top>y);
       if(!past && Math.abs(y)<innerHeight*1.5){ history.pushState(null,'',hash); to.scrollIntoView({behavior:'smooth'}); return; }
       busy=true; veil.classList.add('on');
-      setTimeout(function(){ jump(hash,to); setTimeout(function(){ veil.classList.remove('on'); busy=false; },120); },360);
+      setTimeout(function(){ jump(hash,to); setTimeout(function(){ veil.classList.remove('on'); busy=false; },150); },620);
     });
   })();
 
