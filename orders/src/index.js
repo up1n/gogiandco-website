@@ -8,7 +8,7 @@ import { quote } from './pricing.js';
 
 const HUBSPOT_OWNER = '107831619';
 const STAGE = { ordered: 'decisionmakerboughtin', checkout: 'decisionmakerboughtin', review: 'appointmentscheduled', quote: 'appointmentscheduled', paid: 'contractsent' };
-const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid' };
+const LABEL = { ordered: 'Order, unpaid (pay from 1 Jan)', checkout: 'Sent to Stripe checkout', review: 'Order of 6+, check before payment', quote: 'Needs custom delivery quote', paid: 'Paid', short: 'Paid too little or in the wrong currency: do not ship' };
 const EMAIL = /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,}$/;
 
 const SCHEMA = [
@@ -171,21 +171,30 @@ async function stripeEvent(req, env, ctx) {
   const v1 = sig.split(',').filter(p => p.startsWith('v1=')).map(p => p.slice(3));
   const t = +parts.t;
   if (!t || Math.abs(Date.now() / 1000 - t) > 300) return new Response('bad signature', { status: 400 });
-  let ok = false;
-  for (const secret of [env.STRIPE_WEBHOOK_SECRET, env.STRIPE_TEST_WEBHOOK_SECRET].filter(Boolean)) {
+  // Which secret signed it decides which orders it may touch: the test secret only test orders, the live secret only real ones.
+  let mode = null;
+  for (const [secret, m] of [[env.STRIPE_WEBHOOK_SECRET, 0], [env.STRIPE_TEST_WEBHOOK_SECRET, 1]]) {
+    if (!secret || mode !== null) continue;
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const mac = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${t}.${body}`)));
-    if (v1.some(s => same(s, mac))) ok = true;
+    if (v1.some(s => same(s, mac))) mode = m;
   }
-  if (!ok) return new Response('bad signature', { status: 400 });
+  if (mode === null) return new Response('bad signature', { status: 400 });
   const ev = JSON.parse(body);
   if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid') {
     const s = ev.data.object, number = s.client_reference_id || (s.metadata && s.metadata.order);
     const ship = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
     const shipZip = ship.address && ship.address.postal_code || null;
     await setUp(env.DB);
-    const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
-    if (o && !o.paid_at) { // Stripe can send the same event twice: the first one sets the 90-day date
+    const o = await env.DB.prepare('SELECT * FROM orders WHERE number = ? AND test = ?').bind(number, mode).first();
+    // Paying less than the order total (or not in dollars) never marks it paid. More is normal: tax is added at checkout.
+    // A custom-quote order has no total, so it always waits for a person to check the amount.
+    const short = o && (s.currency !== 'usd' || o.total === null || o.total === undefined || !(s.amount_total >= Math.round(o.total * 100)));
+    if (o && !o.paid_at && short) {
+      const why = `Stripe payment ${s.currency === 'usd' ? money((s.amount_total || 0) / 100) : `${s.amount_total} ${String(s.currency).toUpperCase()}`} vs order total ${money(o.total)}: NOT marked paid, do not ship until checked.`;
+      await env.DB.prepare("UPDATE orders SET status = 'short', paid_total = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND status != 'short'")
+        .bind(s.amount_total || 0, s.payment_intent || null, why, number).run();
+    } else if (o && !o.paid_at) { // Stripe can send the same event twice: the first one sets the 90-day date
       const zipNote = shipZip && shipZip.slice(0, 5) !== String(o.zip).slice(0, 5) ? `Delivery ZIP at checkout ${shipZip} differs from cart ZIP ${o.zip}: check the delivery fee.` : null;
       const paidAt = Date.now();
       await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, ship_zip = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || coalesce(?, '')) WHERE number = ?")
@@ -198,7 +207,7 @@ async function stripeEvent(req, env, ctx) {
   if (ev.type === 'charge.refunded') {
     const c = ev.data.object;
     await setUp(env.DB);
-    if (c.payment_intent) await env.DB.prepare('UPDATE orders SET refunded_at = ?, refund_total = ? WHERE payment_intent = ?').bind(Date.now(), c.amount_refunded, c.payment_intent).run();
+    if (c.payment_intent) await env.DB.prepare('UPDATE orders SET refunded_at = ?, refund_total = ? WHERE payment_intent = ? AND test = ?').bind(Date.now(), c.amount_refunded, c.payment_intent, mode).run();
   }
   return new Response('ok');
 }
@@ -380,6 +389,7 @@ async function feed(env) {
   const since = Date.now() - 7 * DAY, settled = Date.now() - 30e3; // 30 s: lets the HubSpot copy finish, so its link is in the email
   const { results: neworders } = await env.DB.prepare(`SELECT * FROM orders WHERE created > ? AND created < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const { results: paid } = await env.DB.prepare(`SELECT * FROM orders WHERE paid_at > ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid') ORDER BY paid_at LIMIT 20`).bind(since).all();
+  const { results: shorts } = await env.DB.prepare(`SELECT * FROM orders WHERE status = 'short' AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'short') ORDER BY id LIMIT 20`).all();
   const { results: asks } = await env.DB.prepare(`SELECT * FROM requests WHERE created > ? AND created < ? AND ref IS NOT NULL AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const t = o => (o.test ? 'TEST (not real): ' : '');
   const deal = id => (id ? `${HS}/0-3/${id}` : null);
@@ -391,6 +401,10 @@ async function feed(env) {
       subject: `${t(o)}PAID ${o.number}: ${o.name}, ${money(o.paid_total / 100)}`,
       body: [`${o.number} · PAID ${money(o.paid_total / 100)} incl. tax and delivery`, `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone || 'not given'}`,
         `${o.qty} × Home Tandoor · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+    ...shorts.map(o => ({ kind: 'short', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
+      subject: `${t(o)}PAID TOO LITTLE ${o.number}: got ${money(o.paid_total / 100)} of ${money(o.total)}, DON'T SHIP`,
+      body: [`${o.number} · ${LABEL.short}`, `Stripe paid: ${money(o.paid_total / 100)} · order total before tax: ${money(o.total)}`, `Name: ${o.name}`, `Email: ${o.email}`,
+        `Phone: ${o.phone || 'not given'}`, `${o.qty} × Home Tandoor · ZIP ${o.zip}`, 'Check the payment in Stripe, then refund it or collect the rest.', o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
     ...asks.map(r => ({ kind: 'ask', ref: r.ref, reply_to: r.email, hubspot: r.hubspot_deal ? deal(r.hubspot_deal) : r.hubspot_contact ? `${HS}/0-1/${r.hubspot_contact}` : null,
       subject: `${t(r)}${KIND[r.kind]} from ${r.name}${r.qty ? `, ${r.qty} × ${r.product || 'tandoor'}` : ''} (${r.ref})`,
       body: askLines(r) + (r.note ? `\nNote: ${r.note}` : '') })),
@@ -399,7 +413,7 @@ async function feed(env) {
 }
 async function feedDone(req, env) {
   let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
-  const done = Array.isArray(m && m.done) ? m.done.filter(d => d && ['new', 'paid', 'ask'].includes(d.kind) && typeof d.ref === 'string').slice(0, 100) : [];
+  const done = Array.isArray(m && m.done) ? m.done.filter(d => d && ['new', 'paid', 'short', 'ask'].includes(d.kind) && typeof d.ref === 'string').slice(0, 100) : [];
   await setUp(env.DB);
   if (done.length) await env.DB.batch(done.map(d => env.DB.prepare('INSERT OR IGNORE INTO mailed (kind, ref, at) VALUES (?, ?, ?)').bind(d.kind, d.ref.slice(0, 40), Date.now())));
   return json({ marked: done.length }, 200);
