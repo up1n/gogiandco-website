@@ -97,13 +97,7 @@ async function toHubspot(env, o) {
   });
 }
 
-// Email alert to order@gogiandco.com: a private Google Form ("Gogi & Co. new website orders (alerts)", owner order@gogiandco.com)
-// with "email me on each response" switched on. Orders never go to the pricing sheet.
-// This address is public, so anyone could send a fake alert: check Stripe before shipping. The secret ALERT_FORM (a new form's address) replaces it.
-const ALERT_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSeply34b01atuyFvJ8dF11faTPbDG7MHyv7YA_ZTS7LsF_zPA/formResponse';
-const alertEmail = (env, body) => fetch(env.ALERT_FORM || ALERT_FORM, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-  body: new URLSearchParams({ 'entry.1090606091': body.slice(0, 3000) }) });
-
+// Alert emails: the mailer (orders/mailer.gs) reads them from /feed, so nothing here sends email.
 const money = n => (n === null || n === undefined ? 'custom' : '$' + n.toLocaleString('en-US'));
 const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tandoor at ${money(o.unit)} = ${money(o.goods)}`,
   `Delivery ${o.zone}: ${money(o.delivery)} · Total before tax ${money(o.total)}`, `ZIP ${o.zip} · ${o.email} · ${o.phone || 'no phone'}`,
@@ -166,7 +160,6 @@ async function placeOrder(req, env, ctx) {
       await db.prepare("UPDATE orders SET status = 'ordered', note = ? WHERE number = ?").bind(String(e.message).slice(0, 300), number).run();
     }
   }
-  ctx.waitUntil(alertEmail(env, `${test ? 'TEST ORDER (not real)' : 'NEW WEBSITE ORDER'}\n${name}\n${summary(o)}`).catch(() => {}));
   if (!test) ctx.waitUntil(toHubspot(env, o).catch(e => db.prepare('UPDATE orders SET note = trim(coalesce(note, \'\') || \' \' || ?) WHERE number = ?').bind(String(e.message).slice(0, 300), number).run()));
   return json({ number, status, total: q.total, checkout_url: url }, 200, origin);
 }
@@ -197,7 +190,6 @@ async function stripeEvent(req, env, ctx) {
       const paidAt = Date.now();
       await env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?, ship_by = ?, paid_total = ?, ship_zip = ?, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || coalesce(?, '')) WHERE number = ?")
         .bind(paidAt, paidAt + SHIP_DAYS * DAY, s.amount_total, shipZip, s.payment_intent || null, zipNote, number).run();
-      ctx.waitUntil(alertEmail(env, `${o.test ? 'TEST PAYMENT (not real)' : 'PAID'}: ${number}\n${o.name} · ${o.email}\nPaid ${money(s.amount_total / 100)} incl. tax · ship by ${new Date(paidAt + SHIP_DAYS * DAY).toISOString().slice(0, 10)}${zipNote ? '\n' + zipNote : ''}`).catch(() => {}));
       if (!o.test) ctx.waitUntil(unshippedAlert(env, o.qty).catch(() => {}));
       if (!o.test && env.HUBSPOT_TOKEN && o.hubspot_deal) ctx.waitUntil(hubspot(env, '/crm/v3/objects/deals/' + o.hubspot_deal, 'PATCH', { properties: {
         dealstage: STAGE.paid, dealname: `${number} · ${o.qty} × Home Tandoor · Paid`, amount: String(s.amount_total / 100) } }).catch(() => {}));
