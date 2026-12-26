@@ -424,7 +424,7 @@
 
   <section class="wrap hero">
       <div class="say">
-        <p class="soon">Home tandoor ovens, coming soon</p>
+        <p class="soon">Home tandoor ovens, order now</p>
         <h1>Grill’s got company.</h1>
         <p class="subline">Tandoori paratha isn’t rocket science.</p>
       </div>
@@ -432,7 +432,7 @@
       <div class="story">
         <p>Gogi &amp; Co. brings the tandoor oven home. We want everyone, not just restaurants and not just Indian families, to cook real tandoori food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
         <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor oven</a></div>
-        <p class="pnote">*Label shown for illustration. Your tandoor oven may arrive without it.</p>
+        <p class="pnote"><span id="heropay">Order now, pay from <span class="js-payopen">1 January 2027</span>. Ship dates are estimates.</span><br>*Label shown for illustration. Your tandoor oven may arrive without it.</p>
       </div>
   </section>
 </div>
@@ -820,6 +820,7 @@
     if(TEST){ var tb=document.createElement('p'); tb.className='fine test-banner'; tb.style.cssText='background:#b00020;color:#fff;padding:8px 10px;border-radius:4px;font-weight:600'; tb.textContent='TEST MODE: Stripe test card only (4242 4242 4242 4242, any future date, any CVC). No real money. This order is not counted.'; form.insertBefore(tb, form.firstChild); }
     if(PAY_OPEN){
       $('payfine').textContent='Secure payment by Stripe, with sales tax worked out at checkout. We\'ll only email you about Gogi & Co.';
+      $('heropay').textContent='Ship dates are estimates.';
       $('cartsub').textContent='Pay in full to secure your tandoor ovens.';
     }
     function thanks(t){ form.hidden=true; form.style.display='none'; $('cartsub').style.display='none'; var th=$('thanks'); th.textContent=t; th.style.display='block'; th.scrollIntoView({block:'center'}); }
