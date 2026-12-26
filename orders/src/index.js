@@ -106,13 +106,17 @@ const summary = o => [`${o.number} · ${LABEL[o.status]}`, `${o.qty} × Home Tan
 // Stops a script from flooding us with fake orders (each one also makes an email and a HubSpot deal).
 // Per sender: IP address in memory only, never stored. Overall: counted from the orders table.
 const WINDOW = 10 * 60e3, PER_SENDER = 5, OVERALL = 40, senders = new Map();
-async function tooMany(db, ip, now, table = 'orders') {
-  const recent = (senders.get(table + ip) || []).filter(t => t > now - WINDOW);
+// One home or office connection can hold a whole /64 of IPv6 addresses, so those count as one sender.
+const sender = ip => { if (!ip.includes(':')) return ip; const [a, b] = ip.split('::'), h = a ? a.split(':') : [], t = b ? b.split(':') : [];
+  return (b === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t]).slice(0, 4).map(x => parseInt(x, 16) || 0).join(':'); };
+// Test entries have their own overall limit, so nobody can use test mode to shut out real buyers.
+async function tooMany(db, ip, now, table, test) {
+  const who = table + test + sender(ip), recent = (senders.get(who) || []).filter(t => t > now - WINDOW);
   if (ip && recent.length >= PER_SENDER) return true;
-  const r = await db.prepare(`SELECT COUNT(*) AS n FROM ${table === 'requests' ? 'requests' : 'orders'} WHERE created > ?`).bind(now - WINDOW).first();
+  const r = await db.prepare(`SELECT COUNT(*) AS n FROM ${table === 'requests' ? 'requests' : 'orders'} WHERE created > ? AND test = ?`).bind(now - WINDOW, test).first();
   if (r.n >= OVERALL) return true;
   if (senders.size > 5000) senders.clear();
-  if (ip) senders.set(table + ip, [...recent, now]);
+  if (ip) senders.set(who, [...recent, now]);
   return false;
 }
 
@@ -140,7 +144,7 @@ async function placeOrder(req, env, ctx) {
 
   const db = env.DB; await setUp(db);
   const now = Date.now();
-  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now)) return json({ error: 'We are getting a lot of orders right now. Please email order@gogiandco.com and we will take it from there.' }, 429, origin);
+  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'orders', test ? 1 : 0)) return json({ error: 'We are getting a lot of orders right now. Please email order@gogiandco.com and we will take it from there.' }, 429, origin);
   const row = await db.prepare(`INSERT INTO orders (created, status, choice, qty, unit, goods, delivery, total, zone, zip, name, email, phone, food_business, health_ok, test, terms_version)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(now, status, choice, q.qty, q.unit, q.goods, q.delivery, q.total, q.zone, zip, name, email, phone, food, health, test ? 1 : 0, TERMS_VERSION).first();
   // Real orders count GOGI-1001, GOGI-1002, … over real orders only; test orders are TEST-<row id>.
@@ -311,7 +315,40 @@ async function list(env) {
 async function backup(env) {
   await setUp(env.DB);
   const [orders, notices, requests, mailed] = await env.DB.batch(['orders', 'notices', 'requests', 'mailed'].map(t => env.DB.prepare(`SELECT * FROM ${t} ORDER BY ${t === 'mailed' ? 'at' : 'id'}`)));
+  await env.DB.prepare("INSERT OR REPLACE INTO mailed (kind, ref, at) VALUES ('backup', 'last', ?)").bind(Date.now()).run(); // /health reads this
   return new Response(JSON.stringify({ made: new Date().toISOString(), orders: orders.results, notices: notices.results, requests: requests.results, mailed: mailed.results }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+}
+
+// Is the shop working? Public, because it says only which part is stuck: no counts, names or order numbers.
+// security/watch.gs (Google, every 15 minutes) and .github/workflows/shop-watch.yml read it. 200 = fine, 503 = look at "problems".
+const MIN = 60e3;
+let lastHealth = { at: 0 };
+async function health(env) {
+  const now = Date.now();
+  if (now - lastHealth.at > MIN) { // at most one look at the database a minute, however often it is asked
+    const problems = [];
+    try {
+      await setUp(env.DB);
+      const late = [now - 7 * DAY, now - 15 * MIN];
+      const one = (sql, ...v) => env.DB.prepare(`SELECT EXISTS (${sql}) AS yes`).bind(...v);
+      const r = await env.DB.batch([
+        one("SELECT 1 FROM orders WHERE created > ? AND created < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new')", ...late),
+        one("SELECT 1 FROM requests WHERE created > ? AND created < ? AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask')", ...late),
+        one("SELECT 1 FROM orders WHERE paid_at > ? AND paid_at < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid')", ...late),
+        one('SELECT 1 FROM orders WHERE created > ? AND created < ? AND test = 0 AND hubspot_deal IS NULL', ...late),
+        one('SELECT 1 FROM requests WHERE created > ? AND created < ? AND test = 0 AND hubspot_contact IS NULL', ...late),
+        env.DB.prepare("SELECT at FROM mailed WHERE kind = 'backup' AND ref = 'last'"),
+      ]);
+      const yes = i => r[i].results[0].yes === 1;
+      if (yes(0) || yes(1) || yes(2)) problems.push('an order or question email is late');
+      if (yes(3) || yes(4)) problems.push('an order or question is missing from HubSpot');
+      const b = r[5].results[0];
+      if (b && b.at < now - 8 * DAY) problems.push('the weekly backup is late');
+    } catch { problems.push('the order database does not answer'); }
+    lastHealth = { at: now, problems };
+  }
+  const { problems } = lastHealth;
+  return json({ ok: !problems.length, problems }, problems.length ? 503 : 200);
 }
 
 
@@ -388,7 +425,7 @@ async function placeAsk(req, env, ctx) {
   const test = m.test === true ? 1 : 0;
   const db = env.DB; await setUp(db);
   const now = Date.now();
-  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'requests')) return json({ error: 'We are getting a lot of messages right now. Please email order@gogiandco.com.' }, 429, origin);
+  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'requests', test)) return json({ error: 'We are getting a lot of messages right now. Please email order@gogiandco.com.' }, 429, origin);
   const r = { created: now, kind, product: kind === 'question' ? null : product, qty, name, email, phone: text(m.phone, 30), zip: text(m.zip, 10), country: text(m.country, 40),
     business: text(m.business, 120), what_they_do: kind === 'wholesale' ? text(m.what_they_do, 60) : null, where_used: kind === 'wholesale' ? text(m.where_used, 60) : null,
     health_ok: kind === 'wholesale' ? text(m.health_ok, 60) : null, heard: text(m.heard, 60), optin: m.optin === true ? 1 : 0, message, test };
@@ -450,6 +487,7 @@ export default {
     if (req.method === 'POST' && url.pathname === '/order') return placeOrder(req, env, ctx);
     if (req.method === 'POST' && url.pathname === '/stripe') return stripeEvent(req, env, ctx);
     if (req.method === 'POST' && url.pathname === '/ask') return placeAsk(req, env, ctx);
+    if (req.method === 'GET' && url.pathname === '/health') return health(env);
     if (req.method === 'GET' && url.pathname === '/feed') return mailKeyOk(req, env) ? feed(env) : new Response('locked', { status: 401 });
     if (req.method === 'POST' && url.pathname === '/feed') return mailKeyOk(req, env) ? feedDone(req, env) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/stats') return keyOk(req, env) ? stats(env) : new Response('locked', { status: 401 });

@@ -1,3 +1,6 @@
 orders/.dev.vars
 orders/node_modules/
 orders/.wrangler/
+security/node_modules/
+security/package-lock.json
+security/package.json
