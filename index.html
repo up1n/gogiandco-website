@@ -631,6 +631,7 @@
             <label class="qty">Quantity <input type="number" id="c_qty" min="1" max="29" value="1" inputmode="numeric"></label>
           </div>
         </div>
+        <label class="cart-zip">Deliver to<select id="c_country" name="country" autocomplete="country"><option value="US">United States</option><option value="CA">Canada</option><option value="OTHER">Another country</option></select></label>
         <label class="cart-zip">ZIP or postal code<input id="c_zip" name="zip" required maxlength="10" autocomplete="postal-code"></label>
         <div class="cart-total"><span>Tandoor ovens</span><strong id="subtotal">$799</strong></div>
         <div class="cart-total"><span>Delivery <small id="c_zone">(enter your ZIP code)</small></span><strong id="c_delfee">&ndash;</strong></div>
@@ -683,7 +684,7 @@
       <details><summary>How big is the home tandoor oven?</summary><p>About 18 in wide and 24 in tall. You can <a href="#see">see it in your own backyard</a> with your phone.</p></details>
       <details><summary>Is it charcoal or gas?</summary><p>Charcoal. Our tandoor ovens are sold for outdoor charcoal use only.</p></details>
       <details><summary>Can I use it indoors, or on a balcony?</summary><p>Never indoors. Use it outside on a steady surface that can’t burn, at least 10 feet from buildings and anything that can burn. Many cities and buildings ban charcoal cooking on apartment and condo balconies, so check your building, HOA and local fire rules before you order.</p></details>
-      <details><summary>Do you deliver to me?</summary><p>Yes, anywhere in the US, California too, and Canada by quote. There’s no pickup. Enter your ZIP code in the cart to see your delivery price. Further out, we’ll email you a custom price before you pay.*</p><p><small>*Delivery price and timing are confirmed in your custom quote before you pay.</small></p></details>
+      <details><summary>Do you deliver to me?</summary><p>Yes, anywhere in the US, California too, and Canada and other countries by quote. There’s no pickup. Enter your ZIP code in the cart to see your delivery price. Further out, we’ll email you a custom price before you pay.*</p><p><small>*Delivery price and timing are confirmed in your custom quote before you pay.</small></p></details>
       <details><summary>When will it arrive?</summary><p>We aim to ship in about 45 to 50 days, but that’s a target, not a promise, because it comes by sea from India. If it hasn’t shipped within 90 days of payment, you can wait or take a full refund.</p></details>
       <details><summary>What if I change my mind?</summary><p>All sales are final. You can still cancel before your tandoor oven leaves India, but we keep a fee and any costs already paid for your order. The <a href="/preorder-terms.html">pre-order terms</a> have the details.</p></details>
       <details><summary>Can I use it in my restaurant or catering business?</summary><p>Our tandoor ovens aren’t NSF certified or gas listed yet. Licensed food businesses, including caterers, need approval from their health and fire departments before buying. <a href="#wholesale">See wholesale</a>.</p></details>
@@ -796,7 +797,7 @@
       var p=+zip.replace(/\D/g,'').slice(0,3); if(zip.replace(/\D/g,'').length<5) return null;
       if((p>=750&&p<=753)||(p>=760&&p<=762)) return 'dallas';
       return null; }
-    var REGION_LABEL={canada:'(Canada: we email your delivery price*)',dallas:'(Dallas area: we email your delivery price*)'};
+    var REGION_LABEL={intl:'(we deliver worldwide: we email your delivery price, with duties and import rules checked, before you pay*)',canada:'(Canada: we email your delivery price*)',dallas:'(Dallas area: we email your delivery price*)'};
     // Outside Ohio: freight-carrier estimate for ONE tandoor oven (one pallet, lift gate, home to home), by state.
     // Warp marketplace quotes read 25 Dec 2026 for each state's main metro, rounded up to $25. Estimates only: we
     // confirm the real price by email before payment. California held (checkout details first). [first ZIP3, last ZIP3, $, state]
@@ -812,16 +813,17 @@
       var q=Math.max(1,Math.min(999,parseInt(qtyIn.value,10)||1));
       var byQuote=q>=QUOTE_FROM, review=q>=REVIEW_FROM, unit=unitPrice(q), goods=unit*q;
       var z=zoneFor(miles(zipIn.value)), del=null;
-      var reg=region(zipIn.value); if(reg) z=-1;
+      var ctry=$('c_country').value, reg=ctry==='OTHER'?'intl':ctry==='CA'?'canada':region(zipIn.value);
+      if(ctry!=='US'&&(zipIn.value||'').trim()) z=-1; if(reg) z=(z===null&&!(zipIn.value||'').trim())?null:-1;
       if(!reg && OHIO_ONLY && z!==null && z>=0 && !inOhio(zipIn.value)) z=-1;
       $('c_unit').textContent=byQuote?'By quote':money(unit);
       $('subtotal').textContent=byQuote?'By quote':money(goods)+(q>1?' ('+q+' × '+money(unit)+')':'');
       if(z===null){ $('c_zone').textContent='(enter your ZIP code)'; $('c_delfee').textContent='–'; }
-      else if(z<0){ var fe=(q===1&&!byQuote&&reg!=='canada')?freightEst(zipIn.value):null;
+      else if(z<0){ var fe=(q===1&&!byQuote&&(!reg||reg==='dallas'))?freightEst(zipIn.value):null;
         if(fe){ $('c_zone').textContent='(estimated freight delivery to '+fe.state+', confirmed by email before you pay*)'; $('c_delfee').textContent='about '+money(fe.usd)+'*'; }
         else { $('c_zone').textContent=reg?REGION_LABEL[reg]:'(yes, we deliver there: we email your price*)'; $('c_delfee').textContent='Custom'; } }
       else { del=ZONES[z].fee; $('c_zone').textContent='('+ZONES[z].name+')'; $('c_delfee').textContent=money(del); }
-      var feT=(z===-1&&q===1&&!byQuote&&reg!=='canada')?freightEst(zipIn.value):null;
+      var feT=(z===-1&&q===1&&!byQuote&&(!reg||reg==='dallas'))?freightEst(zipIn.value):null;
       $('c_total').textContent=feT?'about '+money(goods+feT.usd)+'*':(byQuote||del===null)?(z===null&&!byQuote?'–':'By quote'):money(goods+del);
       var mode=(byQuote||z===-1)?'quote':review?'review':PAY_OPEN?'pay':'order';
       btn.textContent=mode==='quote'?(byQuote?'Get my quote':'Get my delivery price'):mode==='review'?'Send my order':mode==='pay'?(del===null?'Pay now':'Pay now · '+money(goods+del)):'Place my order';
@@ -843,13 +845,13 @@
       if(back.get('paid')==='1') thanks('Thank you. Stripe emails your receipt as soon as your payment for order '+backNo+' is confirmed, and we\'ll be in touch about delivery.');
       else showErr('Payment for order '+backNo+' wasn\'t finished, so nothing was charged. You can try again below, or email order@gogiandco.com.');
     }
-    [qtyIn,zipIn,$('c_fb')].forEach(function(el){ el.addEventListener('input',update); el.addEventListener('change',update); });
+    [qtyIn,zipIn,$('c_fb'),$('c_country')].forEach(function(el){ el.addEventListener('input',update); el.addEventListener('change',update); });
     window.addEventListener('load',update); update();
     form.addEventListener('submit',function(e){
       e.preventDefault(); update(); err.hidden=true;
       var st=state, label=btn.textContent;
       btn.disabled=true; btn.textContent='Sending…';
-      var body={qty:st.q, zip:zipIn.value, name:$('c_name').value, email:$('c_email').value, phone:$('c_phone').value,
+      var body={qty:st.q, zip:zipIn.value, country:$('c_country').value, name:$('c_name').value, email:$('c_email').value, phone:$('c_phone').value,
         agree:$('c_agree').checked, website:form.elements.website.value, test:TEST, food_business:$('c_fb').value, health_ok:$('c_ho').value};
       fetch(ORDERS_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
         .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })

@@ -49,9 +49,10 @@ const inOhio = zip => { const p = +String(zip || '').replace(/\D/g, '').slice(0,
 const zoneLabel = (reg, est) => est ? `custom, freight est. about $${est.usd} to ${est.state}: confirm price` : (reg || 'custom');
 
 // Everything the order needs: price per tandoor, goods, delivery fee (null = custom quote), total before tax.
-function quote(qty, zip) {
+function quote(qty, zip, country = 'US') {
   const q = Math.max(1, Math.min(999, Math.floor(+qty) || 1));
-  const reg = region(zip), mi = reg ? null : miles(zip);
+  // Outside the US: always a custom quote (freight, duties and import rules checked first). Never turned away.
+  const reg = country === 'OTHER' ? 'outside US and Canada: ask which country' : country === 'CA' ? 'canada' : region(zip), mi = reg ? null : miles(zip);
   let zone = null;
   if (!reg && mi !== null && mi !== Infinity && (!OHIO_ONLY || inOhio(zip))) zone = ZONES.findIndex(z => mi <= z.to);
   if (zone === -1) zone = null;
@@ -61,7 +62,7 @@ function quote(qty, zip) {
   const delivery = zone === null ? null : ZONES[zone].fee;
   return {
     qty: q, unit, goods, delivery, total: goods !== null && delivery !== null ? goods + delivery : null,
-    zone: zone === null ? zoneLabel(reg, q === 1 && reg !== 'canada' ? freightEst(zip) : null) : ZONES[zone].name, flat: zone !== null, byQuote, review: q >= REVIEW_FROM,
+    zone: zone === null ? zoneLabel(reg, q === 1 && (!reg || reg === 'dallas') ? freightEst(zip) : null) : ZONES[zone].name, flat: zone !== null, byQuote, review: q >= REVIEW_FROM,
   };
 }
 
@@ -149,7 +150,7 @@ async function toHubspot(env, o) {
   const [first, ...rest] = o.name.split(' ');
   const c = await hubspot(env, '/crm/v3/objects/contacts/batch/upsert', 'POST', { inputs: [{ idProperty: 'email', id: o.email, properties: {
     email: o.email, firstname: first, lastname: rest.join(' '), phone: o.phone || '', zip: o.zip || '', gogi_lead_form: 'cart_preorder', gogi_lead_source: 'website_form', product_interest: 'home_round',
-    sales_country: /^[A-Za-z]\d[A-Za-z]/.test(o.zip || '') ? 'CA' : 'US' } }] });
+    ...(String(o.zone).startsWith('outside') ? {} : { sales_country: o.zone === 'canada' || /^[A-Za-z]\d[A-Za-z]/.test(o.zip || '') ? 'CA' : 'US' }) } }] });
   const contactId = c.results[0].id;
   const deal = await hubspot(env, '/crm/v3/objects/deals', 'POST', {
     properties: { dealname: `${o.number} · ${o.qty} × Home Tandoor Oven · ${LABEL[o.status]}`, pipeline: 'default', dealstage: STAGE[o.status],
@@ -203,7 +204,7 @@ async function placeOrder(req, env, ctx) {
   if (!name || !email || !EMAIL.test(email) || !zip) return json({ error: 'Please fill in your name, email and ZIP code.' }, 400, origin);
   if (m.agree !== true) return json({ error: 'Please tick the box to agree to the pre-order terms.' }, 400, origin);
 
-  const q = quote(m.qty, zip);
+  const q = quote(m.qty, zip, m.country === 'CA' || m.country === 'OTHER' ? m.country : 'US');
   const food = q.review ? (m.food_business === 'yes' ? 'yes' : m.food_business === 'no' ? 'no' : null) : null;
   const health = food === 'yes' ? ({ yes: 'yes', not_yet: 'not yet', not_needed: 'not needed' }[m.health_ok] || null) : null;
   let status;
