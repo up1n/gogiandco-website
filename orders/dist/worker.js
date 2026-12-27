@@ -113,17 +113,26 @@ const hasKey = (env, test) => !!(test ? env.STRIPE_TEST_KEY : env.STRIPE_KEY);
 // Ohio buyers pay from PAY_OPENS_AT (the vendor's licence date). Test orders follow the same date, so the sandbox shows the real rule.
 const ohioOpen = (env, test) => hasKey(env, test) && (test || env.PAY_LIVE === 'true') && Date.now() >= Date.parse(env.PAY_OPENS_AT || '2027-01-01T05:00:00Z');
 // Buyers outside Ohio, delivered by freight carrier, may pay earlier: Ohio sales tax does not apply when the vendor must deliver
-// outside Ohio (OAC 5703-9-39), so no Ohio licence is needed for these sales. Only these states for now (state-law check, 27 Dec 2026).
+// outside Ohio (OAC 5703-9-39), so no Ohio licence is needed for these sales. Only these states for now (state-law checks, 27 Dec 2026).
 // No sales tax is charged on them (no registration there at our size). [first ZIP3, last ZIP3]
 const FREIGHT_STATES = { TX: ['Texas', [750, 799], [885, 885]], NY: ['New York', [5, 5], [100, 149]], NJ: ['New Jersey', [70, 89]], FL: ['Florida', [320, 339], [341, 349]],
-  IL: ['Illinois', [600, 629]], GA: ['Georgia', [300, 319], [398, 399]], AZ: ['Arizona', [850, 865]], NV: ['Nevada', [889, 898]], MI: ['Michigan', [480, 499]], VA: ['Virginia', [201, 201], [220, 246]] };
+  IL: ['Illinois', [600, 629]], GA: ['Georgia', [300, 319], [398, 399]], AZ: ['Arizona', [850, 865]], NV: ['Nevada', [889, 898]], MI: ['Michigan', [480, 499]], VA: ['Virginia', [201, 201], [220, 246]],
+  // Added 27 Dec 2026 (state-law check: no tax registration needed below $100,000 a year in any of them). AK and HI wait for a written sea-freight price.
+  PA: ['Pennsylvania', [150, 196]], NC: ['North Carolina', [270, 289]], IN: ['Indiana', [460, 479]], CO: ['Colorado', [800, 816]], TN: ['Tennessee', [370, 385]],
+  WI: ['Wisconsin', [530, 549]], MO: ['Missouri', [630, 658]], KY: ['Kentucky', [400, 427]], SC: ['South Carolina', [290, 299]], AL: ['Alabama', [350, 369]],
+  LA: ['Louisiana', [700, 714]], OK: ['Oklahoma', [730, 749]], UT: ['Utah', [840, 847]], OR: ['Oregon', [970, 979]], IA: ['Iowa', [500, 528]],
+  AR: ['Arkansas', [716, 729]], NM: ['New Mexico', [870, 884]], NE: ['Nebraska', [680, 693]], ID: ['Idaho', [832, 838]], NH: ['New Hampshire', [30, 38]],
+  RI: ['Rhode Island', [28, 29]], DE: ['Delaware', [197, 199]], MT: ['Montana', [590, 599]], ND: ['North Dakota', [580, 588]], SD: ['South Dakota', [570, 577]],
+  WY: ['Wyoming', [820, 831]] };
 const zipState = zip => {
   const raw = String(zip || '').trim(), d = raw.replace(/\D/g, '');
   if (d.length !== 5 && d.length !== 9 || /[A-Za-z]/.test(raw)) return null;
   const p = +d.slice(0, 3);
   return Object.keys(FREIGHT_STATES).find(k => FREIGHT_STATES[k].slice(1).some(([a, b]) => p >= a && p <= b)) || null;
 };
-const canPay = (env, o) => zipState(o.zip) ? hasKey(env, !!o.test) && (!!o.test || env.PAY_OUT_OF_OHIO === 'true') : ohioOpen(env, !!o.test);
+// Orders placed for Canada or another country never count, whatever their postal code looks like.
+const stateOf = o => /^(outside|canada)/.test(String(o.zone || '')) ? null : zipState(o.zip);
+const canPay = (env, o) => stateOf(o) ? hasKey(env, !!o.test) && (!!o.test || env.PAY_OUT_OF_OHIO === 'true') : ohioOpen(env, !!o.test);
 const DAY = 864e5, SHIP_DAYS = 90, TERMS_VERSION = 'preorder-terms 26 Dec 2026';
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const same = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
@@ -310,8 +319,8 @@ async function addOne(req, env, ctx) {
   if (!o || o.qty !== 1 || !o.paid_at || o.status !== 'paid' || o.delivery === null || o.total === null) return no();
   const test = !!o.test;
   if (!canPay(env, o)) return no();
-  const ship = zipState(o.zip) ? await db.prepare(SHIPTO).bind(parent).first() : null;
-  if (zipState(o.zip) && !ship) return no();
+  const ship = stateOf(o) ? await db.prepare(SHIPTO).bind(parent).first() : null;
+  if (stateOf(o) && !ship) return no();
   let s;
   try { s = await stripeGet(env, 'checkout/sessions/' + cs, test); } catch (e) { return no(); }
   if (s.client_reference_id !== parent || s.payment_status !== 'paid' || (s.payment_intent && o.payment_intent && s.payment_intent !== o.payment_intent)) return no();
@@ -424,10 +433,10 @@ async function stripeEvent(req, env, ctx) {
 async function wrongPlace(env, o, s, ship, mode) {
   const st = ship.address && ship.address.state ? String(ship.address.state).toUpperCase() : null;
   if (st === 'OH' && !ohioOpen(env, !!mode)) return true;
-  if (!zipState(o.zip)) return false;
+  if (!stateOf(o)) return false;
   const saved = await env.DB.prepare(SHIPTO).bind(o.number).first();
   const meta = s.metadata && s.metadata.ship_state;
-  return !saved || saved.state !== zipState(o.zip) || meta !== saved.state || (st !== null && st !== saved.state);
+  return !saved || saved.state !== stateOf(o) || meta !== saved.state || (st !== null && st !== saved.state);
 }
 
 // Owner updates after payment, for the 90-day rules: shipped, delivered, promised_by, delay notice (with the new date), refund,
@@ -436,7 +445,7 @@ async function wrongPlace(env, o, s, ship, mode) {
 const dayMs = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(v + 'T12:00:00Z') : null);
 // Pay links for orders placed before payments opened. The link never expires; a click shows a Pay button (email
 // scanners only open links), and Pay reuses the order's open Stripe page or replaces it, so only one can be paid.
-const NOSTORE = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' };
+const NOSTORE = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' };
 const payPage = (msg, status = 200, form = '') => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gogi & Co. payment</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:34em;margin:3em auto;padding:0 1em"><h1>Gogi & Co.</h1><p>${msg}</p>${form}<p>Questions? Email <a href="mailto:order@gogiandco.com">order@gogiandco.com</a>.</p>`, { status, headers: NOSTORE });
 const newToken = () => hex(crypto.getRandomValues(new Uint8Array(18)));
 
@@ -452,7 +461,7 @@ async function payLink(req, url, env) {
   if (o.status === 'refunded') return payPage(`Order ${number} was refunded. Please email us if you would like to order again.`);
   if (o.paid_at || o.status === 'paid') return payPage(`Order ${number} is already paid. Thank you!`);
   if (o.total === null || o.total === undefined || !['ordered', 'checkout'].includes(o.status)) return payPage(`Order ${number} needs a quick check from us before payment. We will email you.`);
-  const state = zipState(o.zip);
+  const state = stateOf(o);
   if (!canPay(env, o)) return payPage(state ? `Payment for order ${number} isn't open yet. We'll email you as soon as it is, and this same link will work then.` : `Payment for order ${number} opens on 1 January 2027. Please use this same link then.`);
   if (state) return freightPay(form, env, o, link, state);
   if (req.method !== 'POST') return payPage(`Order ${number}: ${o.qty} × Gogi & Co. Home Tandoor Oven, ${money(o.total)} plus any sales tax. Press the button to pay securely with Stripe.`, 200,
@@ -507,30 +516,37 @@ async function freightPay(f, env, o, link, state) {
 }
 
 // Owner: confirm the freight price on a custom-quote order in one of FREIGHT_STATES, which turns it into a payable order
-// and gives its pay link. GET /confirm?o=808&key=… shows the form; test orders (TEST-…) need no key.
+// and gives its pay link. GET /confirm?o=808 shows a form; the dashboard key is typed into it (never in the address), test orders (TEST-…) need none.
 async function confirmFreight(req, url, env) {
-  let number = url.searchParams.get('o'), key = url.searchParams.get('key') || '', usd = null;
+  if (url.searchParams.has('key')) return payPage('Please open this page without the key in the address, and type the key into the box instead.', 400);
+  let number = url.searchParams.get('o'), key = '', usd = null;
   if (req.method === 'POST') { const f = await req.formData().catch(() => null); number = f && f.get('o'); key = String(f && f.get('key') || ''); usd = f && f.get('delivery'); }
   number = String(number || '').slice(0, 20);
-  const test = /^TEST-\d{1,7}$/.test(number);
-  if (!test && !(!!env.DASH_KEY && env.DASH_KEY.length >= 12 && same(key.slice(0, 200), env.DASH_KEY))) return new Response('locked', { status: 401 });
+  const box = (inner, label) => `<form method="post" action="/confirm"><input type="hidden" name="o" value="${attr(number)}">${inner}<button style="${BTN}">${label}</button></form>`;
+  const keyIn = '<label>Dashboard key<br><input name="key" type="password" autocomplete="off" required style="font:inherit"></label><br>';
+  // Step 1: the key only. Nothing about any order (test orders included) shows before it.
+  if (req.method !== 'POST') return payPage(`Order ${attr(number)}: type the dashboard key to see the order.`, 200, box(keyIn, 'Show order'));
+  if (!(!!env.DASH_KEY && env.DASH_KEY.length >= 12 && same(key.slice(0, 200), env.DASH_KEY))) return payPage('Wrong key. Go back and try again.', 401);
   await setUp(env.DB);
   const o = /^(GOGI-|TEST-)?\d{1,7}$/.test(number) ? await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first() : null;
   if (!o) return payPage('No such order.', 404);
-  const state = zipState(o.zip);
+  const state = stateOf(o);
   if (!state || o.status !== 'quote' || o.unit === null || o.goods === null || o.qty >= 6 || o.food_business === 'yes')
-    return payPage(`Order ${number} can't be confirmed here: it must be a custom-quote order of 1 to 5 tandoor ovens, not for a food business, with a ZIP in ${Object.values(FREIGHT_STATES).map(x => x[0]).join(', ')}.`, 400);
-  const d = Math.round(+usd);
-  if (req.method !== 'POST' || !(d >= 1 && d <= 5000)) return payPage(`Order ${number}: ${attr(o.name)}, ${o.qty} × tandoor oven ${money(o.goods)}, ZIP ${attr(o.zip)} (${FREIGHT_STATES[state][0]}). ${attr(o.zone || '')}`, 200,
-    `<form method="post" action="/confirm"><input type="hidden" name="o" value="${number}"><input type="hidden" name="key" value="${attr(key)}"><label>Confirmed freight price in dollars<br><input name="delivery" inputmode="numeric" required style="font:inherit"></label> <button style="${BTN}">Confirm price</button></form>`);
-  await env.DB.batch([
-    env.DB.prepare("UPDATE orders SET delivery = ?, total = goods + ?, zone = ?, status = 'ordered', note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND status = 'quote'")
-      .bind(d, d, `freight carrier to ${FREIGHT_STATES[state][0]}, confirmed`, `Freight price confirmed: ${money(d)}.`, number),
-    env.DB.prepare('INSERT OR IGNORE INTO paylinks (number, token) VALUES (?, ?)').bind(number, newToken()),
-  ]);
+    return payPage(`Order ${attr(number)} can't be confirmed here: it must be an unconfirmed custom-quote order of 1 to 5 tandoor ovens, not for a food business, placed for the US with a ZIP in ${Object.values(FREIGHT_STATES).map(x => x[0]).join(', ')}. Status now: ${attr(o.status)}${o.total !== null ? `, total ${money(o.total)}` : ''}.`, 400);
+  // Step 2: the order is shown first, then the price is asked for.
+  const about = `Order ${attr(number)}${o.test ? ' (TEST)' : ''}: ${attr(o.name)}, ${o.qty} × tandoor oven ${money(o.goods)}, ZIP ${attr(o.zip)} (${FREIGHT_STATES[state][0]}). ${attr(o.zone || '')}`;
+  const priceIn = `<input type="hidden" name="key" value="${attr(key)}"><label>Confirmed freight price in whole dollars<br><input name="delivery" inputmode="numeric" pattern="[0-9]{1,4}" required style="font:inherit"></label> `;
+  if (usd === null || usd === '') return payPage(about, 200, box(priceIn, 'Confirm price'));
+  if (!/^\d{1,4}$/.test(String(usd).trim()) || +usd < 1) return payPage(`<strong style="color:#a00">Type the price as whole dollars, digits only (for example 300).</strong><br>${about}`, 400, box(priceIn, 'Confirm price'));
+  const d = +String(usd).trim();
+  const r = await env.DB.prepare("UPDATE orders SET delivery = ?, total = goods + ?, zone = ?, status = 'ordered', note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND status = 'quote'")
+    .bind(d, d, `freight carrier to ${FREIGHT_STATES[state][0]}, confirmed`, `Freight price confirmed: ${money(d)}.`, number).run();
+  const now = await env.DB.prepare('SELECT total, delivery FROM orders WHERE number = ?').bind(number).first();
+  if (!r.meta.changes) return payPage(`Order ${attr(number)} was already confirmed: total ${money(now.total)} including ${money(now.delivery)} freight. Nothing was changed.`, 409);
+  await env.DB.prepare('INSERT OR IGNORE INTO paylinks (number, token) VALUES (?, ?)').bind(number, newToken()).run();
   const t = (await env.DB.prepare('SELECT token FROM paylinks WHERE number = ?').bind(number).first()).token;
   const link = `${url.origin}/pay?o=${number}&t=${t}`;
-  return payPage(`Order ${number} confirmed: ${money(o.goods + d)} including ${money(d)} freight. Send this pay link to ${attr(o.email)}:<br><a href="${link}">${link}</a>`);
+  return payPage(`Order ${attr(number)} confirmed: ${money(now.total)} including ${money(now.delivery)} freight. Send this pay link to ${attr(o.email)}:<br><a href="${link}">${link}</a>`);
 }
 
 // Owner list: every unpaid order with a price, and its lasting pay link (for the 1 January emails). Makes tokens as needed.
