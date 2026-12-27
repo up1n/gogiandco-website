@@ -6,5 +6,7 @@ Publishes the website from this repository to Cloudflare as the Worker `gogi-sit
 - `worker.js` opens folders such as `/cookbook/en/` and answers "not found". Page addresses keep their `.html`.
 - `_headers` keeps the `workers.dev` test address out of search engines.
 
+`media/` holds approved reels and pictures only. Everything in it is public, and other sites may read it, so the posting scripts can fetch from `https://gogiandco.com/media/<file>`. Never put a draft there. 25 MB per file at most.
+
 Try it on your own computer: `cd hosting && npx wrangler dev`.
 Cloudflare build settings: root directory `hosting`, no build command, deploy command `npx wrangler deploy`.
