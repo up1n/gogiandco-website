@@ -87,13 +87,6 @@
   .shot .unit{position:absolute;left:50%;bottom:7%;height:88%;width:auto;max-width:none;transform:translateX(-50%)}
   .shot .floor{position:absolute;left:14%;right:14%;bottom:4.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,24,0,.6),transparent)}
 
-  .pillars{background:var(--deep)}
-  .pillars .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,40px);padding-block:clamp(48px,5vw,72px)}
-  .pillars .pic{aspect-ratio:3/2;border-radius:6px;margin-bottom:20px}
-  .pillars .mouth{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}
-  .pillars .mouth img{flex:none;width:80%;max-width:none;clip-path:inset(0 0 0 3%)}
-  .pillars h3{margin-bottom:6px}
-  .pillars p{color:var(--cream)}
   
   .from{font:400 19px/1.25 var(--display);margin:6px 0 10px}
   .only{background:linear-gradient(105deg,#fbe9b2,#ecc367 46%,#d39d3a);color:#1d1503}
@@ -204,16 +197,12 @@
   .ribbon li{padding-inline:26px;border-right:1px solid rgba(29,21,3,.4);white-space:nowrap}
   .move .ribbon ul{animation:slide 34s linear infinite}.ribbon:hover ul{animation-play-state:paused}
   @keyframes slide{to{transform:translateX(-100%)}}
-  .move .pillars .photo{animation:drift 14s ease-in-out infinite alternate}
-  @keyframes drift{to{transform:scale(1.12) translate(-1.5%,1.5%)}}
   .move .card:not(.rv),.move .card.rv.in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 
   /* movement: only when motion.js runs and html.move is set */
   .move .rv{opacity:0;transform:translateY(46px);transition:opacity .7s var(--d,0ms),transform .7s var(--d,0ms) cubic-bezier(.2,.7,.2,1)}
   .move .rv.in{opacity:1;transform:none}
   @media (hover:hover){
-    .pillars .photo,.pillars .mouth,.card .unit,.card .cu{transition:scale .5s}
-    .pillars .pic:hover>*:not(.lit),.card:hover .pic>*:not(.lit):not(.floor){scale:1.05}
     .card.in{transition:border-color .3s,box-shadow .3s,transform .25s}.card:hover{border-color:var(--gold);box-shadow:0 18px 50px rgba(232,189,95,.22)}
   }
 
@@ -372,6 +361,60 @@
   #c_err{padding:10px 14px;border-left:3px solid #b3261e;background:#fdecea;color:#7a1a14;font-size:15px;font-weight:600}#c_err[hidden]{display:none}
   .cart button[disabled]{opacity:.65;cursor:progress}
 
+  /* Slap a naan */
+  .slap{background:radial-gradient(ellipse 60% 90% at 70% 50%,#3a2210,var(--base) 55%,var(--deep))}
+  .slap .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:28px clamp(32px,5vw,64px);align-items:center;padding-block:clamp(48px,5vw,76px)}
+  .slap h2{margin-bottom:8px}.slap .pnote{margin-top:18px}
+  .slap-say{font:400 21px/1.3 var(--display);color:var(--gold-light);margin-top:20px;min-height:2.6em}
+  .wall{position:relative;aspect-ratio:1.2;border-radius:8px;overflow:hidden;background:#17100a}
+  .wall canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.ready .wall canvas{opacity:1}
+  .spot{position:absolute;aspect-ratio:1.5;translate:-50% -50%;padding:0;min-height:0;background:none;border-radius:50%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .spot::before{content:"";position:absolute;inset:6%;border:2px dashed rgba(249,227,164,.75);border-radius:50%;opacity:0;transition:opacity .3s}
+  .ready .spot:not(.busy)::before{opacity:.55}.ready .spot:not(.busy):hover::before{opacity:1}.over .spot{visibility:hidden}
+  .move .slap:not(.on) .spot::before{animation:beckon 2.4s ease-in-out infinite}.move .slap:not(.on) .spot:nth-of-type(2)::before{animation-delay:.5s}.move .slap:not(.on) .spot:nth-of-type(3)::before{animation-delay:1s}
+  @keyframes beckon{50%{scale:.94;border-color:#fff3cf}}
+  .tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;min-height:62px;margin-top:14px}
+  .tray li{font-size:14px;line-height:1.3;text-align:center;color:var(--muted)}.tray canvas{display:block;width:100%;border-radius:5px;margin-bottom:4px}
+  .tray .perfect{color:var(--gold-light);font-weight:600}.tray .perfect canvas{box-shadow:0 0 0 2px var(--gold)}
+  .move .tray li{animation:settle .5s both}
+  .left{font-size:15px;color:var(--muted);margin-top:8px}.over .left,.over .slap-say{display:none}
+  .score{font:400 clamp(34px,4vw,52px)/1.05 var(--display);color:var(--gold-light);margin-top:16px;outline:0}.verdict{font-size:18px}.slap-end .ctas{margin-top:16px}
+  /* Plan your tandoor night */
+  .plan{background:#f6ecd2;color:var(--ink)}
+  .plan .wrap{padding-block:clamp(48px,5vw,76px)}
+  .plan h2{background:none;color:var(--ink);font-size:clamp(30px,3.4vw,46px);margin-bottom:8px}.plan-top p{max-width:36em}
+  .plan :focus-visible{outline-color:var(--em)}
+  .plan-form{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px clamp(28px,4vw,56px);margin-top:28px}
+  .when{display:grid;gap:16px;align-content:start}.when label,.ask-g{display:grid;gap:6px;font-weight:600;font-size:15px}
+  .when input{width:100%;min-height:48px;padding:8px 12px;border:1px solid #a3946f;border-radius:4px;background:#fff;color:var(--ink);font:400 17px/1.2 Hind,system-ui,sans-serif}
+  .plan .stepper{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}.plan .stepper button{padding:0;min-height:48px;font-size:22px}
+  .stepper output{display:grid;place-items:center;font:400 26px/1 var(--display);background:#fff;border:1px solid #a3946f;border-radius:4px}
+  .plan fieldset{border:0;margin-bottom:18px}.plan legend{font-weight:600;font-size:15px;margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:44px;padding:8px 16px;background:#fff;box-shadow:inset 0 0 0 1px #a3946f;border-radius:999px;font-weight:400}
+  .chip:hover{box-shadow:inset 0 0 0 2px var(--em)}.chip[aria-pressed=true]{background:var(--em);color:#fff;box-shadow:none;font-weight:600}
+  .sheet{background:var(--paper);border-radius:8px;padding:clamp(20px,3vw,40px);margin-top:14px;box-shadow:0 18px 44px -26px rgba(60,40,5,.55)}
+  .sheet-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:14px 28px;border-bottom:1px solid #d9caa3;padding-bottom:20px}
+  .sheet h3{font-size:clamp(22px,2.3vw,30px);line-height:1.15;color:var(--ink)}.sheet-head>div:first-child{flex:1 1 320px}.sheet-head p{color:var(--ink-soft)}#p_note{flex:1 1 100%;color:var(--em);font-weight:600;overflow-wrap:anywhere}#p_note:empty{display:none}
+  .acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{min-height:44px;padding:8px 16px}.acts button+button{background:none;box-shadow:inset 0 0 0 1.5px #a3946f}
+  .tip{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px;padding:14px 18px;background:#fdebc0;border-radius:6px}.tip span{flex:1 1 280px}.tip button{background:var(--em);color:#fff;min-height:44px}
+  .steps{list-style:none;margin-top:26px}
+  @media (min-width:901px){.steps{columns:2;column-gap:44px}.steps li{break-inside:avoid}}
+  .steps li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:30px;padding-bottom:20px;position:relative}
+  .steps li::before{content:"";position:absolute;left:98px;top:12px;bottom:0;width:1px;background:#d0bf93}.steps li:last-child::before{display:none}
+  .steps li::after{content:"";position:absolute;left:93px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid #b08a34}.steps .main::after{background:#c8931f;border-color:#c8931f}
+  .steps time{font-weight:600;text-align:right;white-space:nowrap}.steps small{display:block;font-weight:400;font-size:14px;color:var(--ink-soft)}
+  .steps strong{display:block;font:400 19px/1.35 var(--display)}.steps p{font-size:15px;line-height:1.5;color:var(--ink-soft)}
+  .list{border-block:1px solid #d9caa3;margin-top:6px}.list summary{display:flex;align-items:baseline;gap:12px;min-height:56px;padding:14px 0;cursor:pointer;font:400 21px/1.3 var(--display);list-style:none}.list summary::-webkit-details-marker{display:none}
+  .list summary small{font:400 15px/1.4 Hind,system-ui,sans-serif;color:var(--ink-soft);flex:1}.list summary::after{content:"+";font:400 24px/1 Hind,system-ui,sans-serif}.list[open] summary::after{content:"\2212"}
+  .shop{columns:3 250px;column-gap:44px;padding-bottom:20px}.shop>div{break-inside:avoid;padding-bottom:14px}.shop h4{font:600 15px/1.4 Hind,system-ui,sans-serif;margin-bottom:2px}
+  .shop ul{list-style:none}.shop label{display:flex;align-items:baseline;gap:10px;padding:5px 0;font-size:15px;line-height:1.4;cursor:pointer}.shop li+li{border-top:1px solid #ece0c2}
+  .shop input{flex:none;width:18px;height:18px;accent-color:var(--em);translate:0 3px}.shop span{flex:1}.shop b{font-weight:600;white-space:nowrap}.shop input:checked~*{text-decoration:line-through;color:#7d735e}
+  .recipes{margin-top:16px}.recipes a{display:inline-block;padding:6px 0;margin-right:16px}.sheet .fine{margin-top:12px;color:var(--ink-soft);font-size:14px}
+  .plan-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-top:26px}.plan-cta p{font:400 23px/1.2 var(--display)}
+  @media (max-width:900px){.slap .wrap,.plan-form{grid-template-columns:minmax(0,1fr)}.when{grid-template-columns:1fr 1fr}.ask-g{grid-column:1/-1}.wall{aspect-ratio:1;margin-inline:calc(-1*clamp(20px,4vw,48px));border-radius:0;order:-1}.slap .wrap{padding-top:0}}
+  @media (max-width:560px){.steps li{grid-template-columns:70px minmax(0,1fr);gap:26px}.steps li::before{left:82px}.steps li::after{left:77px}.steps time{font-size:15px}.acts,.acts button,.plan-cta .cta{width:100%}.acts{display:grid;grid-template-columns:1fr 1fr}.acts button:first-child{grid-column:1/-1}}
+  @media print{html.print-plan body>*:not(main),html.print-plan main>*:not(.plan),.print-plan .plan-top,.print-plan .plan-form,.print-plan .plan-cta,.print-plan .acts,.print-plan .veil,.print-plan .chatbox{display:none!important}html.print-plan,.print-plan body,.print-plan .plan,.print-plan .sheet{background:#fff!important;box-shadow:none;padding:0;margin:0}}
   @media (max-width:900px){
     nav a:not(.cta){display:none}
     header .wrap{min-height:66px}.top{padding-top:66px}
@@ -396,7 +439,6 @@
   @media (max-width:760px){
     html:not(.move) .reel{grid-template-columns:repeat(2,minmax(0,1fr))}
     .move .film{height:620vh}.film .ctas{gap:8px}.film .ctas .cta{padding-inline:12px;font-size:15px;white-space:nowrap}.move .film .f1 .unit{top:46%}.move .film .garden>img{object-position:76% 50%;transform:none}.move .film .garden .unit{left:50%;bottom:auto;top:23%;height:min(31vh,84vw)}.move .film .garden .floor{left:50%;bottom:auto;top:calc(23% + min(31vh,84vw) - 8vh);height:14vh}.move .film figcaption{bottom:92px}.move .film .ctas .cta{width:auto}
-    .pillars .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
     
     .cards{grid-template-columns:minmax(0,1fr)}
     .card .cta{width:100%}
@@ -430,6 +472,7 @@
     <nav aria-label="Main">
       <a href="#range">The range</a>
       <a href="#why">What it&rsquo;s made of</a>
+      <a href="#plan">Plan a dinner</a>
       <a href="#questions">Questions</a>
       <a href="#pricing">Get pricing</a>
       <a class="cta" href="#join">Pre-order now</a>
@@ -447,7 +490,7 @@
       <div class="story">
         <p>Gogi &amp; Co. brings the tandoor oven home. We want everyone, not just restaurants and not just Indian families, to cook real tandoori food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
         <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor oven</a></div>
-        <p class="pnote"><span id="heropay">Order now, pay from <span class="js-payopen">1 January 2027</span>. Ship dates are estimates.</span></p>
+        <p class="pnote"><span id="heropay">Order now. In Ohio, pay from <span class="js-payopen">1 January 2027</span>; outside Ohio, pay once your freight price is confirmed. Ship dates are estimates.</span></p>
       </div>
   </section>
 </div>
@@ -488,22 +531,20 @@
 
   <div class="ribbon" id="after-film"><ul><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul><ul aria-hidden="true"><li>Butter naan</li><li>Tandoori roti</li><li>Seekh kebab</li><li>Lachha paratha</li><li>Paneer tikka</li><li>Garlic naan</li><li>Chicken tikka</li><li>Tandoori gobhi</li></ul></div>
 
-  <section class="pillars"><div class="wrap">
-    <div>
-      <div class="pic "><span class="lit"></span><span class="mouth"><img src="clay-mouth.webp" width="618" height="430" alt="Looking into the terracotta clay pot of a round steel tandoor oven" loading="lazy"></span></div>
-      <h3>A real tandoor oven</h3>
-      <p>A clay-lined tandoor oven sized for the backyard, so the heat and flavour of a restaurant oven come to your patio.</p>
+  <section class="slap" id="slap" hidden aria-label="Slap a naan, a small game"><div class="wrap">
+    <div class="slap-txt">
+      <h2>Slap a naan.</h2>
+      <p>Six doughs, one hot clay wall. Tap the wall to slap one on, then tap it again to peel it off. Too soon and it&rsquo;s dough. Too late and it&rsquo;s charcoal.</p>
+      <p class="slap-say" role="status">Tap the wall to slap one on.</p>
+      <ul class="tray" aria-label="Your naans"></ul>
+      <p class="left"></p>
+      <div class="slap-end" hidden>
+        <p class="score" tabindex="-1"></p><p class="verdict"></p>
+        <div class="ctas"><button type="button" class="again">Go again</button><a class="cta line" href="/cookbook/en/#naan">Get the naan recipe</a></div>
+      </div>
+      <p class="pnote">Played fast: a real naan takes about 2 to 3 minutes. Photo shows another tandoor oven.</p>
     </div>
-    <div>
-      <div class="pic "><img class="photo" src="food-tandoori-roti.webp" width="800" height="800" alt="Tandoori roti, blistered and charred from the tandoor oven" loading="lazy"></div>
-      <h3>Roti and paratha at home</h3>
-      <p>Fresh roti and paratha shouldn't need a restaurant, or a trip to India. Slap them on the hot clay wall in your own backyard, then lower seekh kebabs into the heat on long steel skewers, with paneer and vegetables.</p>
-    </div>
-    <div>
-      <div class="pic "><img class="photo" src="food-skewers.webp" width="800" height="800" alt="A row of grilled skewers" loading="lazy"></div>
-      <h3>Made to share</h3>
-      <p>Built for weekends, cookouts and family get-togethers. Light it up, gather your people, and cook together.</p>
-    </div>
+    <div class="wall"><canvas aria-hidden="true"></canvas><button type="button" class="spot" aria-label="Slap a naan on spot 1"></button><button type="button" class="spot" aria-label="Slap a naan on spot 2"></button><button type="button" class="spot" aria-label="Slap a naan on spot 3"></button></div>
   </div></section>
 
   <section class="only" id="why">
@@ -623,7 +664,7 @@
       <div>
         <p class="batch">Pre-order</p>
         <h2>Pre-order now.</h2>
-        <p class="sub" id="cartsub">Order now, pay after the holidays.* <strong>We take payment from <span class="js-payopen">1 January 2027</span>.</strong> Place your order today and we'll email your payment link or invoice then.</p>
+        <p class="sub" id="cartsub">Order now.* <strong>In Ohio, we take payment from <span class="js-payopen">1 January 2027</span>.</strong> Outside Ohio, we confirm your freight price and email you a secure payment link. Place your order today.</p>
         <p class="offer" id="multioffer"><strong>Buy 2 or more, save $50 on each.&dagger;</strong> Starting a catering or food business? The more you order, the more you save, and the cart shows the price as you go.</p>
         <p class="pnote offer-note">&dagger;Compared with the price of one tandoor oven. Orders of 6 or more, and orders that need a custom delivery quote, are paid by a Stripe invoice we email you. For outdoor charcoal use. Not yet NSF certified or gas listed: licensed food businesses need approval from their health and fire departments first.</p>
         <a class="cta open" href="#join">Pre-order now</a>
@@ -668,7 +709,7 @@
         <p class="fine"><strong>Changed your mind? Cancel within 24 hours of paying for a full refund. After that, all sales are final. If you cancel later but before it leaves India, we keep $200 per tandoor oven plus costs already paid for your order. Full refund if not shipped in 90 days. Sold as is, with no warranty, as far as your state’s law allows. Ask us any time for a written copy of this policy.</strong></p>
         <button type="submit" id="paybtn">Place my order</button>
         <p class="fine" id="c_err" role="alert" hidden></p>
-        <p class="fine" id="payfine">*No payment is taken today. From 1 January we email your payment link or invoice, and your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
+        <p class="fine" id="payfine">*No payment is taken today. In Ohio, we email your payment link or invoice from 1 January. Outside Ohio, we email your freight price and payment link once delivery is confirmed. Your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
         <p class="fine ask-link"><a href="#pricing">Just have a question? Ask us.</a></p>
         <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor oven is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
@@ -689,10 +730,37 @@
       </div>
       <div>
         <h3>How it works</h3>
-        <ol><li><strong>Tell us where.</strong> Fill in the cart with your details.</li><li><strong>Pay securely.</strong> By card through Stripe, from 1 January 2027: at our secure checkout for 1 to 5 tandoor ovens with flat-rate delivery, or by a Stripe invoice we email you for 6 or more and for custom delivery quotes.</li><li><strong>We deliver.</strong> We email you when it reaches Ohio and arrange delivery.</li></ol>
+        <ol><li><strong>Tell us where.</strong> Fill in the cart with your details.</li><li><strong>Pay securely.</strong> By card through Stripe. In Ohio, from 1 January 2027, at our secure checkout for 1 to 5 tandoor ovens with flat-rate delivery. Outside Ohio, by a secure payment link once your freight price is confirmed. For 6 or more, or other custom quotes, by a Stripe invoice we email you.</li><li><strong>We deliver.</strong> We email you when it reaches Ohio and arrange delivery.</li></ol>
       </div>
     </div>
   </section>
+
+  <section class="plan" id="plan" hidden><div class="wrap">
+    <div class="plan-top">
+      <h2>Plan your tandoor night.</h2>
+      <p>Say who&rsquo;s coming and what you fancy. You get a cooking plan that works back from dinner, and one shopping list.</p>
+    </div>
+    <div class="plan-form">
+      <div class="when">
+        <div class="ask-g"><span id="p_glab">How many people?</span><div class="stepper" role="group" aria-labelledby="p_glab"><button type="button" id="p_less" aria-label="Fewer people">&minus;</button><output id="p_guests">6</output><button type="button" id="p_more" aria-label="More people">+</button></div></div>
+        <label>Which day?<input type="date" id="p_day"></label>
+        <label>Dinner at<input type="time" id="p_time" step="900"></label>
+      </div>
+      <div id="p_dishes"></div>
+    </div>
+    <p id="p_none" hidden>Pick a bread or something for the skewers to start.</p>
+    <div class="sheet" id="p_out" aria-live="off">
+      <div class="sheet-head"><div><h3 id="p_head"></h3><p id="p_count"></p></div>
+        <div class="acts"><button type="button" id="p_share">Share the plan</button><button type="button" id="p_cal">Add to calendar</button><button type="button" id="p_print">Print</button></div>
+        <p id="p_note" role="status"></p></div>
+      <div id="p_tip" class="tip" hidden></div>
+      <ol id="p_steps" class="steps"></ol>
+      <details class="list"><summary>Shopping list <small id="p_shopn"></small></summary><div id="p_shop" class="shop"></div></details>
+      <p class="recipes"><strong>Recipes:</strong> <span id="p_recipes"></span></p>
+      <p class="fine">Times and amounts are starting points from our free cookbook. Every tandoor oven and every charcoal is different, so trust your eyes and a thermometer. A new clay pot needs its slow <a href="/cookbook/en/#cure">first fire</a> before you cook. Outdoor use only.</p>
+    </div>
+    <div class="plan-cta"><p>All you need now is the tandoor oven.</p><a class="cta" href="#join">Pre-order now</a></div>
+  </div></section>
 
   <section class="faq" id="questions"><div class="wrap">
     <div>
@@ -912,7 +980,7 @@
           if(!res.ok||!d.number){ throw new Error(d.error||''); }
           if(d.checkout_url && /^https:\/\/checkout\.stripe\.com\//.test(d.checkout_url)){ location.href=d.checkout_url; return; }
           var n='Your order number is '+d.number+'. ';
-          if(d.status==='quote') thanks('Thank you. '+n+'We\'ll email you a custom price for your order, delivery included, before you pay. Delivery price and timing are confirmed in that quote. No payment has been taken.');
+          if(d.status==='quote') thanks('Thank you. '+n+'We\'ll email you a custom price for your order, delivery included, and a secure way to pay. Delivery price and timing are confirmed in that quote. No payment has been taken.');
           else if(d.status==='review') thanks('Thank you. '+n+'We\'ll be in touch about how you\'ll use your tandoor ovens, then email you a secure Stripe invoice. No payment has been taken.');
           else if(PAY_OPEN) thanks('Thank you. '+n+'We\'ll email you a secure Stripe invoice for your order, with tax worked out, before anything is charged. No payment has been taken.');
           else thanks('Thank you, your order is in. '+n+'No payment has been taken. From '+PAY_OPENS+' we\'ll email your payment link or invoice, and your order is confirmed when you pay.');
@@ -973,6 +1041,8 @@
   })();
 </script>
 <script src="/motion.js" defer></script>
+<script src="/slap.js" defer></script>
+<script src="/plan.js" defer></script>
 <script src="/finder.js" defer></script>
 <script src="/view3d.js" defer></script>
 <script src="/chat.js" defer></script>

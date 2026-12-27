@@ -3,7 +3,8 @@
 // Secrets (set in Cloudflare by the owner, never committed): STRIPE_KEY, STRIPE_WEBHOOK_SECRET, HUBSPOT_TOKEN, DASH_KEY, MAIL_KEY (mailer, /feed only),
 // and for test orders STRIPE_TEST_KEY, STRIPE_TEST_WEBHOOK_SECRET (Stripe test mode: no real money).
 // Test orders (cart opened with ?test=1) are numbered TEST-…, use Stripe test mode, skip HubSpot and are left out of /stats.
-// Variables: SITE, PAY_LIVE ("true" only after Upvan switches payments on), PAY_OPENS_AT (ISO time).
+// Variables: SITE, PAY_LIVE ("true" only after Upvan switches payments on), PAY_OPENS_AT (ISO time),
+// PAY_OUT_OF_OHIO ("true" lets freight buyers in FREIGHT_STATES pay by pay link before Ohio opens).
 import { quote, unitPrice } from './pricing.js';
 
 const HUBSPOT_OWNER = '107831619';
@@ -32,13 +33,29 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS paylinks (number TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, session TEXT, url TEXT, made INTEGER)',
   // "Add one more": a buyer who just paid for one tandoor oven can add a second at the 2-oven price (one per paid order).
   'CREATE TABLE IF NOT EXISTS addons (parent TEXT PRIMARY KEY, number TEXT NOT NULL, made INTEGER NOT NULL)',
+  // Delivery address a freight buyer outside Ohio gave on the pay page. Stripe does not collect it, so it can't be changed there.
+  'CREATE TABLE IF NOT EXISTS shipto (number TEXT PRIMARY KEY, name TEXT NOT NULL, line1 TEXT NOT NULL, line2 TEXT, city TEXT NOT NULL, state TEXT NOT NULL, zip TEXT NOT NULL, at INTEGER NOT NULL)',
 ];
 let ready;
 const setUp = db => (ready ??= db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
 
 const text = (v, n) => (typeof v === 'string' && v.trim() ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n) : null);
 const json = (body, status, origin) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...(origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {}) } });
-const paymentsOpen = (env, test) => test ? !!env.STRIPE_TEST_KEY : env.PAY_LIVE === 'true' && Date.now() >= Date.parse(env.PAY_OPENS_AT || '2027-01-01T05:00:00Z') && !!env.STRIPE_KEY;
+const hasKey = (env, test) => !!(test ? env.STRIPE_TEST_KEY : env.STRIPE_KEY);
+// Ohio buyers pay from PAY_OPENS_AT (the vendor's licence date). Test orders follow the same date, so the sandbox shows the real rule.
+const ohioOpen = (env, test) => hasKey(env, test) && (test || env.PAY_LIVE === 'true') && Date.now() >= Date.parse(env.PAY_OPENS_AT || '2027-01-01T05:00:00Z');
+// Buyers outside Ohio, delivered by freight carrier, may pay earlier: Ohio sales tax does not apply when the vendor must deliver
+// outside Ohio (OAC 5703-9-39), so no Ohio licence is needed for these sales. Only these states for now (state-law check, 27 Dec 2026).
+// No sales tax is charged on them (no registration there at our size). [first ZIP3, last ZIP3]
+const FREIGHT_STATES = { TX: ['Texas', [750, 799], [885, 885]], NY: ['New York', [5, 5], [100, 149]], NJ: ['New Jersey', [70, 89]], FL: ['Florida', [320, 339], [341, 349]],
+  IL: ['Illinois', [600, 629]], GA: ['Georgia', [300, 319], [398, 399]], AZ: ['Arizona', [850, 865]], NV: ['Nevada', [889, 898]], MI: ['Michigan', [480, 499]], VA: ['Virginia', [201, 201], [220, 246]] };
+const zipState = zip => {
+  const raw = String(zip || '').trim(), d = raw.replace(/\D/g, '');
+  if (d.length !== 5 && d.length !== 9 || /[A-Za-z]/.test(raw)) return null;
+  const p = +d.slice(0, 3);
+  return Object.keys(FREIGHT_STATES).find(k => FREIGHT_STATES[k].slice(1).some(([a, b]) => p >= a && p <= b)) || null;
+};
+const canPay = (env, o) => zipState(o.zip) ? hasKey(env, !!o.test) && (!!o.test || env.PAY_OUT_OF_OHIO === 'true') : ohioOpen(env, !!o.test);
 const DAY = 864e5, SHIP_DAYS = 90, TERMS_VERSION = 'preorder-terms 26 Dec 2026';
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const same = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
@@ -60,9 +77,9 @@ async function stripe(env, path, form, test) {
   return d;
 }
 
-function checkoutForm(env, o) {
+function checkoutForm(env, o, ship) {
   const site = env.SITE;
-  return {
+  const f = {
     mode: 'payment', client_reference_id: o.number, 'metadata[order]': o.number, 'payment_intent_data[metadata][order]': o.number,
     customer_email: o.email, 'phone_number_collection[enabled]': 'true',
     'line_items[0][quantity]': String(o.qty), 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(o.unit * 100),
@@ -76,7 +93,24 @@ function checkoutForm(env, o) {
     'custom_text[submit][message]': 'Cancel within 24 hours of paying for a full refund. After that, all sales final: cancel before it leaves India and we keep $200 per tandoor plus costs. Ships within 90 days* of payment, or full refund.',
     success_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}&paid=1&cs={CHECKOUT_SESSION_ID}#join`, cancel_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}#join`,
   };
+  if (!ship) return f;
+  // Freight outside Ohio: the address was checked on our pay page and Stripe gets it fixed (no address form at Stripe), delivery is its own line, no sales tax.
+  for (const k of Object.keys(f)) if (k.startsWith('shipping_')) delete f[k];
+  const where = `${ship.city}, ${ship.state} ${ship.zip}`;
+  Object.assign(f, {
+    'automatic_tax[enabled]': 'false', 'metadata[ship_state]': ship.state, 'payment_intent_data[metadata][ship_state]': ship.state,
+    'line_items[0][price_data][product_data][description]': `Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Ships within 90 days of payment. Delivered by freight carrier to ${where}.`,
+    'payment_intent_data[shipping][name]': ship.name, 'payment_intent_data[shipping][address][line1]': ship.line1, 'payment_intent_data[shipping][address][city]': ship.city,
+    'payment_intent_data[shipping][address][state]': ship.state, 'payment_intent_data[shipping][address][postal_code]': ship.zip, 'payment_intent_data[shipping][address][country]': 'US',
+  });
+  if (ship.line2) f['payment_intent_data[shipping][address][line2]'] = ship.line2;
+  if (o.delivery > 0) Object.assign(f, {
+    'line_items[1][quantity]': '1', 'line_items[1][price_data][currency]': 'usd', 'line_items[1][price_data][unit_amount]': String(o.delivery * 100),
+    'line_items[1][price_data][tax_behavior]': 'exclusive', 'line_items[1][price_data][product_data][name]': `Freight delivery to ${where}`,
+  });
+  return f;
 }
+const SHIPTO = 'SELECT * FROM shipto WHERE number = ?';
 
 async function hubspot(env, path, method, body) {
   const r = await fetch('https://api.hubapi.com' + path, { method, headers: { authorization: 'Bearer ' + env.HUBSPOT_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -151,7 +185,7 @@ async function placeOrder(req, env, ctx) {
   let status;
   if (q.byQuote || !q.flat) status = 'quote';
   else if (q.review || food === 'yes') status = 'review'; // food businesses: approvals are checked before payment
-  else status = paymentsOpen(env, test) ? 'checkout' : 'ordered';
+  else status = ohioOpen(env, test) ? 'checkout' : 'ordered';
 
   const db = env.DB; await setUp(db);
   const now = Date.now();
@@ -207,7 +241,9 @@ async function addOne(req, env, ctx) {
   const o = await db.prepare('SELECT * FROM orders WHERE number = ?').bind(parent).first();
   if (!o || o.qty !== 1 || !o.paid_at || o.status !== 'paid' || o.delivery === null || o.total === null) return no();
   const test = !!o.test;
-  if (!paymentsOpen(env, test)) return no();
+  if (!canPay(env, o)) return no();
+  const ship = zipState(o.zip) ? await db.prepare(SHIPTO).bind(parent).first() : null;
+  if (zipState(o.zip) && !ship) return no();
   let s;
   try { s = await stripeGet(env, 'checkout/sessions/' + cs, test); } catch (e) { return no(); }
   if (s.client_reference_id !== parent || s.payment_status !== 'paid' || (s.payment_intent && o.payment_intent && s.payment_intent !== o.payment_intent)) return no();
@@ -227,13 +263,14 @@ async function addOne(req, env, ctx) {
       o.food_business, o.health_ok, o.test, TERMS_VERSION, `Second tandoor oven added to ${parent} (2-oven price, delivered together).`).first();
     number = await numberOrder(db, row.id, test);
     await db.prepare('INSERT OR IGNORE INTO addons (parent, number, made) VALUES (?, ?, ?)').bind(parent, number, now).run();
+    if (ship) await db.prepare('INSERT OR REPLACE INTO shipto (number, name, line1, line2, city, state, zip, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(number, ship.name, ship.line1, ship.line2, ship.city, ship.state, ship.zip, now).run();
     add = { number, status: 'checkout', qty: 1, unit, goods: unit, delivery: 0, total: unit, zone: `together with ${parent}`, zip: o.zip, name: o.name, email: o.email, phone: o.phone,
       food_business: o.food_business, health_ok: o.health_ok, test };
     if (!test) ctx.waitUntil(toHubspot(env, add).catch(() => {}));
   }
   const x = add || await db.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
   try {
-    const sess = await stripe(env, 'checkout/sessions', checkoutForm(env, { ...x, test, addon_of: parent }), test);
+    const sess = await stripe(env, 'checkout/sessions', checkoutForm(env, { ...x, test, addon_of: parent }, ship), test);
     await db.prepare('UPDATE orders SET stripe_session = ? WHERE number = ?').bind(sess.id, number).run();
     return json({ number, checkout_url: sess.url }, 200, origin);
   } catch (e) {
@@ -290,6 +327,10 @@ async function stripeEvent(req, env, ctx) {
       // a second part-payment: not added up automatically, so leave a note to check Stripe
       await env.DB.prepare("UPDATE orders SET note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND instr(coalesce(note, ''), ?) = 0")
         .bind(`Another payment ${got} (${s.payment_intent}): check Stripe and mark paid by hand if the total is covered.`, number, s.payment_intent).run();
+    } else if (o && !o.paid_at && !short && await wrongPlace(env, o, s, ship, mode)) {
+      // Delivery address check failed (Ohio before its date, or not the address checked on our pay page): never marked paid, refund it.
+      await env.DB.prepare("UPDATE orders SET status = 'short', paid_total = NULL, payment_intent = ?, note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND paid_at IS NULL")
+        .bind(s.payment_intent || null, `Stripe payment ${got} came with a delivery address we can't accept yet (${(ship.address && ship.address.state) || (s.metadata && s.metadata.ship_state) || 'none'}): NOT marked paid, do not ship, refund in full.`, number).run();
     } else if (o && !o.paid_at && !short) { // Stripe can send the same event twice: the first one sets the 90-day date
       const fullNote = o.status === 'short' ? 'Later paid in full: the earlier short-payment warning no longer applies.' : null;
       const zipNote = shipZip && shipZip.slice(0, 5) !== String(o.zip).slice(0, 5) ? `Delivery ZIP at checkout ${shipZip} differs from cart ZIP ${o.zip}: check the delivery fee.` : null;
@@ -311,6 +352,16 @@ async function stripeEvent(req, env, ctx) {
   return new Response('ok');
 }
 
+// Ohio addresses can't pay before Ohio opens; a freight order must carry the state saved on our pay page, unchanged.
+async function wrongPlace(env, o, s, ship, mode) {
+  const st = ship.address && ship.address.state ? String(ship.address.state).toUpperCase() : null;
+  if (st === 'OH' && !ohioOpen(env, !!mode)) return true;
+  if (!zipState(o.zip)) return false;
+  const saved = await env.DB.prepare(SHIPTO).bind(o.number).first();
+  const meta = s.metadata && s.metadata.ship_state;
+  return !saved || saved.state !== zipState(o.zip) || meta !== saved.state || (st !== null && st !== saved.state);
+}
+
 // Owner updates after payment, for the 90-day rules: shipped, delivered, promised_by, delay notice (with the new date), refund,
 // and a notices log (notice: "week8" | "delay" | …, drafted, sent, buyer_reply), and paid by hand (paid + paid_total). POST /update?key=…
 // body {"number":"GOGI-1001","shipped":"2027-02-10"} or {"number":…,"delay_notice":"2027-03-01","new_date":"2027-04-15"} or {"number":…,"refunded":"2027-03-02","refund_total":82400}
@@ -322,8 +373,8 @@ const payPage = (msg, status = 200, form = '') => new Response(`<!doctype html><
 const newToken = () => hex(crypto.getRandomValues(new Uint8Array(18)));
 
 async function payLink(req, url, env) {
-  let number = url.searchParams.get('o'), t = url.searchParams.get('t');
-  if (req.method === 'POST') { const f = await req.formData().catch(() => null); number = f && f.get('o'); t = f && f.get('t'); }
+  let number = url.searchParams.get('o'), t = url.searchParams.get('t'), form = null;
+  if (req.method === 'POST') { const f = form = await req.formData().catch(() => null); number = f && f.get('o'); t = f && f.get('t'); }
   number = String(number || '').slice(0, 20); t = String(t || '').slice(0, 64);
   await setUp(env.DB);
   const link = /^(GOGI-|TEST-)?\d{1,7}$/.test(number) && t.length === 36 ? await env.DB.prepare('SELECT * FROM paylinks WHERE number = ?').bind(number).first() : null;
@@ -333,14 +384,23 @@ async function payLink(req, url, env) {
   if (o.status === 'refunded') return payPage(`Order ${number} was refunded. Please email us if you would like to order again.`);
   if (o.paid_at || o.status === 'paid') return payPage(`Order ${number} is already paid. Thank you!`);
   if (o.total === null || o.total === undefined || !['ordered', 'checkout'].includes(o.status)) return payPage(`Order ${number} needs a quick check from us before payment. We will email you.`);
-  if (!paymentsOpen(env, !!o.test)) return payPage(`Payment for order ${number} opens on 1 January 2027. Please use this same link then.`);
+  const state = zipState(o.zip);
+  if (!canPay(env, o)) return payPage(state ? `Payment for order ${number} isn't open yet. We'll email you as soon as it is, and this same link will work then.` : `Payment for order ${number} opens on 1 January 2027. Please use this same link then.`);
+  if (state) return freightPay(form, env, o, link, state);
   if (req.method !== 'POST') return payPage(`Order ${number}: ${o.qty} × Gogi & Co. Home Tandoor Oven, ${money(o.total)} plus any sales tax. Press the button to pay securely with Stripe.`, 200,
-    `<form method="post" action="/pay"><input type="hidden" name="o" value="${number}"><input type="hidden" name="t" value="${link.token}"><button style="font:inherit;padding:.6em 1.4em;background:#0E4D33;color:#fff;border:0;border-radius:6px;cursor:pointer">Pay now</button></form>`);
+    `<form method="post" action="/pay"><input type="hidden" name="o" value="${number}"><input type="hidden" name="t" value="${link.token}"><button style="${BTN}">Pay now</button></form>`);
   // Reuse the open Stripe page for 23 hours (Stripe pages last 24); otherwise close the old ones and make one new page.
   if (link.url && link.made > Date.now() - 23 * 3600e3) return Response.redirect(link.url, 303);
+  return openCheckout(env, o, link, null);
+}
+
+const BTN = 'font:inherit;padding:.6em 1.4em;background:#0E4D33;color:#fff;border:0;border-radius:6px;cursor:pointer';
+const attr = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function openCheckout(env, o, link, ship) {
+  const number = o.number;
   try {
     for (const old of new Set([link.session, o.stripe_session].filter(Boolean))) await stripe(env, `checkout/sessions/${old}/expire`, {}, !!o.test).catch(() => {});
-    const s = await stripe(env, 'checkout/sessions', checkoutForm(env, o), !!o.test);
+    const s = await stripe(env, 'checkout/sessions', checkoutForm(env, o, ship), !!o.test);
     await env.DB.batch([
       env.DB.prepare('UPDATE paylinks SET session = ?, url = ?, made = ? WHERE number = ?').bind(s.id, s.url, Date.now(), number),
       env.DB.prepare("UPDATE orders SET stripe_session = ?, status = 'checkout' WHERE number = ? AND paid_at IS NULL AND status IN ('ordered', 'checkout')").bind(s.id, number),
@@ -350,6 +410,59 @@ async function payLink(req, url, env) {
     await env.DB.prepare("UPDATE orders SET note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND instr(coalesce(note, ''), 'Pay link failed') = 0").bind(('Pay link failed: ' + e.message).slice(0, 300), number).run();
     return payPage('The payment page could not open just now. Please try again in a few minutes, or email us and we will send an invoice.', 502);
   }
+}
+
+// Freight buyers outside Ohio give the full delivery address here, before Stripe. It must be in the state of the order's ZIP
+// (one of FREIGHT_STATES, never Ohio) and keep that ZIP. Stripe gets it fixed, so it can't be changed at checkout.
+async function freightPay(f, env, o, link, state) {
+  const number = o.number, zip5 = String(o.zip).replace(/\D/g, '').slice(0, 5);
+  const saved = await env.DB.prepare(SHIPTO).bind(number).first();
+  const v = k => (f ? text(f.get(k), k === 'city' ? 60 : 100) : saved ? saved[k] : null);
+  const a = { name: v('name') || (f ? null : o.name), line1: v('line1'), line2: v('line2'), city: v('city'), state: f ? String(f.get('state') || '').toUpperCase() : state, zip: zip5 };
+  const form = err => payPage(`${err ? `<strong style="color:#a00">${err}</strong><br>` : ''}Order ${number}: ${o.qty} × Gogi & Co. Home Tandoor Oven, ${money(o.total)} including freight delivery. No sales tax is charged. A freight carrier delivers it to the address below, in ${FREIGHT_STATES[state][0]}. We can't deliver this order to Ohio or collect it in Ohio.`, err ? 400 : 200,
+    `<form method="post" action="/pay" style="display:grid;gap:.5em;max-width:24em"><input type="hidden" name="o" value="${number}"><input type="hidden" name="t" value="${link.token}"><input type="hidden" name="addr" value="1">
+    <label>Name<br><input name="name" required maxlength="100" value="${attr(a.name)}" style="width:100%;font:inherit"></label>
+    <label>Street address<br><input name="line1" required maxlength="100" value="${attr(a.line1)}" style="width:100%;font:inherit"></label>
+    <label>Apartment, suite (optional)<br><input name="line2" maxlength="100" value="${attr(a.line2)}" style="width:100%;font:inherit"></label>
+    <label>City<br><input name="city" required maxlength="60" value="${attr(a.city)}" style="width:100%;font:inherit"></label>
+    <label>State<br><select name="state" style="font:inherit"><option value="${state}">${FREIGHT_STATES[state][0]}</option></select></label>
+    <label>ZIP code<br><input value="${zip5}" readonly style="font:inherit;background:#eee"></label>
+    <small>The ZIP code is the one on your order, so the freight price stays right. To change it, email us.</small>
+    <button style="${BTN}">Pay now</button></form>`);
+  if (!f || !f.get('addr')) return form();
+  if (!a.name || !a.line1 || !a.city) return form('Please fill in your name, street address and city.');
+  if (a.state !== state || zipState(a.zip) !== state) return form(`This order can only be delivered in ${FREIGHT_STATES[state][0]}. Please email us if that is not right.`);
+  const unchanged = saved && ['name', 'line1', 'line2', 'city', 'state', 'zip'].every(k => (saved[k] || null) === (a[k] || null));
+  if (!unchanged) await env.DB.prepare('INSERT OR REPLACE INTO shipto (number, name, line1, line2, city, state, zip, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(number, a.name, a.line1, a.line2, a.city, a.state, a.zip, Date.now()).run();
+  if (unchanged && link.url && link.made > Date.now() - 23 * 3600e3) return Response.redirect(link.url, 303);
+  return openCheckout(env, o, link, a);
+}
+
+// Owner: confirm the freight price on a custom-quote order in one of FREIGHT_STATES, which turns it into a payable order
+// and gives its pay link. GET /confirm?o=808&key=… shows the form; test orders (TEST-…) need no key.
+async function confirmFreight(req, url, env) {
+  let number = url.searchParams.get('o'), key = url.searchParams.get('key') || '', usd = null;
+  if (req.method === 'POST') { const f = await req.formData().catch(() => null); number = f && f.get('o'); key = String(f && f.get('key') || ''); usd = f && f.get('delivery'); }
+  number = String(number || '').slice(0, 20);
+  const test = /^TEST-\d{1,7}$/.test(number);
+  if (!test && !(!!env.DASH_KEY && env.DASH_KEY.length >= 12 && same(key.slice(0, 200), env.DASH_KEY))) return new Response('locked', { status: 401 });
+  await setUp(env.DB);
+  const o = /^(GOGI-|TEST-)?\d{1,7}$/.test(number) ? await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first() : null;
+  if (!o) return payPage('No such order.', 404);
+  const state = zipState(o.zip);
+  if (!state || o.status !== 'quote' || o.unit === null || o.goods === null || o.qty >= 6 || o.food_business === 'yes')
+    return payPage(`Order ${number} can't be confirmed here: it must be a custom-quote order of 1 to 5 tandoor ovens, not for a food business, with a ZIP in ${Object.values(FREIGHT_STATES).map(x => x[0]).join(', ')}.`, 400);
+  const d = Math.round(+usd);
+  if (req.method !== 'POST' || !(d >= 1 && d <= 5000)) return payPage(`Order ${number}: ${attr(o.name)}, ${o.qty} × tandoor oven ${money(o.goods)}, ZIP ${attr(o.zip)} (${FREIGHT_STATES[state][0]}). ${attr(o.zone || '')}`, 200,
+    `<form method="post" action="/confirm"><input type="hidden" name="o" value="${number}"><input type="hidden" name="key" value="${attr(key)}"><label>Confirmed freight price in dollars<br><input name="delivery" inputmode="numeric" required style="font:inherit"></label> <button style="${BTN}">Confirm price</button></form>`);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE orders SET delivery = ?, total = goods + ?, zone = ?, status = 'ordered', note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND status = 'quote'")
+      .bind(d, d, `freight carrier to ${FREIGHT_STATES[state][0]}, confirmed`, `Freight price confirmed: ${money(d)}.`, number),
+    env.DB.prepare('INSERT OR IGNORE INTO paylinks (number, token) VALUES (?, ?)').bind(number, newToken()),
+  ]);
+  const t = (await env.DB.prepare('SELECT token FROM paylinks WHERE number = ?').bind(number).first()).token;
+  const link = `${url.origin}/pay?o=${number}&t=${t}`;
+  return payPage(`Order ${number} confirmed: ${money(o.goods + d)} including ${money(d)} freight. Send this pay link to ${attr(o.email)}:<br><a href="${link}">${link}</a>`);
 }
 
 // Owner list: every unpaid order with a price, and its lasting pay link (for the 1 January emails). Makes tokens as needed.
@@ -587,7 +700,7 @@ async function feed(env) {
   await setUp(env.DB);
   const since = Date.now() - 7 * DAY, settled = Date.now() - 30e3; // 30 s: lets the HubSpot copy finish, so its link is in the email
   const { results: neworders } = await env.DB.prepare(`SELECT * FROM orders WHERE created > ? AND created < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new') ORDER BY id LIMIT 20`).bind(since, settled).all();
-  const { results: paid } = await env.DB.prepare(`SELECT * FROM orders WHERE paid_at > ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid') ORDER BY paid_at LIMIT 20`).bind(since).all();
+  const { results: paid } = await env.DB.prepare(`SELECT orders.*, shipto.line1 AS to1, shipto.line2 AS to2, shipto.city AS tocity, shipto.state AS tostate FROM orders LEFT JOIN shipto ON shipto.number = orders.number WHERE paid_at > ? AND orders.number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid') ORDER BY paid_at LIMIT 20`).bind(since).all();
   const { results: shorts } = await env.DB.prepare(`SELECT * FROM orders WHERE status = 'short' AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'short') ORDER BY id LIMIT 20`).all();
   const { results: asks } = await env.DB.prepare(`SELECT * FROM requests WHERE created > ? AND created < ? AND ref IS NOT NULL AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const t = o => (o.test ? 'TEST (not real): ' : '');
@@ -599,7 +712,7 @@ async function feed(env) {
     ...paid.map(o => ({ kind: 'paid', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
       subject: `${t(o)}PAID ${o.number}: ${o.name}, ${money(o.paid_total / 100)}`,
       body: [`${o.number} · PAID ${money(o.paid_total / 100)} incl. tax and delivery`, `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone || 'not given'}`,
-        `${o.qty} × Home Tandoor Oven · delivery ZIP ${o.ship_zip || o.zip}`, `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+        `${o.qty} × Home Tandoor Oven · delivery ZIP ${o.ship_zip || o.zip}`, o.to1 ? `Deliver by FREIGHT CARRIER only to: ${o.to1}${o.to2 ? ', ' + o.to2 : ''}, ${o.tocity}, ${o.tostate} ${o.zip}. No sales tax charged (outside Ohio). Never hand over in Ohio.` : '', `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
     ...shorts.map(o => ({ kind: 'short', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
       subject: o.paid_total === null || o.total === null ? `${t(o)}CHECK PAYMENT ${o.number}: ${o.name}, DON'T SHIP yet` : `${t(o)}PAID TOO LITTLE ${o.number}: got ${money(o.paid_total / 100)} of ${money(o.total)}, DON'T SHIP`,
       body: [`${o.number} · ${LABEL.short}`, `Stripe paid: ${o.paid_total === null ? 'not in US dollars, see note' : money(o.paid_total / 100)} · order total before tax: ${money(o.total)}`, `Name: ${o.name}`, `Email: ${o.email}`,
@@ -633,6 +746,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/duties') return keyOk(req, env) ? duties(env) : new Response('locked', { status: 401 });
     if (req.method === 'POST' && url.pathname === '/update') return keyOk(req, env) ? updateOrder(req, env) : new Response('locked', { status: 401 });
     if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/pay') return payLink(req, url, env);
+    if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/confirm') return confirmFreight(req, url, env);
     if (req.method === 'GET' && url.pathname === '/paylinks') return keyOk(req, env) ? payLinks(env, url.origin) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/orders') return keyOk(req, env) ? list(env) : new Response('locked', { status: 401 });
     if (req.method === 'GET' && url.pathname === '/backup') return keyOk(req, env) && !url.searchParams.has('key') ? backup(env) : new Response('locked', { status: 401 });
