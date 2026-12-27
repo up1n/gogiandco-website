@@ -113,10 +113,17 @@ const hasKey = (env, test) => !!(test ? env.STRIPE_TEST_KEY : env.STRIPE_KEY);
 // Ohio buyers pay from PAY_OPENS_AT (the vendor's licence date). Test orders follow the same date, so the sandbox shows the real rule.
 const ohioOpen = (env, test) => hasKey(env, test) && (test || env.PAY_LIVE === 'true') && Date.now() >= Date.parse(env.PAY_OPENS_AT || '2027-01-01T05:00:00Z');
 // Buyers outside Ohio, delivered by freight carrier, may pay earlier: Ohio sales tax does not apply when the vendor must deliver
-// outside Ohio (OAC 5703-9-39), so no Ohio licence is needed for these sales. Only these states for now (state-law check, 27 Dec 2026).
+// outside Ohio (OAC 5703-9-39), so no Ohio licence is needed for these sales. Only these states for now (state-law checks, 27 Dec 2026).
 // No sales tax is charged on them (no registration there at our size). [first ZIP3, last ZIP3]
 const FREIGHT_STATES = { TX: ['Texas', [750, 799], [885, 885]], NY: ['New York', [5, 5], [100, 149]], NJ: ['New Jersey', [70, 89]], FL: ['Florida', [320, 339], [341, 349]],
-  IL: ['Illinois', [600, 629]], GA: ['Georgia', [300, 319], [398, 399]], AZ: ['Arizona', [850, 865]], NV: ['Nevada', [889, 898]], MI: ['Michigan', [480, 499]], VA: ['Virginia', [201, 201], [220, 246]] };
+  IL: ['Illinois', [600, 629]], GA: ['Georgia', [300, 319], [398, 399]], AZ: ['Arizona', [850, 865]], NV: ['Nevada', [889, 898]], MI: ['Michigan', [480, 499]], VA: ['Virginia', [201, 201], [220, 246]],
+  // Added 27 Dec 2026 (state-law check: no tax registration needed below $100,000 a year in any of them). AK and HI wait for a written sea-freight price.
+  PA: ['Pennsylvania', [150, 196]], NC: ['North Carolina', [270, 289]], IN: ['Indiana', [460, 479]], CO: ['Colorado', [800, 816]], TN: ['Tennessee', [370, 385]],
+  WI: ['Wisconsin', [530, 549]], MO: ['Missouri', [630, 658]], KY: ['Kentucky', [400, 427]], SC: ['South Carolina', [290, 299]], AL: ['Alabama', [350, 369]],
+  LA: ['Louisiana', [700, 714]], OK: ['Oklahoma', [730, 749]], UT: ['Utah', [840, 847]], OR: ['Oregon', [970, 979]], IA: ['Iowa', [500, 528]],
+  AR: ['Arkansas', [716, 729]], NM: ['New Mexico', [870, 884]], NE: ['Nebraska', [680, 693]], ID: ['Idaho', [832, 838]], NH: ['New Hampshire', [30, 38]],
+  RI: ['Rhode Island', [28, 29]], DE: ['Delaware', [197, 199]], MT: ['Montana', [590, 599]], ND: ['North Dakota', [580, 588]], SD: ['South Dakota', [570, 577]],
+  WY: ['Wyoming', [820, 831]] };
 const zipState = zip => {
   const raw = String(zip || '').trim(), d = raw.replace(/\D/g, '');
   if (d.length !== 5 && d.length !== 9 || /[A-Za-z]/.test(raw)) return null;
