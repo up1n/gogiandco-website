@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), out = join(here, 'public');
 const PUBLIC_DIRS = ['cookbook', 'film', 'fonts', 'media'];
 const PRIVATE = ['.github', '.gitignore', '.nojekyll', 'CNAME', 'counter', 'hosting', 'orders', 'security'];
-const TYPES = ['.css', '.glb', '.html', '.jpg', '.js', '.mp4', '.pdf', '.png', '.svg', '.txt', '.webp', '.woff2', '.xml'];
+const TYPES = ['.css', '.glb', '.html', '.ico', '.jpg', '.js', '.mp4', '.pdf', '.png', '.svg', '.txt', '.webp', '.woff2', '.xml'];
 const MAX = 25 * 1024 * 1024; // Cloudflare's limit for one file
 
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
