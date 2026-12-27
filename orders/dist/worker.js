@@ -340,9 +340,9 @@ async function addOne(req, env, ctx) {
   const o = await db.prepare('SELECT * FROM orders WHERE number = ?').bind(parent).first();
   if (!o || o.qty !== 1 || !o.paid_at || o.status !== 'paid' || o.delivery === null || o.total === null) return no();
   const test = !!o.test;
-  if (!canPay(env, o) || provinceOf(o)) return no(); // Canada: one oven per quote for now
-  const ship = stateOf(o) ? await db.prepare(SHIPTO).bind(parent).first() : null;
-  if (stateOf(o) && !ship) return no();
+  // Freight orders (outside Ohio, Canada): a second oven is a second crate with its own freight price, so no instant offer; the buyer emails for a 2-oven quote.
+  if (!canPay(env, o) || provinceOf(o) || stateOf(o)) return no();
+  const ship = null;
   let s;
   try { s = await stripeGet(env, 'checkout/sessions/' + cs, test); } catch (e) { return no(); }
   if (s.client_reference_id !== parent || s.payment_status !== 'paid' || (s.payment_intent && o.payment_intent && s.payment_intent !== o.payment_intent)) return no();
