@@ -9,4 +9,4 @@ Publishes the website from this repository to Cloudflare as the Worker `gogi-sit
 `media/` holds approved reels and pictures only. Everything in it is public, and other sites may read it, so the posting scripts can fetch from `https://gogiandco.com/media/<file>`. Never put a draft there. 25 MB per file at most.
 
 Try it on your own computer: `cd hosting && npx wrangler dev`.
-Cloudflare build settings: root directory `hosting`, no build command, deploy command `npx wrangler deploy`.
+Cloudflare build settings: root directory `/`, no build command, deploy command `cd hosting && npx wrangler deploy`, preview builds off (they would run another command).
