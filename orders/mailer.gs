@@ -28,9 +28,12 @@ function checkNow() {
       var id = it.kind + ':' + it.ref;
       if (!sent[id]) {
         try {
-          GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), replyTo: it.reply_to || TO, name: 'Gogi & Co. website' });
+          if (it.kind === 'buyer') { // the customer's own copy (Canada: quote, sale terms, importer notice); a copy comes to us too
+            GmailApp.sendEmail(it.to || TO, it.subject, it.body, { htmlBody: html(it), replyTo: TO, name: 'Gogi & Co.', bcc: it.to ? TO : '' });
+          } else GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), replyTo: it.reply_to || TO, name: 'Gogi & Co. website' });
         } catch (e) { // e.g. Gmail refuses the customer's address as reply-to: send it anyway, without it
-          try { GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), name: 'Gogi & Co. website' }); }
+          var subj = it.kind === 'buyer' ? 'BUYER COPY NOT SENT, forward this to the customer: ' + (it.to || 'no address') + ' | ' + it.subject : it.subject;
+          try { GmailApp.sendEmail(TO, subj, plain(it), { htmlBody: html(it), name: 'Gogi & Co. website' }); }
           catch (e2) { console.error('Could not send ' + id + ': ' + e2); return; } // try again next minute; the others still go
         }
         sent[id] = Date.now();
@@ -75,6 +78,7 @@ function html(it) {
       ? '<tr><td style="padding:4px 12px 4px 0;color:#555;white-space:nowrap;vertical-align:top">' + esc(l.slice(0, i)) + '</td><td style="padding:4px 0">' + esc(l.slice(i + 2)) + '</td></tr>'
       : '<tr><td colspan="2" style="padding:4px 0">' + esc(l) + '</td></tr>';
   }).join('');
+  if (it.kind === 'buyer') return '<div style="font:15px/1.45 Arial,sans-serif;color:#111;max-width:560px">' + lines.map(function (l, i) { return '<p style="margin:0 0 8px' + (i ? '' : ';font-weight:bold;color:#0E4D33') + '">' + esc(l) + '</p>'; }).join('') + '</div>';
   var button = it.hubspot ? '<p style="margin:18px 0"><a href="' + esc(it.hubspot) + '" style="background:#0E4D33;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open in HubSpot</a></p>' : '';
   return '<div style="font:15px/1.45 Arial,sans-serif;color:#111;max-width:560px">'
     + '<p style="font-size:17px;font-weight:bold;margin:0 0 10px;color:#0E4D33">' + esc(lines[0]) + '</p>'
