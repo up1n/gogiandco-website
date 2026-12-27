@@ -32,7 +32,8 @@ function checkNow() {
             GmailApp.sendEmail(it.to || TO, it.subject, it.body, { htmlBody: html(it), replyTo: TO, name: 'Gogi & Co.', bcc: it.to ? TO : '' });
           } else GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), replyTo: it.reply_to || TO, name: 'Gogi & Co. website' });
         } catch (e) { // e.g. Gmail refuses the customer's address as reply-to: send it anyway, without it
-          try { GmailApp.sendEmail(TO, it.subject, plain(it), { htmlBody: html(it), name: 'Gogi & Co. website' }); }
+          var subj = it.kind === 'buyer' ? 'BUYER COPY NOT SENT, forward this to the customer: ' + (it.to || 'no address') + ' | ' + it.subject : it.subject;
+          try { GmailApp.sendEmail(TO, subj, plain(it), { htmlBody: html(it), name: 'Gogi & Co. website' }); }
           catch (e2) { console.error('Could not send ' + id + ': ' + e2); return; } // try again next minute; the others still go
         }
         sent[id] = Date.now();
