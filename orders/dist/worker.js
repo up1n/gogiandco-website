@@ -140,14 +140,18 @@ const zipState = zip => {
 const stateOf = o => /^(outside|canada)/.test(String(o.zone || '')) ? null : zipState(o.zip);
 // Canada (DRAFT, off until PAY_CANADA is "true"): the buyer imports it and pays duty, tax and broker at the border; we charge oven and
 // freight only, in US dollars, never GST/HST. Quebec waits (its rules were not checked). Tax = on oven price plus 8% duty.
-const PROVINCES = { T: ['Alberta', 5], K: ['Ontario', 13], L: ['Ontario', 13], M: ['Ontario', 13], N: ['Ontario', 13], P: ['Ontario', 13], B: ['Nova Scotia', 14],
-  A: ['Newfoundland and Labrador', 15], C: ['Prince Edward Island', 15], E: ['New Brunswick', 15], R: ['Manitoba', null], S: ['Saskatchewan', null],
-  V: ['British Columbia', null], X: ['Northwest Territories or Nunavut', null], Y: ['Yukon', null] };
+// [name, tax % on oven + duty (GST/HST, plus PST in BC, MB, SK: CBSA D2-3-6), code]. Quebec (G, H, J) is left out on purpose.
+const PROVINCES = { T: ['Alberta', 5, 'AB'], K: ['Ontario', 13, 'ON'], L: ['Ontario', 13, 'ON'], M: ['Ontario', 13, 'ON'], N: ['Ontario', 13, 'ON'], P: ['Ontario', 13, 'ON'],
+  B: ['Nova Scotia', 14, 'NS'], A: ['Newfoundland and Labrador', 15, 'NL'], C: ['Prince Edward Island', 15, 'PE'], E: ['New Brunswick', 15, 'NB'],
+  R: ['Manitoba', 12, 'MB'], S: ['Saskatchewan', 11, 'SK'], V: ['British Columbia', 12, 'BC'], X: ['Northwest Territories', 5, 'NT'], Y: ['Yukon', 5, 'YT'] };
+const NUNAVUT = ['Nunavut', 5, 'NU'];
 const CA_DUTY = 8;
 const postal = z => { const c = String(z || '').toUpperCase().replace(/\s/g, ''); return /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(c) ? c.slice(0, 3) + ' ' + c.slice(3) : null; };
-const provinceOf = o => String(o.zone || '') === 'canada' && postal(o.zip) ? PROVINCES[postal(o.zip)[0]] || null : null; // G, H, J (Quebec) -> null
+const provinceOf = o => { const pc = String(o.zone || '') === 'canada' && postal(o.zip); return !pc ? null : /^X0[ABC]/.test(pc) ? NUNAVUT : PROVINCES[pc[0]] || null; }; // G, H, J (Quebec) -> null
+const SELLER = env => `Sold by Gogi & Co. LLC, ${env.MAILBOX_ADDRESS || '[mailbox address]'}, +1 972-370-4926, order@gogiandco.com.`;
+const CA_SALE = 'Round stainless steel charcoal tandoor oven, 18 x 24 in, clay pot. Paid in full now by card. Delivered by freight carrier, estimated to ship within 90 days of payment*. Cancel within 24 hours of paying for a full refund. Later changes follow our pre-order terms and your province’s law.';
 const CA_NOTICE = `You are the importer. Your tandoor oven is made in India and ships from the United States. You import it for your own personal use, and you pay your country’s duty, taxes and customs broker fees. They are not included in what you pay us. *Duty, tax and broker amounts on this quote are estimates. Your customs authority and broker decide the final amounts, which can be higher. Before we ship, you must sign up the customs broker named on your quote or one you choose. If you don’t do this within 30 days of our request, we may cancel the order and refund you as set out in our pre-order terms. If you refuse delivery, or don’t pay the duty or tax, we take back the oven where we can and refund what you paid, minus $200 per tandoor oven and the freight, storage, return and customs costs we had to pay. We will show you those costs in writing. Prices are in US dollars. Nothing here takes away rights that your local consumer law gives you.`;
-const canPay = (env, o) => provinceOf(o) ? hasKey(env, !!o.test) && (!!o.test || env.PAY_CANADA === 'true') : stateOf(o) ? hasKey(env, !!o.test) && (!!o.test || env.PAY_OUT_OF_OHIO === 'true') : ohioOpen(env, !!o.test);
+const canPay = (env, o) => provinceOf(o) ? hasKey(env, !!o.test) && (!!o.test || (env.PAY_CANADA === 'true' && !!env.MAILBOX_ADDRESS)) : stateOf(o) ? hasKey(env, !!o.test) && (!!o.test || env.PAY_OUT_OF_OHIO === 'true') : ohioOpen(env, !!o.test);
 const DAY = 864e5, SHIP_DAYS = 90, TERMS_VERSION = 'preorder-terms 26 Dec 2026';
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const same = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
@@ -191,11 +195,14 @@ function checkoutForm(env, o, ship) {
   const where = `${ship.city}, ${ship.state} ${ship.zip}`;
   Object.assign(f, {
     'automatic_tax[enabled]': 'false', 'metadata[ship_state]': ship.state, 'payment_intent_data[metadata][ship_state]': ship.state,
-    'line_items[0][price_data][product_data][description]': `Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Ships within 90 days of payment. Delivered by freight carrier to ${where}.${ship.country === 'CA' ? ' You are the importer: duty, tax and broker fees are paid by you at the border, not included here.' : ''}`,
+    'line_items[0][price_data][product_data][description]': ship.country === 'CA'
+      ? `Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Estimated to ship within 90 days of payment*. Delivered by freight carrier to ${where}. You are the importer: duty, tax and broker fees are paid by you at the border, not included here.`
+      : `Round stainless steel, 18 x 24 in, clay pot, insulated. Charcoal use. Ships within 90 days of payment. Delivered by freight carrier to ${where}.`,
     'payment_intent_data[shipping][name]': ship.name, 'payment_intent_data[shipping][address][line1]': ship.line1, 'payment_intent_data[shipping][address][city]': ship.city,
     'payment_intent_data[shipping][address][state]': ship.state, 'payment_intent_data[shipping][address][postal_code]': ship.zip, 'payment_intent_data[shipping][address][country]': ship.country || 'US',
   });
   if (ship.line2) f['payment_intent_data[shipping][address][line2]'] = ship.line2;
+  if (ship.country === 'CA') f['custom_text[submit][message]'] = 'Cancel within 24 hours of paying for a full refund. After that, our pre-order terms and your province’s law apply. Estimated to ship within 90 days* of payment, or full refund.';
   if (o.delivery > 0) Object.assign(f, {
     'line_items[1][quantity]': '1', 'line_items[1][price_data][currency]': 'usd', 'line_items[1][price_data][unit_amount]': String(o.delivery * 100),
     'line_items[1][price_data][tax_behavior]': 'exclusive', 'line_items[1][price_data][product_data][name]': `Freight delivery to ${where}`,
@@ -539,7 +546,7 @@ async function canadaPay(f, env, o, link, prov) {
   if (!est) return payPage(`Order ${attr(number)} needs a quick check from us before payment. We will email you.`);
   const saved = await env.DB.prepare(SHIPTO).bind(number).first();
   const v = k => (f ? text(f.get(k), k === 'city' ? 60 : 100) : saved ? saved[k] : null);
-  const a = { name: v('name') || (f ? null : o.name), line1: v('line1'), line2: v('line2'), city: v('city'), state: pc[0] === 'X' ? 'NT' : { T: 'AB', K: 'ON', L: 'ON', M: 'ON', N: 'ON', P: 'ON', B: 'NS', A: 'NL', C: 'PE', E: 'NB', R: 'MB', S: 'SK', V: 'BC', Y: 'YT' }[pc[0]], zip: pc, country: 'CA' };
+  const a = { name: v('name') || (f ? null : o.name), line1: v('line1'), line2: v('line2'), city: v('city'), state: prov[2], zip: pc, country: 'CA' };
   const lines = [`Tandoor oven × ${o.qty}: ${money(o.goods)}`, `Freight to your door: ${money(o.delivery)}`, `<strong>You pay us now: ${money(o.total)} (US dollars)</strong>`,
     `Estimated duty and tax, paid by you at the border*: ${est.duty !== null && est.tax !== null ? money(est.duty + est.tax) + ` (duty ${CA_DUTY}% ${money(est.duty)}, ${attr(est.tax_label)} ${money(est.tax)})` : `duty about ${money(est.duty)}, tax confirmed in your quote`}`,
     `Estimated broker fee, paid by you to the broker*: ${money(est.broker)}`,
@@ -555,6 +562,7 @@ async function canadaPay(f, env, o, link, prov) {
     <small>The postal code is the one on your quote, so the prices stay right. To change it, email us.</small>
     <p style="font-size:15px;border:1px solid #ccc;padding:.6em">${CA_NOTICE}</p>
     <label><input type="checkbox" name="notice" value="yes" required> I have read this notice and I am the importer.</label>
+    <p style="font-size:15px">${attr(SELLER(env))} ${CA_SALE} <a href="${env.SITE}/preorder-terms.html" target="_blank">Pre-order terms</a>. You can correct anything above before you pay, or <a href="${env.SITE}/">leave this page</a> without paying.</p>
     <button style="${BTN}">Pay ${money(o.total)} now</button></form>`);
   if (!f || !f.get('addr')) return form();
   if (!a.name || !a.line1 || !a.city) return form('Please fill in your name, street address and city.');
@@ -860,6 +868,7 @@ async function feed(env) {
   const since = Date.now() - 7 * DAY, settled = Date.now() - 30e3; // 30 s: lets the HubSpot copy finish, so its link is in the email
   const { results: neworders } = await env.DB.prepare(`SELECT * FROM orders WHERE created > ? AND created < ? AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'new') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const { results: paid } = await env.DB.prepare(`SELECT orders.*, shipto.line1 AS to1, shipto.line2 AS to2, shipto.city AS tocity, shipto.state AS tostate FROM orders LEFT JOIN shipto ON shipto.number = orders.number WHERE paid_at > ? AND orders.number NOT IN (SELECT ref FROM mailed WHERE kind = 'paid') ORDER BY paid_at LIMIT 20`).bind(since).all();
+  const { results: buyers } = await env.DB.prepare(`SELECT orders.*, shipto.line1 AS to1, shipto.line2 AS to2, shipto.city AS tocity, shipto.state AS tostate, intl.duty, intl.tax, intl.tax_label, intl.broker FROM orders JOIN intl ON intl.number = orders.number LEFT JOIN shipto ON shipto.number = orders.number WHERE paid_at > ? AND status = 'paid' AND orders.number NOT IN (SELECT ref FROM mailed WHERE kind = 'buyer') ORDER BY paid_at LIMIT 20`).bind(since).all();
   const { results: shorts } = await env.DB.prepare(`SELECT * FROM orders WHERE status = 'short' AND number NOT IN (SELECT ref FROM mailed WHERE kind = 'short') ORDER BY id LIMIT 20`).all();
   const { results: asks } = await env.DB.prepare(`SELECT * FROM requests WHERE created > ? AND created < ? AND ref IS NOT NULL AND ref NOT IN (SELECT ref FROM mailed WHERE kind = 'ask') ORDER BY id LIMIT 20`).bind(since, settled).all();
   const t = o => (o.test ? 'TEST (not real): ' : '');
@@ -871,7 +880,14 @@ async function feed(env) {
     ...paid.map(o => ({ kind: 'paid', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
       subject: `${t(o)}PAID ${o.number}: ${o.name}, ${money(o.paid_total / 100)}`,
       body: [`${o.number} · PAID ${money(o.paid_total / 100)} incl. tax and delivery`, `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone || 'not given'}`,
-        `${o.qty} × Home Tandoor Oven · delivery ZIP ${o.ship_zip || o.zip}`, o.to1 ? `Deliver by FREIGHT CARRIER only to: ${o.to1}${o.to2 ? ', ' + o.to2 : ''}, ${o.tocity}, ${o.tostate} ${o.zip}. No sales tax charged (outside Ohio). Never hand over in Ohio.` : '', provinceOf(o) ? 'CANADA: buyer is the importer. HOLD: DON\'T SHIP until the customs broker confirms. Email the buyer a copy of the importer notice now.' : '', `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+        `${o.qty} × Home Tandoor Oven · delivery ZIP ${o.ship_zip || o.zip}`, o.to1 ? `Deliver by FREIGHT CARRIER only to: ${o.to1}${o.to2 ? ', ' + o.to2 : ''}, ${o.tocity}, ${o.tostate} ${o.zip}. No sales tax charged (outside Ohio). Never hand over in Ohio.` : '', provinceOf(o) ? 'CANADA: buyer is the importer. HOLD: DON\'T SHIP until the customs broker confirms. The buyer gets their copy of the quote and importer notice by email automatically.' : '', `Ship by: ${new Date(o.ship_by).toISOString().slice(0, 10)} (90 days, or full refund)`, o.note ? `Note: ${o.note}` : ''].filter(Boolean).join('\n') })),
+    // Canada: the buyer's own copy of the quote, the sale terms and the importer notice, sent on payment (test orders go to us instead).
+    ...buyers.filter(provinceOf).map(o => ({ kind: 'buyer', ref: o.number, to: o.test ? null : o.email, reply_to: 'order@gogiandco.com',
+      subject: `${t(o)}Your Gogi & Co. order ${o.number}: paid ${money(o.paid_total / 100)}, your importer notice`,
+      body: [`Order ${o.number} · paid ${money(o.paid_total / 100)} (US dollars)`, `Tandoor oven × ${o.qty}: ${money(o.goods)}`, `Freight to your door: ${money(o.delivery)}`,
+        `Estimated duty and tax, paid by you at the border*: ${money((o.duty || 0) + (o.tax || 0))} (duty ${CA_DUTY}% ${money(o.duty || 0)}, ${o.tax_label || 'tax'} ${money(o.tax || 0)})`,
+        `Estimated broker fee, paid by you to the broker*: ${money(o.broker || 0)}`, o.to1 ? `Delivery address: ${o.to1}${o.to2 ? ', ' + o.to2 : ''}, ${o.tocity}, ${o.tostate} ${o.zip}` : '',
+        SELLER(env), CA_SALE, `Pre-order terms: ${env.SITE}/preorder-terms.html`, `Importer notice: ${CA_NOTICE}`].filter(Boolean).join('\n') })),
     ...shorts.map(o => ({ kind: 'short', ref: o.number, reply_to: o.email, hubspot: deal(o.hubspot_deal),
       subject: o.paid_total === null || o.total === null ? `${t(o)}CHECK PAYMENT ${o.number}: ${o.name}, DON'T SHIP yet` : `${t(o)}PAID TOO LITTLE ${o.number}: got ${money(o.paid_total / 100)} of ${money(o.total)}, DON'T SHIP`,
       body: [`${o.number} · ${LABEL.short}`, `Stripe paid: ${o.paid_total === null ? 'not in US dollars, see note' : money(o.paid_total / 100)} · order total before tax: ${money(o.total)}`, `Name: ${o.name}`, `Email: ${o.email}`,
@@ -884,7 +900,7 @@ async function feed(env) {
 }
 async function feedDone(req, env) {
   let m; try { m = await req.json(); } catch { return json({ error: 'bad request' }, 400); }
-  const done = Array.isArray(m && m.done) ? m.done.filter(d => d && ['new', 'paid', 'short', 'ask'].includes(d.kind) && typeof d.ref === 'string').slice(0, 100) : [];
+  const done = Array.isArray(m && m.done) ? m.done.filter(d => d && ['new', 'paid', 'buyer', 'short', 'ask'].includes(d.kind) && typeof d.ref === 'string').slice(0, 100) : [];
   await setUp(env.DB);
   if (done.length) await env.DB.batch(done.map(d => env.DB.prepare('INSERT OR IGNORE INTO mailed (kind, ref, at) VALUES (?, ?, ?)').bind(d.kind, d.ref.slice(0, 40), Date.now())));
   return json({ marked: done.length }, 200);
