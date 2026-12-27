@@ -73,7 +73,7 @@ function checkoutForm(env, o) {
     'shipping_options[0][shipping_rate_data][fixed_amount][amount]': String(o.delivery * 100), 'shipping_options[0][shipping_rate_data][fixed_amount][currency]': 'usd',
     'shipping_options[0][shipping_rate_data][tax_behavior]': 'exclusive',
     'automatic_tax[enabled]': 'true', 'consent_collection[terms_of_service]': 'required',
-    'custom_text[submit][message]': 'All sales final. Cancel before it leaves India: we keep $200 per tandoor plus costs. Full refund if not shipped in 90 days.',
+    'custom_text[submit][message]': 'Cancel within 24 hours of paying for a full refund. After that, all sales final: cancel before it leaves India and we keep $200 per tandoor plus costs. Ships within 90 days* of payment, or full refund.',
     success_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}&paid=1&cs={CHECKOUT_SESSION_ID}#join`, cancel_url: `${site}/?order=${o.number}${o.test ? '&test=1' : ''}#join`,
   };
 }
