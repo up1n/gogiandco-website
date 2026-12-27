@@ -190,7 +190,7 @@
 
   // Pictures drift a little slower than the page as it scrolls, which gives the page depth.
   (function(){
-    var els=$$('.pillars .pic>*:not(.lit),.card .pic>*:not(.lit):not(.floor),.see .model'), now=els.map(function(){return 0;}), raf=0;
+    var els=$$('.card .pic>*:not(.lit):not(.floor),.see .model'), now=els.map(function(){return 0;}), raf=0;
     function step(){
       raf=0; if(!moving()) return; var more=false, boxes=els.map(function(e){ return e.parentNode.getBoundingClientRect(); });
       els.forEach(function(e,i){
@@ -246,7 +246,7 @@
 
   // Sections below the first screen ease in once.
   var show=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); show.unobserve(e.target); } }); },{rootMargin:'0px 0px -8% 0px'});
-  $$('.pillars .wrap>div,.only .wrap>div,.see .wrap>div,.finder .wrap>div,.faq .wrap>div,.range h2,.card,.quote .wrap>*').forEach(function(e){
+  $$('.only .wrap>div,.see .wrap>div,.finder .wrap>div,.faq .wrap>div,.range h2,.card,.quote .wrap>*').forEach(function(e){
     if(e.getBoundingClientRect().top<innerHeight) return;
     e.style.setProperty('--d',[].indexOf.call(e.parentNode.children,e)%6*70+'ms'); e.classList.add('rv'); show.observe(e);
   });
