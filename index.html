@@ -447,7 +447,7 @@
       <div class="story">
         <p>Gogi &amp; Co. brings the tandoor oven home. We want everyone, not just restaurants and not just Indian families, to cook real tandoori food in their own backyard: fresh naan, tandoori roti and smoky grilled meat and vegetables, made at home and shared with friends.</p>
         <div class="ctas"><a class="cta" href="#join">Pre-order now</a><a class="cta line tofinder" href="#finder" hidden>Find your tandoor oven</a></div>
-        <p class="pnote"><span id="heropay">Order now, pay from <span class="js-payopen">1 January 2027</span>. Ship dates are estimates.</span></p>
+        <p class="pnote"><span id="heropay">Order now. In Ohio, pay from <span class="js-payopen">1 January 2027</span>; outside Ohio, pay once your freight price is confirmed. Ship dates are estimates.</span></p>
       </div>
   </section>
 </div>
@@ -623,7 +623,7 @@
       <div>
         <p class="batch">Pre-order</p>
         <h2>Pre-order now.</h2>
-        <p class="sub" id="cartsub">Order now, pay after the holidays.* <strong>We take payment from <span class="js-payopen">1 January 2027</span>.</strong> Place your order today and we'll email your payment link or invoice then.</p>
+        <p class="sub" id="cartsub">Order now.* <strong>In Ohio, we take payment from <span class="js-payopen">1 January 2027</span>.</strong> Outside Ohio, we confirm your freight price and email you a secure payment link. Place your order today.</p>
         <p class="offer" id="multioffer"><strong>Buy 2 or more, save $50 on each.&dagger;</strong> Starting a catering or food business? The more you order, the more you save, and the cart shows the price as you go.</p>
         <p class="pnote offer-note">&dagger;Compared with the price of one tandoor oven. Orders of 6 or more, and orders that need a custom delivery quote, are paid by a Stripe invoice we email you. For outdoor charcoal use. Not yet NSF certified or gas listed: licensed food businesses need approval from their health and fire departments first.</p>
         <a class="cta open" href="#join">Pre-order now</a>
@@ -668,7 +668,7 @@
         <p class="fine"><strong>Changed your mind? Cancel within 24 hours of paying for a full refund. After that, all sales are final. If you cancel later but before it leaves India, we keep $200 per tandoor oven plus costs already paid for your order. Full refund if not shipped in 90 days. Sold as is, with no warranty, as far as your state’s law allows. Ask us any time for a written copy of this policy.</strong></p>
         <button type="submit" id="paybtn">Place my order</button>
         <p class="fine" id="c_err" role="alert" hidden></p>
-        <p class="fine" id="payfine">*No payment is taken today. From 1 January we email your payment link or invoice, and your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
+        <p class="fine" id="payfine">*No payment is taken today. In Ohio, we email your payment link or invoice from 1 January. Outside Ohio, we email your freight price and payment link once delivery is confirmed. Your order is confirmed when you pay it. Ship dates are estimates. We&rsquo;ll only email you about Gogi &amp; Co. Unsubscribe any time.</p>
         <p class="fine ask-link"><a href="#pricing">Just have a question? Ask us.</a></p>
         <p class="asterisk">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor oven is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
       </form>
@@ -689,7 +689,7 @@
       </div>
       <div>
         <h3>How it works</h3>
-        <ol><li><strong>Tell us where.</strong> Fill in the cart with your details.</li><li><strong>Pay securely.</strong> By card through Stripe, from 1 January 2027: at our secure checkout for 1 to 5 tandoor ovens with flat-rate delivery, or by a Stripe invoice we email you for 6 or more and for custom delivery quotes.</li><li><strong>We deliver.</strong> We email you when it reaches Ohio and arrange delivery.</li></ol>
+        <ol><li><strong>Tell us where.</strong> Fill in the cart with your details.</li><li><strong>Pay securely.</strong> By card through Stripe. In Ohio, from 1 January 2027, at our secure checkout for 1 to 5 tandoor ovens with flat-rate delivery. Outside Ohio, by a secure payment link once your freight price is confirmed. For 6 or more, or other custom quotes, by a Stripe invoice we email you.</li><li><strong>We deliver.</strong> We email you when it reaches Ohio and arrange delivery.</li></ol>
       </div>
     </div>
   </section>
@@ -912,7 +912,7 @@
           if(!res.ok||!d.number){ throw new Error(d.error||''); }
           if(d.checkout_url && /^https:\/\/checkout\.stripe\.com\//.test(d.checkout_url)){ location.href=d.checkout_url; return; }
           var n='Your order number is '+d.number+'. ';
-          if(d.status==='quote') thanks('Thank you. '+n+'We\'ll email you a custom price for your order, delivery included, before you pay. Delivery price and timing are confirmed in that quote. No payment has been taken.');
+          if(d.status==='quote') thanks('Thank you. '+n+'We\'ll email you a custom price for your order, delivery included, and a secure way to pay. Delivery price and timing are confirmed in that quote. No payment has been taken.');
           else if(d.status==='review') thanks('Thank you. '+n+'We\'ll be in touch about how you\'ll use your tandoor ovens, then email you a secure Stripe invoice. No payment has been taken.');
           else if(PAY_OPEN) thanks('Thank you. '+n+'We\'ll email you a secure Stripe invoice for your order, with tax worked out, before anything is charged. No payment has been taken.');
           else thanks('Thank you, your order is in. '+n+'No payment has been taken. From '+PAY_OPENS+' we\'ll email your payment link or invoice, and your order is confirmed when you pay.');
