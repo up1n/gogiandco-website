@@ -507,13 +507,17 @@ async function freightPay(f, env, o, link, state) {
 }
 
 // Owner: confirm the freight price on a custom-quote order in one of FREIGHT_STATES, which turns it into a payable order
-// and gives its pay link. GET /confirm?o=808&key=… shows the form; test orders (TEST-…) need no key.
+// and gives its pay link. GET /confirm?o=808 shows a form; the dashboard key is typed into it (never in the address), test orders (TEST-…) need none.
 async function confirmFreight(req, url, env) {
-  let number = url.searchParams.get('o'), key = url.searchParams.get('key') || '', usd = null;
+  if (url.searchParams.has('key')) return payPage('Please open this page without the key in the address, and type the key into the box instead.', 400);
+  let number = url.searchParams.get('o'), key = '', usd = null;
   if (req.method === 'POST') { const f = await req.formData().catch(() => null); number = f && f.get('o'); key = String(f && f.get('key') || ''); usd = f && f.get('delivery'); }
   number = String(number || '').slice(0, 20);
   const test = /^TEST-\d{1,7}$/.test(number);
-  if (!test && !(!!env.DASH_KEY && env.DASH_KEY.length >= 12 && same(key.slice(0, 200), env.DASH_KEY))) return new Response('locked', { status: 401 });
+  const keyBox = test ? '' : '<label>Dashboard key<br><input name="key" type="password" autocomplete="off" required style="font:inherit"></label><br>';
+  const freightBox = `<form method="post" action="/confirm"><input type="hidden" name="o" value="${attr(number)}">${keyBox}<label>Confirmed freight price in dollars<br><input name="delivery" inputmode="numeric" required style="font:inherit"></label> <button style="${BTN}">Confirm price</button></form>`;
+  if (!test && req.method !== 'POST') return payPage(`Order ${attr(number)}: type the dashboard key and the confirmed freight price.`, 200, freightBox);
+  if (!test && req.method === 'POST' && !(!!env.DASH_KEY && env.DASH_KEY.length >= 12 && same(key.slice(0, 200), env.DASH_KEY))) return payPage('Wrong key. Go back and try again.', 401);
   await setUp(env.DB);
   const o = /^(GOGI-|TEST-)?\d{1,7}$/.test(number) ? await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first() : null;
   if (!o) return payPage('No such order.', 404);
@@ -521,8 +525,7 @@ async function confirmFreight(req, url, env) {
   if (!state || o.status !== 'quote' || o.unit === null || o.goods === null || o.qty >= 6 || o.food_business === 'yes')
     return payPage(`Order ${number} can't be confirmed here: it must be a custom-quote order of 1 to 5 tandoor ovens, not for a food business, with a ZIP in ${Object.values(FREIGHT_STATES).map(x => x[0]).join(', ')}.`, 400);
   const d = Math.round(+usd);
-  if (req.method !== 'POST' || !(d >= 1 && d <= 5000)) return payPage(`Order ${number}: ${attr(o.name)}, ${o.qty} × tandoor oven ${money(o.goods)}, ZIP ${attr(o.zip)} (${FREIGHT_STATES[state][0]}). ${attr(o.zone || '')}`, 200,
-    `<form method="post" action="/confirm"><input type="hidden" name="o" value="${number}"><input type="hidden" name="key" value="${attr(key)}"><label>Confirmed freight price in dollars<br><input name="delivery" inputmode="numeric" required style="font:inherit"></label> <button style="${BTN}">Confirm price</button></form>`);
+  if (req.method !== 'POST' || !(d >= 1 && d <= 5000)) return payPage(`Order ${number}: ${attr(o.name)}, ${o.qty} × tandoor oven ${money(o.goods)}, ZIP ${attr(o.zip)} (${FREIGHT_STATES[state][0]}). ${attr(o.zone || '')}`, 200, freightBox);
   await env.DB.batch([
     env.DB.prepare("UPDATE orders SET delivery = ?, total = goods + ?, zone = ?, status = 'ordered', note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND status = 'quote'")
       .bind(d, d, `freight carrier to ${FREIGHT_STATES[state][0]}, confirmed`, `Freight price confirmed: ${money(d)}.`, number),
