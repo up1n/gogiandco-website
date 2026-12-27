@@ -4,3 +4,5 @@ orders/.wrangler/
 security/node_modules/
 security/package-lock.json
 security/package.json
+hosting/public/
+hosting/.wrangler/
