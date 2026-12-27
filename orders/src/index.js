@@ -55,7 +55,11 @@ const FREIGHT_STATES = { TX: ['Texas', [750, 799], [885, 885]], NY: ['New York',
   LA: ['Louisiana', [700, 714]], OK: ['Oklahoma', [730, 749]], UT: ['Utah', [840, 847]], OR: ['Oregon', [970, 979]], IA: ['Iowa', [500, 528]],
   AR: ['Arkansas', [716, 729]], NM: ['New Mexico', [870, 884]], NE: ['Nebraska', [680, 693]], ID: ['Idaho', [832, 838]], NH: ['New Hampshire', [30, 38]],
   RI: ['Rhode Island', [28, 29]], DE: ['Delaware', [197, 199]], MT: ['Montana', [590, 599]], ND: ['North Dakota', [580, 588]], SD: ['South Dakota', [570, 577]],
-  WY: ['Wyoming', [820, 831]] };
+  WY: ['Wyoming', [820, 831]],
+  // These limit or cancel "as is" on new consumer goods: terms.html says their implied warranties apply, and the pay page says so too.
+  WA: ['Washington', [980, 994]], MA: ['Massachusetts', [10, 27], [55, 55]], MD: ['Maryland', [206, 219]], CT: ['Connecticut', [60, 69]], KS: ['Kansas', [660, 679]],
+  ME: ['Maine', [39, 49]], VT: ['Vermont', [50, 54], [56, 59]], WV: ['West Virginia', [247, 268]], MS: ['Mississippi', [386, 397]], DC: ['the District of Columbia', [200, 200], [202, 205]] };
+const IMPLIED = ['WA', 'MA', 'MD', 'CT', 'KS', 'ME', 'VT', 'WV', 'MS', 'DC'];
 const zipState = zip => {
   const raw = String(zip || '').trim(), d = raw.replace(/\D/g, '');
   if (d.length !== 5 && d.length !== 9 || /[A-Za-z]/.test(raw)) return null;
@@ -428,7 +432,7 @@ async function freightPay(f, env, o, link, state) {
   const saved = await env.DB.prepare(SHIPTO).bind(number).first();
   const v = k => (f ? text(f.get(k), k === 'city' ? 60 : 100) : saved ? saved[k] : null);
   const a = { name: v('name') || (f ? null : o.name), line1: v('line1'), line2: v('line2'), city: v('city'), state: f ? String(f.get('state') || '').toUpperCase() : state, zip: zip5 };
-  const form = err => payPage(`${err ? `<strong style="color:#a00">${err}</strong><br>` : ''}Order ${number}: ${o.qty} × Gogi & Co. Home Tandoor Oven, ${money(o.total)} including freight delivery. No sales tax is charged. A freight carrier delivers it to the address below, in ${FREIGHT_STATES[state][0]}. We can't deliver this order to Ohio or collect it in Ohio.`, err ? 400 : 200,
+  const form = err => payPage(`${err ? `<strong style="color:#a00">${err}</strong><br>` : ''}Order ${number}: ${o.qty} × Gogi & Co. Home Tandoor Oven, ${money(o.total)} including freight delivery. No sales tax is charged. A freight carrier delivers it to the address below, in ${FREIGHT_STATES[state][0]}. We can't deliver this order to Ohio or collect it in Ohio.${IMPLIED.includes(state) ? ' Your state’s implied warranty rights apply.' : ''}`, err ? 400 : 200,
     `<form method="post" action="/pay" style="display:grid;gap:.5em;max-width:24em"><input type="hidden" name="o" value="${number}"><input type="hidden" name="t" value="${link.token}"><input type="hidden" name="addr" value="1">
     <label>Name<br><input name="name" required maxlength="100" value="${attr(a.name)}" style="width:100%;font:inherit"></label>
     <label>Street address<br><input name="line1" required maxlength="100" value="${attr(a.line1)}" style="width:100%;font:inherit"></label>
