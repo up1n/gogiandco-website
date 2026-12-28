@@ -1,6 +1,6 @@
 // "Find your tandoor": a few taps, a recommendation, then an optional contact form.
 // The form posts to the "Gogi & Co. pricing requests" Google Form; its message starts with "TANDOOR FINDER".
-// If the visitor goes on to pre-order, their answers are added to the end of the cart's message.
+// The finder's answers go with its own form (the waiting list doesn't carry them).
 (function(){
   var box=document.getElementById('finder'), form=document.getElementById('finderform'), step=document.getElementById('fstep'), result=document.getElementById('fresult');
   var id=function(x){return document.getElementById(x);};
@@ -15,7 +15,7 @@
   };
   var RESULTS={
     home:{img:'home.webp',alt:'Round stainless steel home tandoor oven',title:'The home tandoor oven',product:'Home round tandoor',
-      text:'Round stainless steel with a real clay pot inside, sized for the backyard. For outdoor charcoal use.',cta:['#join','Order now'],
+      text:'Round stainless steel with a real clay pot inside, sized for the backyard. For outdoor charcoal use.',cta:['#join','Join the waiting list'],
       ask:'Got a question first? Leave your details and we’ll email you back.'},
     square:{img:'square.webp',alt:'Large square stainless steel commercial tandoor oven on castors',title:'The commercial tandoor oven',product:'Commercial square tandoor',
       text:'Big, square and stainless steel, on heavy castors, for outdoor catering and events. Not yet NSF certified, so check with your health and fire departments before you buy.',ask:'Leave your details and we’ll email you pricing.'},
@@ -77,8 +77,6 @@
     id('f_msg').value='TANDOOR FINDER | '+summary()+(heard?' | heard from: '+heard:'')+' | news and offers by email: '+(id('f_news').checked?'YES':'no');
     setTimeout(function(){ form.style.display='none'; id('fask').hidden=true; id('fthanks').style.display='block'; },400);
   });
-  // Runs after the cart's own submit handler, which writes the start of this message.
-  id('cart').addEventListener('submit',function(){ if(answers.who) id('c_msg').value+=' | FINDER '+summary(); });
 
   box.hidden=false; [].forEach.call(document.querySelectorAll('.tofinder'),function(a){ a.hidden=false; });
   ask(false);
