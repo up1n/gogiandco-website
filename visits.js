@@ -33,7 +33,7 @@
 
   document.addEventListener('click',function(e){
     var t=e.target.closest?e.target:null; if(!t) return;
-    if(t.closest('a[href$="#join"]')) event('cart_open');
+    if(t.closest('a[href$="#join"],a[href$="#cart"]')) event('cart_open');
     if(t.closest('.chatbtn')) event('chat');
     if(t.closest('#finder button')) event('quiz');
   },true);

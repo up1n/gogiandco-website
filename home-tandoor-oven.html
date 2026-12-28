@@ -27,13 +27,15 @@
   .buy{margin-top:22px}
   .fine{font-size:15px;color:var(--muted);margin-top:14px}
   .wrap.wide{max-width:1000px}
+  .head .mini{display:none}
   .quick{margin:10px 0 0}
   .quick .deliv{margin:2px 0 14px;font-size:17px}
   .quick .cta{display:inline-block}
   @media (max-width:720px){.product{grid-template-columns:1fr;gap:18px}.product .shot{order:2;padding:14px}.product .shot img{max-width:240px}.product>div:last-child{order:1}
-    main{padding-top:18px}h1{font-size:30px;line-height:1.1;margin:0}.price{margin:8px 0 2px}.quick .cta{display:block;text-align:center}}
+    .head{display:flex;gap:14px;align-items:center}.head .mini{display:block;width:92px;height:auto;flex:none;background:var(--foil);border-radius:6px;padding:6px}
+    main{padding-top:14px}h1{font-size:28px;line-height:1.1;margin:0}.price{margin:8px 0 2px}.quick .cta{display:block;text-align:center}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Gogi & Co. Home Tandoor Oven","sku":"GOGI-HOME-ROUND","image":"https://gogiandco.com/home-tandoor-oven.webp","description":"Round stainless steel home tandoor oven with a real clay pot inside and a lid, for outdoor charcoal cooking. About 18 in wide and 24 in tall. Comes with 2 skewers and a roti pusher.","brand":{"@type":"Brand","name":"Gogi & Co."},"offers":{"@type":"Offer","url":"https://gogiandco.com/home-tandoor-oven.html","price":"799.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder","availabilityStarts":"2027-05-01","itemCondition":"https://schema.org/NewCondition","seller":{"@type":"Organization","name":"Gogi & Co. LLC"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Gogi & Co. Home Tandoor Oven","sku":"GOGI-HOME-ROUND","image":"https://gogiandco.com/home-tandoor-oven.webp","description":"Round stainless steel home tandoor oven with a real clay pot inside and a lid, for outdoor charcoal cooking. About 18 in wide and 24 in tall. Comes with 2 skewers and a roti pusher.","brand":{"@type":"Brand","name":"Gogi & Co."},"offers":{"@type":"Offer","url":"https://gogiandco.com/home-tandoor-oven.html","price":"799.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder","itemCondition":"https://schema.org/NewCondition","seller":{"@type":"Organization","name":"Gogi & Co. LLC"}}}</script>
 </head>
 <body>
 <header>
@@ -48,7 +50,7 @@
     <div class="product">
       <div class="shot"><img src="home-tandoor-oven.webp" alt="Gogi &amp; Co. round stainless steel home tandoor oven" width="726" height="900"></div>
       <div>
-        <h1>Gogi &amp; Co. Home Tandoor Oven</h1>
+        <div class="head"><img class="mini" src="home-tandoor-oven.webp" alt="" width="726" height="900"><h1>Gogi &amp; Co. Home Tandoor Oven</h1></div>
         <p class="muted">Round stainless steel · real clay pot · charcoal</p>
         <div class="quick">
           <p class="price">$799 <small>per tandoor oven</small></p>
@@ -57,7 +59,7 @@
         </div>
         <p>A tandoor is a tall clay oven with the fire at the bottom. Bread cooks stuck to the hot clay wall while skewers of meat, paneer and vegetables cook in the heat above the coals. This one is sized for the backyard, so fresh naan, tandoori roti and kebabs come off your own patio.</p>
         <ul class="facts">
-          <li><strong>Availability:</strong> order now. In Ohio, card payments open on 1 January 2027; outside Ohio, you pay once your freight price is confirmed. Ships within 90 days of payment*.</li>
+          <li><strong>Availability:</strong> order now. In Ohio, <span id="ohiopay">card payments open on 1 January 2027</span>; outside Ohio, you pay once your freight price is confirmed. Ships within 90 days of payment*.</li>
           <li><strong>Delivery:</strong> $25 within 100 miles of Columbus, Ohio. $250 flat elsewhere in Ohio. Anywhere else, we email you a delivery price before you pay.</li>
           <li><strong>Size:</strong> about 18 in wide and 24 in tall.</li>
           <li><strong>In the box:</strong> the tandoor oven with the clay pot inside and a lid, 2 skewers and a roti pusher.</li>
@@ -78,6 +80,7 @@
     <div><a href="/">Home</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/preorder-terms.html">Pre-order terms</a></div>
   </div>
 </footer>
+<script>(function(){ var e=document.getElementById('ohiopay'); if(e && Date.now()>=Date.UTC(2027,0,1,5,0,0)) e.textContent='pay by card at checkout'; })();</script>
 <script src="/visits.js" defer></script>
 </body>
 </html>
