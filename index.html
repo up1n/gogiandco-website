@@ -335,6 +335,7 @@
   .join.paid .wrap:first-child{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
   .join.paid .wrap:first-child>div:first-child,.join.paid .tease{display:none}
   .join.paid .wrap:first-child>div{max-width:640px}.join.paid .thanks{font-size:20px;line-height:1.35}
+  #cart{scroll-margin-top:96px}
   .addone{margin-top:30px;padding:24px 26px;border:1px solid var(--gold);border-radius:14px;background:rgba(0,0,0,.18)}
   .addone h3{font:400 23px/1.2 var(--display);color:var(--gold-light);margin:0 0 10px}
   .addone p{margin:0 0 14px}.addone .fine{margin:12px 0 0;color:rgba(255,255,255,.78)}.addone button{width:100%;min-height:50px;font-size:17px}.cart .unpaid-note{margin:0 0 16px;padding:12px 14px;border:1px solid var(--gold);border-radius:10px;font-weight:600}.addone button[disabled]{opacity:.65;cursor:progress}
@@ -585,9 +586,7 @@
         <div class="pic "><span class="lit"></span><span class="floor"></span><img class="unit" src="home.webp" alt="Round stainless steel home tandoor oven" width="726" height="900" loading="lazy"></div>
         <div class="txt">
           <h3>Home tandoor ovens</h3>
-          <p class="from">Smaller home tandoor oven coming soon, from&nbsp;$499*</p>
           <p>A round stainless steel tandoor oven with a real clay pot inside, sized for the backyard.</p>
-          <p class="pnote">*Not on sale yet. Expected price, may change. Today&rsquo;s tandoor oven is priced in the cart.</p>
           <p class="pnote">&dagger;Compared with the price of one tandoor oven. The cart shows every price; we confirm the estimated ship date before you pay.</p>
           <p class="pnote">Charcoal-fired. Delivery only.</p>
           <p class="offer"><strong>Buy 2 or more, save $50 on each.&dagger;</strong></p>
@@ -956,7 +955,7 @@
     if(backNo && /^(GOGI-|TEST-)?\d{1,6}$/.test(backNo)){
       if(back.get('paid')==='1'){
         $('join').classList.add('paid');
-        thanks('Thank you for your order '+backNo+'. Stripe will email your receipt as soon as your payment is confirmed. We\'ll email you when your tandoor oven is on its way, and again to arrange delivery. It ships within 90 days of payment, or your money back.');
+        thanks('Thank you for your order '+backNo+'. Stripe will email your receipt as soon as your payment is confirmed. We\'ll email you when your tandoor oven is on its way, and again to arrange delivery. It ships within 90 days of payment*. If it hasn\'t shipped by then, you can wait or take a full refund.');
         addOne(backNo, back.get('cs'));
       }
       else { var nb=document.createElement('p'); nb.className='fine unpaid-note'; nb.setAttribute('role','alert');
@@ -975,6 +974,7 @@
       btn.disabled=true; btn.textContent='Sending…';
       var body={qty:st.q, zip:zipIn.value, country:$('c_country').value, name:$('c_name').value, email:$('c_email').value, phone:$('c_phone').value,
         agree:$('c_agree').checked, website:form.elements.website.value, test:TEST, food_business:$('c_fb').value, health_ok:$('c_ho').value};
+      try{ var u=JSON.parse(sessionStorage.getItem('gogi-utm')||'null'); if(u) body.utm=u; }catch(_){}
       fetch(ORDERS_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
         .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
         .then(function(res){
@@ -982,7 +982,8 @@
           if(!res.ok||!d.number){ throw new Error(d.error||''); }
           if(d.checkout_url && /^https:\/\/checkout\.stripe\.com\//.test(d.checkout_url)){ location.href=d.checkout_url; return; }
           var n='Your order number is '+d.number+'. ';
-          if(d.status==='quote') thanks('Thank you. '+n+'We\'ll email you a custom price for your order, delivery included, and a secure way to pay. Delivery price and timing are confirmed in that quote. No payment has been taken.');
+          if(d.status==='waitlist') thanks('Thank you. '+n+'Our first batch of tandoor ovens is fully allocated, so no payment has been taken. Your order is saved, and we\'ll email you as soon as the next batch can be paid for.');
+          else if(d.status==='quote') thanks('Thank you. '+n+'We\'ll email you a custom price for your order, delivery included, and a secure way to pay. Delivery price and timing are confirmed in that quote. No payment has been taken.');
           else if(d.status==='review') thanks('Thank you. '+n+'We\'ll be in touch about how you\'ll use your tandoor ovens, then email you a secure Stripe invoice. No payment has been taken.');
           else if(PAY_OPEN) thanks('Thank you. '+n+'We\'ll email you a secure Stripe invoice for your order, with tax worked out, before anything is charged. No payment has been taken.');
           else thanks('Thank you, your order is in. '+n+'No payment has been taken. From '+PAY_OPENS+' we\'ll email your payment link or invoice, and your order is confirmed when you pay.');
@@ -1037,9 +1038,10 @@
   // The cart, with its prices, opens when someone hits Order now. Without scripts it is simply visible.
   (function(){
     var j=document.getElementById('join'), open=function(){ j.classList.remove('shut'); };
-    if(location.hash!=='#join') j.classList.add('shut');
+    if(location.hash!=='#join'&&location.hash!=='#cart') j.classList.add('shut'); // #cart: ad landing page buttons jump straight to the cart box
+    if(location.hash==='#cart') setTimeout(function(){ var c=document.getElementById('cart'); if(c) c.scrollIntoView({block:'start'}); },60);
     document.querySelectorAll('a[href="#join"]').forEach(function(a){ a.addEventListener('click',open); });
-    window.addEventListener('hashchange',function(){ if(location.hash==='#join') open(); });
+    window.addEventListener('hashchange',function(){ if(location.hash==='#join'||location.hash==='#cart') open(); });
   })();
 </script>
 <script src="/motion.js" defer></script>

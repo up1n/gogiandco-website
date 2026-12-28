@@ -2,6 +2,8 @@
 (function(){
   var ENDPOINT='https://gogi-visits.order-8a4.workers.dev/v';
   var nav=navigator, q=new URLSearchParams(location.search);
+  // Ad links carry utm_… tags: keep them for this browser tab only, so an order placed after clicking an ad can say which ad it came from.
+  try{ if(q.get('utm_campaign')||q.get('utm_source')) sessionStorage.setItem('gogi-utm',JSON.stringify({src:q.get('utm_source'),med:q.get('utm_medium'),camp:q.get('utm_campaign')})); }catch(e){}
   // The owner opens gogiandco.com/?count=off once on each of his devices, so his own visits stay out (?count=on undoes it).
   try{
     if(q.get('count')==='off'){ localStorage.setItem('gogi-count','off'); alertOwner('Visits from this device are no longer counted.'); }
@@ -31,7 +33,7 @@
 
   document.addEventListener('click',function(e){
     var t=e.target.closest?e.target:null; if(!t) return;
-    if(t.closest('a[href$="#join"]')) event('cart_open');
+    if(t.closest('a[href$="#join"],a[href$="#cart"]')) event('cart_open');
     if(t.closest('.chatbtn')) event('chat');
     if(t.closest('#finder button')) event('quiz');
   },true);
