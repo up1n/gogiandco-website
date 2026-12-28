@@ -1,0 +1,5 @@
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
+/media/*
+  Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
