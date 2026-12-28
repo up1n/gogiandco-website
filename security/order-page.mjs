@@ -1,4 +1,4 @@
-// Opens the live shop in a real browser and fills in the cart like a buyer would. The order is caught before it leaves the
+// Opens the live shop in a real browser and fills in the waiting-list form like a visitor would. The sign-up is caught before it leaves the
 // browser, so nothing is ordered or stored. Run: node security/order-page.mjs [address]
 import { chromium } from 'playwright-core';
 const SITE = process.argv[2] || 'https://gogiandco.com/', ORDERS = 'https://gogi-orders.order-8a4.workers.dev';
@@ -12,19 +12,18 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     await page.route(ORDERS + '/**', route => {
       if (route.request().method() === 'POST') sent.push({ url: route.request().url(), body: route.request().postDataJSON() });
-      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify({ number: 'GOGI-0', status: 'ordered' }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify({ ref: 'ASK-0' }) });
     });
-    await page.goto(SITE + '#join', { waitUntil: 'load' });
-    await page.fill('#c_qty', '2'); await page.fill('#c_zip', '43026');
-    const total = await page.textContent('#c_total');
-    check(`${name}: the cart shows a total for 2 in Hilliard`, /^\$[\d,]{4,}$/.test(total), total);
-    await page.fill('#c_name', 'Shop check'); await page.fill('#c_email', 'shop-check@example.com');
-    if (await page.locator('#c_phone').isVisible()) await page.fill('#c_phone', '6145550100');
-    await page.selectOption('#c_fb', 'no'); await page.check('#c_agree'); await page.click('#paybtn');
-    await page.waitForSelector('#thanks', { state: 'visible' }).catch(() => {});
-    check(`${name}: the thank-you message shows`, await page.locator('#thanks').isVisible());
+    await page.goto(SITE, { waitUntil: 'load' });
+    // The site takes waiting-list sign-ups only (28 Dec 2026): no cart, no prices, no payments.
+    const btn = (await page.locator('#w_btn').count()) ? '#w_btn' : '#paybtn', thanks = (await page.locator('#w_thanks').count()) ? '#w_thanks' : '#thanks';
+    check(`${name}: no prices on the page`, !/\$\s?\d/.test(await page.textContent('body')));
+    await page.fill('#w_name', 'Shop check'); await page.fill('#w_email', 'shop-check@example.com'); await page.fill('#w_zip', '43026');
+    await page.click(btn);
+    await page.waitForSelector(thanks, { state: 'visible' }).catch(() => {});
+    check(`${name}: the thank-you message shows`, await page.locator(thanks).isVisible());
     const b = sent[0]?.body || {};
-    check(`${name}: the order would reach the order system`, sent.length === 1 && sent[0].url === ORDERS + '/order' && b.qty === 2 && b.zip === '43026' && b.agree === true && b.test === false, JSON.stringify(sent));
+    check(`${name}: the sign-up would reach the order system`, sent.length === 1 && sent[0].url === ORDERS + '/ask' && b.form === 'waitlist' && b.email === 'shop-check@example.com' && b.test === false, JSON.stringify(sent));
     check(`${name}: no script errors`, !errors.length, errors.join(' | '));
     await page.close();
   }
