@@ -27,7 +27,11 @@
   .buy{margin-top:22px}
   .fine{font-size:15px;color:var(--muted);margin-top:14px}
   .wrap.wide{max-width:1000px}
-  @media (max-width:720px){.product{grid-template-columns:1fr}}
+  .quick{margin:10px 0 0}
+  .quick .deliv{margin:2px 0 14px;font-size:17px}
+  .quick .cta{display:inline-block}
+  @media (max-width:720px){.product{grid-template-columns:1fr;gap:18px}.product .shot{order:2;padding:14px}.product .shot img{max-width:240px}.product>div:last-child{order:1}
+    main{padding-top:18px}h1{font-size:30px;line-height:1.1;margin:0}.price{margin:8px 0 2px}.quick .cta{display:block;text-align:center}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Gogi & Co. Home Tandoor Oven","sku":"GOGI-HOME-ROUND","image":"https://gogiandco.com/home-tandoor-oven.webp","description":"Round stainless steel home tandoor oven with a real clay pot inside and a lid, for outdoor charcoal cooking. About 18 in wide and 24 in tall. Comes with 2 skewers and a roti pusher.","brand":{"@type":"Brand","name":"Gogi & Co."},"offers":{"@type":"Offer","url":"https://gogiandco.com/home-tandoor-oven.html","price":"799.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder","availabilityStarts":"2027-05-01","itemCondition":"https://schema.org/NewCondition","seller":{"@type":"Organization","name":"Gogi & Co. LLC"}}}</script>
 </head>
@@ -35,7 +39,7 @@
 <header>
   <div class="wrap">
     <a class="logo" href="/"><img src="/logo.svg?v=3" width="1000" height="1000" alt="Gogi &amp; Co."></a>
-    <a class="cta" href="/#join">Order now</a>
+    <a class="cta" href="/#cart">Order now</a>
   </div>
 </header>
 
@@ -46,17 +50,20 @@
       <div>
         <h1>Gogi &amp; Co. Home Tandoor Oven</h1>
         <p class="muted">Round stainless steel · real clay pot · charcoal</p>
-        <p class="price">$799 <small>per tandoor oven, plus delivery and tax</small></p>
+        <div class="quick">
+          <p class="price">$799 <small>per tandoor oven</small></p>
+          <p class="deliv"><strong>+ $25 delivery</strong> within 100 miles of Columbus, Ohio. Sales tax at checkout. Ships within 90 days of payment*.</p>
+          <a class="cta" href="/#cart">Order now</a>
+        </div>
         <p>A tandoor is a tall clay oven with the fire at the bottom. Bread cooks stuck to the hot clay wall while skewers of meat, paneer and vegetables cook in the heat above the coals. This one is sized for the backyard, so fresh naan, tandoori roti and kebabs come off your own patio.</p>
         <ul class="facts">
           <li><strong>Availability:</strong> order now. In Ohio, card payments open on 1 January 2027; outside Ohio, you pay once your freight price is confirmed. Ships within 90 days of payment*.</li>
-          <li><strong>Estimated ship date:</strong> by 1 May 2027 for orders paid in January 2027*. That's the latest date under our 90-day promise; we aim to ship much sooner.</li>
           <li><strong>Delivery:</strong> $25 within 100 miles of Columbus, Ohio. $250 flat elsewhere in Ohio. Anywhere else, we email you a delivery price before you pay.</li>
           <li><strong>Size:</strong> about 18 in wide and 24 in tall.</li>
           <li><strong>In the box:</strong> the tandoor oven with the clay pot inside and a lid, 2 skewers and a roti pusher.</li>
           <li><strong>Buy 2 or more:</strong> save $50 on each. The cart shows every price.</li>
         </ul>
-        <div class="buy"><a class="cta" href="/#join">Order now</a></div>
+        <div class="buy"><a class="cta" href="/#cart">Order now</a></div>
         <p class="fine"><strong>Cancel within 24 hours of paying for a full refund. After that, all sales final.</strong> Cancel before it leaves India: we keep $200 per tandoor plus costs. Full refund if not shipped in 90 days. See the <a href="/preorder-terms.html">pre-order terms</a>.</p>
         <p class="fine">Outdoor charcoal use only, well clear of buildings, trees and anything that can burn. Not yet NSF certified or gas listed.</p>
         <p class="fine">*We aim to ship much sooner, in about 45 to 50 days, but that is a target, not a promise. Your tandoor is made in India and comes by sea, so the date depends on our maker, ocean freight, ports, customs, tariffs and carriers. If it hasn't shipped within 90 days, you can wait or take a full refund.</p>
