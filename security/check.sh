@@ -14,9 +14,10 @@ is   "http is sent to https" "$(code http://$D/)" 301
 curl -s -m 20 -o /dev/null --tls-max 1.1 https://$D/ && no "old insecure TLS refused" || ok "old insecure TLS refused"
 end=$(echo | openssl s_client -connect $D:443 -servername $D 2>/dev/null | openssl x509 -noout -checkend 864000 >/dev/null && echo yes)
 is   "certificate good for 10+ days" "$end" yes
-for p in .env .git/config counter/.dev.vars orders/.dev.vars; do is "no private file at /$p" "$(code https://$D/$p)" 404; done
-a=$(dig +short A $D @1.1.1.1 | sort | tr '\n' ' ')
-is   "domain points at GitHub Pages only" "$a" "185.199.108.153 185.199.109.153 185.199.110.153 185.199.111.153 "
+for p in .env .git/config README.md security/check.sh counter/.dev.vars orders/.dev.vars; do is "no private file at /$p" "$(code https://$D/$p)" 404; done
+ns=$(dig +short NS $D @1.1.1.1); [ -n "$ns" ] && ! grep -qv '\.ns\.cloudflare\.com\.$' <<<"$ns" && ok "domain is run by Cloudflare only" || no "domain is run by Cloudflare only"
+curl -sI -m 20 --retry 2 https://$D/ | grep -qi '^server: cloudflare' && ok "website is served by Cloudflare" || no "website is served by Cloudflare"
+is   "www goes to the main address" "$(curl -s -o /dev/null -m 20 --retry 2 -w '%{http_code} %{redirect_url}' "https://www.$D/a?b=1")" "301 https://$D/a?b=1"
 mx=$(dig +short MX $D @1.1.1.1); [ -n "$mx" ] && ! grep -qiv 'google' <<<"$mx" && ok "email goes to Google only" || no "email goes to Google only"
 grep -q 'include:_spf.google.com' <<<"$(txt $D)" && ok "SPF record" || no "SPF record"
 grep -q 'v=DKIM1' <<<"$(txt google._domainkey.$D)" && ok "DKIM record" || no "DKIM record"
