@@ -761,7 +761,7 @@ async function health(env) {
 // only a question, and a same-day task with every detail), and emailed to order@gogiandco.com by the mailer.
 // Test requests (page opened with ?test=1) are TEST-ASK-…, skip HubSpot and are left out of counts.
 const PRODUCT = { 'Home round tandoor': 'home_round', 'Commercial square tandoor': 'commercial_square', 'Copper tandoor': 'copper', 'Clay pot / liner': 'clay_liner' };
-const KIND = { question: 'Question', quote: 'Price request', wholesale: 'Wholesale request (6+)', finder: 'Tandoor finder', stray: 'PAYMENT WITH NO MATCHING ORDER, check Stripe' };
+const KIND = { question: 'Question', quote: 'Price request', wholesale: 'Wholesale request (6+)', finder: 'Tandoor finder', waitlist: 'Waiting list', stray: 'PAYMENT WITH NO MATCHING ORDER, check Stripe' };
 const pick = (map, v) => (typeof v === 'string' && Object.hasOwn(map, v) ? map[v] : undefined);
 const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const band = q => (q >= 30 ? '30_plus' : q >= 20 ? '20_29' : q >= 10 ? '10_19' : q >= 8 ? '8_9' : q >= 6 ? '6_7' : '');
@@ -773,7 +773,7 @@ const askLines = r => [`${r.ref} · ${KIND[r.kind]}${r.test ? ' · TEST (not rea
   `Name: ${r.name}`, `Email: ${r.email}`, `Phone: ${r.phone || 'not given'}`, `ZIP or postal code: ${r.zip || 'not given'}${r.country ? ' · ' + r.country : ''}`,
   r.product ? `About: ${r.product}` : '', r.qty ? `How many: ${r.qty}` : '', r.business ? `Business: ${r.business}` : '',
   r.what_they_do ? `What they do: ${r.what_they_do}` : '', r.where_used ? `Where used: ${r.where_used}` : '', r.health_ok ? `Health department approval: ${r.health_ok}` : '',
-  r.heard ? `Found us through: ${r.heard}` : '', r.kind === 'finder' ? `News and offers by email: ${r.optin ? 'YES (they ticked the box)' : 'no'}` : '',
+  r.heard ? `Found us through: ${r.heard}` : '', (r.kind === 'finder' || r.kind === 'waitlist') ? `News and offers by email: ${r.optin ? 'YES (they ticked the box)' : 'no'}` : '',
   r.message ? `Message: ${r.message}` : ''].filter(Boolean).join('\n');
 
 async function askToHubspot(env, r) {
@@ -790,13 +790,14 @@ async function askToHubspot(env, r) {
     if (pick(COOK, r.where_used)) props.gogi_cook_location = pick(COOK, r.where_used);
     if (pick(HEALTH, r.health_ok)) props.gogi_health_approval = pick(HEALTH, r.health_ok);
   }
+  if (r.kind === 'waitlist' && r.optin) { props.gogi_email_optin = 'yes'; props.gogi_email_optin_date = new Date().toISOString().slice(0, 10); }
   if (r.kind === 'finder') { props.gogi_finder_answers = (r.message || '').slice(0, 1000); if (r.optin) { props.gogi_email_optin = 'yes'; props.gogi_email_optin_date = new Date().toISOString().slice(0, 10); } }
   const c = await hubspot(env, '/crm/v3/objects/contacts/batch/upsert', 'POST', { inputs: [{ idProperty: 'email', id: r.email, properties: props }] });
   const contactId = c.results[0].id, assoc = [];
   await env.DB.prepare('UPDATE requests SET hubspot_contact = ? WHERE ref = ?').bind(contactId, r.ref).run();
   // Questions and wholesale buyers who would cook indoors get a contact and a task, no deal (indoors = certified-model interest list).
   if (r.kind !== 'question' && !(r.kind === 'wholesale' && pick(COOK, r.where_used) === 'indoors')) {
-    const what = r.kind === 'wholesale' ? `Wholesale ${r.qty}+ × ${r.product || 'tandoor'}` : r.kind === 'finder' ? 'Tandoor finder' : `${r.qty || 1} × ${r.product || 'tandoor'}`;
+    const what = r.kind === 'wholesale' ? `Wholesale ${r.qty}+ × ${r.product || 'tandoor'}` : r.kind === 'finder' ? 'Tandoor finder' : r.kind === 'waitlist' ? `Waiting list${r.qty ? ', ' + r.qty + ' wanted' : ''}` : `${r.qty || 1} × ${r.product || 'tandoor'}`;
     const deal = await hubspot(env, '/crm/v3/objects/deals', 'POST', {
       properties: { dealname: `${r.ref} · ${what} · ${r.name}`, pipeline: 'default', dealstage: 'appointmentscheduled', hubspot_owner_id: HUBSPOT_OWNER,
         gogi_order_number: r.ref, gogi_selling_entity: 'gogi_llc', ...(r.qty ? { gogi_units: String(r.qty) } : {}), ...(r.zip ? { gogi_delivery_zip: r.zip } : {}) },
@@ -824,7 +825,7 @@ async function placeAsk(req, env, ctx) {
   const name = text(m.name, 100), email = text(m.email, 254);
   if (!name || !email || !EMAIL.test(email)) return json({ error: 'Please give your name and a valid email.' }, 400, origin);
   const message = text(m.message, 3000), product = text(m.product, 60);
-  const kind = ['question', 'quote', 'wholesale', 'finder'].includes(m.form) ? m.form : /^TANDOOR FINDER/.test(message || '') ? 'finder' : /^WHOLESALE/.test(message || '') ? 'wholesale' : product === 'Just a question' ? 'question' : 'quote';
+  const kind = ['question', 'quote', 'wholesale', 'finder', 'waitlist'].includes(m.form) ? m.form : /^TANDOOR FINDER/.test(message || '') ? 'finder' : /^WHOLESALE/.test(message || '') ? 'wholesale' : product === 'Just a question' ? 'question' : 'quote';
   const qty = Number.isInteger(+m.qty) && +m.qty > 0 && +m.qty < 100000 && kind !== 'question' ? +m.qty : null;
   const test = m.test === true ? 1 : 0;
   const db = env.DB; await setUp(db);
