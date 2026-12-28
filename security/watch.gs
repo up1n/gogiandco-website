@@ -1,5 +1,5 @@
 /**
- * Shop alarm: every 15 minutes it checks that the website, the order system, the order emails, the HubSpot copy and
+ * Shop alarm: every 15 minutes it checks that the website's waiting-list form, the order system, the order emails, the HubSpot copy and
  * the weekly backup work, and emails order@gogiandco.com when something breaks and again when it is fixed.
  * Lives next to backup.gs in the Google Apps Script project "Gogi & Co. order backup". It needs no password.
  * Set-up, once: add this file to that project and run installWatch. To stop: run removeWatch.
@@ -40,7 +40,8 @@ function findProblems_() {
   try {
     const r = get(SHOP), html = r.getContentText();
     if (r.getResponseCode() !== 200) out.push('the website answers ' + r.getResponseCode());
-    else if (!['id="cart"', 'id="paybtn"', 'gogi-orders.order-8a4.workers.dev/order'].every(s => html.indexOf(s) >= 0)) out.push('the order form is missing from the website');
+    // Since 28 Dec 2026 the site is one coming-soon page with a waiting-list form (no cart, no payments).
+    else if (!['id="w_email"', 'gogi-orders.order-8a4.workers.dev/ask'].every(s => html.indexOf(s) >= 0)) out.push('the waiting-list form is missing from the website');
   } catch (e) { out.push('the website does not answer'); }
   try {
     const r = get(HEALTH); let d = null;
