@@ -101,6 +101,10 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS paylinks (number TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, session TEXT, url TEXT, made INTEGER)',
   // "Add one more": a buyer who just paid for one tandoor oven can add a second at the 2-oven price (one per paid order).
   'CREATE TABLE IF NOT EXISTS addons (parent TEXT PRIMARY KEY, number TEXT NOT NULL, made INTEGER NOT NULL)',
+  // SELL_LIMIT claims: one row per open Stripe page. Taken in ONE conditional INSERT inside a batch (a transaction), so two buyers in the
+  // same instant can't both get the last tandoor oven. A claim ends when its page expires (HOLD_MIN), when the order is paid (then it counts
+  // as paid), refunded, when the buyer opens a newer page, or when the Stripe page could not be made.
+  'CREATE TABLE IF NOT EXISTS claims (number TEXT PRIMARY KEY, email TEXT NOT NULL, qty INTEGER NOT NULL, test INTEGER NOT NULL, made INTEGER NOT NULL)',
   // Canada quotes: estimates shown to the buyer (US cents not used: whole dollars), and when the customs broker confirmed (never ship before).
   'CREATE TABLE IF NOT EXISTS intl (number TEXT PRIMARY KEY, duty INTEGER, tax INTEGER, tax_label TEXT, broker INTEGER, notice_at INTEGER, broker_ok INTEGER)',
   // Delivery address a freight buyer outside Ohio gave on the pay page. Stripe does not collect it, so it can't be changed there.
@@ -163,33 +167,37 @@ const HOLD_MIN = 60;
 const limited = env => /^\d{1,4}$/.test(String(env.SELL_LIMIT || ''));
 // Test orders ignore the limit, unless SELL_LIMIT_TEST is "true": then test orders count only test orders (a sandbox rehearsal on the live Worker).
 const limitsTest = env => env.SELL_LIMIT_TEST === 'true';
-// Ovens paid (and not refunded) and ovens held by an open Stripe page. Only a buyer's (email's) newest page holds ovens, since
-// opening a new one expires their older ones (and a paid newer order ends the hold); a buyer's own holds never block them. A new page for the same buyer expires their older pages.
-async function ovensTaken(env, except, email, test) {
-  const ex = String(env.SELL_EXCLUDE || '').split(',').map(x => x.trim()).filter(Boolean).concat(except ? [except] : []).slice(0, 50);
-  const live = `FROM orders o LEFT JOIN paylinks p ON p.number = o.number WHERE o.test = ?2 AND o.number NOT IN (SELECT value FROM json_each(?3))`;
-  const r = await env.DB.prepare(`SELECT
-    (SELECT coalesce(sum(o.qty), 0) ${live} AND o.status = 'paid') AS paid,
-    (SELECT coalesce(sum(q), 0) FROM (SELECT max(o.qty) AS q ${live} AND o.status = 'checkout' AND o.stripe_session IS NOT NULL
-      AND max(o.created, coalesce(p.made, 0)) > ?4 AND lower(o.email) <> lower(?1)
-      AND NOT EXISTS (SELECT 1 FROM orders o2 LEFT JOIN paylinks p2 ON p2.number = o2.number WHERE o2.test = o.test AND lower(o2.email) = lower(o.email)
-        AND o2.number <> o.number AND o2.status IN ('paid', 'checkout') AND max(o2.created, coalesce(p2.made, 0)) > max(o.created, coalesce(p.made, 0)))
-      GROUP BY lower(o.email))) AS held`)
-    .bind(String(email || ''), test ? 1 : 0, JSON.stringify(ex), Date.now() - (HOLD_MIN + 2) * 60e3).first();
+// Paid (or short-paid, still to check) ovens, and ovens held by live claims. Orders in SELL_EXCLUDE don't count.
+const excluded = env => JSON.stringify(String(env.SELL_EXCLUDE || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 50));
+const PAID_SQL = `SELECT coalesce(sum(qty), 0) FROM orders WHERE test = ?1 AND status IN ('paid', 'short') AND number NOT IN (SELECT value FROM json_each(?2))`;
+const HELD_SQL = `SELECT coalesce(sum(c.qty), 0) FROM claims c WHERE c.test = ?1 AND c.made > ?3 AND c.number NOT IN (SELECT value FROM json_each(?2))
+  AND NOT EXISTS (SELECT 1 FROM orders x WHERE x.number = c.number AND x.status IN ('paid', 'short', 'refunded'))`;
+async function ovensTaken(env, test) {
+  const r = await env.DB.prepare(`SELECT (${PAID_SQL}) AS paid, (${HELD_SQL}) AS held`).bind(test ? 1 : 0, excluded(env), Date.now() - (HOLD_MIN + 2) * 60e3).first();
   return { paid: r.paid, held: r.held, total: r.paid + r.held };
 }
-// When a buyer opens a new Stripe page while the limit is on, their older unpaid pages are expired, so they can't pay twice past the limit.
+const limitOn = (env, test) => limited(env) && (!test || limitsTest(env));
+// Claim ovens for a Stripe page: 'ok' (claimed, or no limit), 'sold' (paid ovens fill the limit) or 'busy' (others' open pages hold the rest).
+// The buyer's (email's) older claims are released in the same transaction, so retries never pile up.
+async function claim(env, number, email, qty, test) {
+  if (!limitOn(env, test)) return 'ok';
+  const t = test ? 1 : 0, ex = excluded(env), now = Date.now(), cap = +env.SELL_LIMIT;
+  const [, ins] = await env.DB.batch([
+    env.DB.prepare('DELETE FROM claims WHERE test = ? AND (lower(email) = lower(?) OR number = ?)').bind(t, String(email || ''), number),
+    env.DB.prepare(`INSERT INTO claims (number, email, qty, test, made) SELECT ?4, ?5, ?6, ?1, ?7 WHERE (${PAID_SQL}) + (${HELD_SQL}) + ?6 <= ?8`)
+      .bind(t, ex, now - (HOLD_MIN + 2) * 60e3, number, String(email || ''), qty, now, cap),
+  ]);
+  if (ins.meta.changes === 1) return 'ok';
+  const paid = (await env.DB.prepare(PAID_SQL).bind(t, ex).first(`coalesce(sum(qty), 0)`)) || 0;
+  return paid + qty > cap ? 'sold' : 'busy';
+}
+const release = (env, number) => env.DB.prepare('DELETE FROM claims WHERE number = ?').bind(number).run().catch(() => {});
+// After a buyer's new claim, expire their older unpaid Stripe pages, so they can't pay twice past the limit.
 async function dropOlderHolds(env, number, email, test) {
   const { results } = await env.DB.prepare(`SELECT o.number, o.stripe_session AS s, p.session AS ps FROM orders o LEFT JOIN paylinks p ON p.number = o.number
     WHERE o.status = 'checkout' AND o.test = ? AND lower(o.email) = lower(?) AND o.number <> ? AND max(o.created, coalesce(p.made, 0)) > ?`)
     .bind(test ? 1 : 0, String(email || ''), number, Date.now() - (HOLD_MIN + 2) * 60e3).all();
   for (const r of results) for (const id of new Set([r.s, r.ps].filter(Boolean))) await stripe(env, `checkout/sessions/${id}/expire`, {}, test).catch(() => {});
-}
-// 'ok' when this order may open a Stripe page now; 'sold' when paid ovens fill the limit; 'busy' when open Stripe pages hold the rest.
-async function room(env, o) {
-  if (!limited(env) || (o.test && !limitsTest(env))) return 'ok';
-  const t = await ovensTaken(env, o.number, o.email, !!o.test), want = o.qty || 1, cap = +env.SELL_LIMIT;
-  return t.total + want <= cap ? 'ok' : t.paid + want > cap ? 'sold' : 'busy';
 }
 const SOLD = 'Our first batch of tandoor ovens is fully allocated, so we can\'t take payment right now. Your order is saved and nothing has been charged: we will email you as soon as the next batch can be paid for.';
 const BUSY = 'Someone is checking out the last tandoor ovens of this batch right now. Nothing has been charged. Please try again in about an hour; if they don\'t complete, it will be yours to buy.';
@@ -328,13 +336,15 @@ async function placeOrder(req, env, ctx) {
 
   const db = env.DB; await setUp(db);
   const now = Date.now();
-  const fit = status === 'checkout' ? await room(env, { qty: q.qty, email, test }) : 'ok';
+  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'orders', test ? 1 : 0)) return json({ error: 'We are getting a lot of orders right now. Please email order@gogiandco.com and we will take it from there.' }, 429, origin);
+  const tmp = 'pending-' + crypto.randomUUID();
+  const fit = status === 'checkout' ? await claim(env, tmp, email, q.qty, test) : 'ok';
   if (fit === 'busy') return json({ error: BUSY }, 409, origin);
   if (fit === 'sold') status = 'waitlist';
-  if (await tooMany(db, req.headers.get('cf-connecting-ip') || '', now, 'orders', test ? 1 : 0)) return json({ error: 'We are getting a lot of orders right now. Please email order@gogiandco.com and we will take it from there.' }, 429, origin);
   const row = await db.prepare(`INSERT INTO orders (created, status, choice, qty, unit, goods, delivery, total, zone, zip, name, email, phone, food_business, health_ok, test, terms_version)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(now, status, choice, q.qty, q.unit, q.goods, q.delivery, q.total, q.zone, zip, name, email, phone, food, health, test ? 1 : 0, TERMS_VERSION).first();
   const number = await numberOrder(db, row.id, test);
+  if (status === 'checkout' && limitOn(env, test)) await db.prepare('UPDATE claims SET number = ? WHERE number = ?').bind(number, tmp).run();
   const o = { number, status, qty: q.qty, unit: q.unit, goods: q.goods, delivery: q.delivery, total: q.total, zone: q.zone, zip, name, email, phone, food_business: food, health_ok: health, test };
 
   const camp = m.utm && typeof m.utm === 'object' ? [text(m.utm.src, 60), text(m.utm.med, 60), text(m.utm.camp, 100)] : [null, null, null];
@@ -346,9 +356,10 @@ async function placeOrder(req, env, ctx) {
       const s = await stripe(env, 'checkout/sessions', checkoutForm(env, o), test);
       url = s.url;
       await db.prepare('UPDATE orders SET stripe_session = ? WHERE number = ?').bind(s.id, number).run();
-      if (limited(env) && (!test || limitsTest(env))) ctx.waitUntil(dropOlderHolds(env, number, email, test).catch(() => {}));
+      if (limitOn(env, test)) ctx.waitUntil(dropOlderHolds(env, number, email, test).catch(() => {}));
     } catch (e) {
       // Payment page could not be made: keep the order, we send an invoice instead.
+      await release(env, number);
       o.status = status = 'ordered';
       await db.prepare("UPDATE orders SET status = 'ordered', note = ? WHERE number = ?").bind(String(e.message).slice(0, 300), number).run();
     }
@@ -390,7 +401,8 @@ async function addOne(req, env, ctx) {
   // Freight orders (outside Ohio, Canada): a second oven is a second crate with its own freight price, so no instant offer; the buyer emails for a 2-oven quote.
   if (!canPay(env, o) || provinceOf(o) || stateOf(o)) return no();
   const ship = null;
-  if ((await room(env, { qty: 1, email: o.email, test, number: null })) !== 'ok') return no('The first batch is fully allocated, so a second tandoor oven can\'t be added right now.');
+  const FULL = 'The first batch is fully allocated, so a second tandoor oven can\'t be added right now.';
+  if (limitOn(env, test)) { const t = await ovensTaken(env, test); if (t.total + 1 > +env.SELL_LIMIT) return no(FULL); }
   let s;
   try { s = await stripeGet(env, 'checkout/sessions/' + cs, test); } catch (e) { return no(); }
   if (s.client_reference_id !== parent || s.payment_status !== 'paid' || (s.payment_intent && o.payment_intent && s.payment_intent !== o.payment_intent)) return no();
@@ -416,11 +428,13 @@ async function addOne(req, env, ctx) {
     if (!test) ctx.waitUntil(toHubspot(env, add).catch(() => {}));
   }
   const x = add || await db.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first();
+  if ((await claim(env, number, o.email, 1, test)) !== 'ok') return no(FULL);
   try {
     const sess = await stripe(env, 'checkout/sessions', checkoutForm(env, { ...x, test, addon_of: parent }, ship), test);
     await db.prepare('UPDATE orders SET stripe_session = ? WHERE number = ?').bind(sess.id, number).run();
     return json({ number, checkout_url: sess.url }, 200, origin);
   } catch (e) {
+    await release(env, number);
     return no('We could not open the payment page just now. Please email order@gogiandco.com and we will send you a payment link.');
   }
 }
@@ -539,7 +553,7 @@ async function payLink(req, url, env) {
   if (req.method !== 'POST') return payPage(`Order ${number}: ${o.qty} × Gogi & Co. Home Tandoor Oven, ${money(o.total)} plus any sales tax. Press the button to pay securely with Stripe.`, 200,
     `<form method="post" action="/pay"><input type="hidden" name="o" value="${number}"><input type="hidden" name="t" value="${link.token}"><button style="${BTN}">Pay now</button></form>`);
   // Reuse the open Stripe page for 23 hours (Stripe pages last 24); otherwise close the old ones and make one new page.
-  if (link.url && link.made > Date.now() - (limited(env) && (!o.test || limitsTest(env)) ? (HOLD_MIN - 5) * 60e3 : 23 * 3600e3)) return Response.redirect(link.url, 303);
+  if (link.url && link.made > Date.now() - (limitOn(env, !!o.test) ? 0 : 23 * 3600e3)) return Response.redirect(link.url, 303);
   return openCheckout(env, o, link, null);
 }
 
@@ -547,7 +561,7 @@ const BTN = 'font:inherit;padding:.6em 1.4em;background:#0E4D33;color:#fff;borde
 const attr = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 async function openCheckout(env, o, link, ship) {
   const number = o.number;
-  const fit = await room(env, o);
+  const fit = await claim(env, number, o.email, o.qty || 1, !!o.test);
   if (fit !== 'ok') return payPage(fit === 'sold' ? SOLD : BUSY + ' This same link will work then.');
   try {
     for (const old of new Set([link.session, o.stripe_session].filter(Boolean))) await stripe(env, `checkout/sessions/${old}/expire`, {}, !!o.test).catch(() => {});
@@ -556,10 +570,11 @@ async function openCheckout(env, o, link, ship) {
       env.DB.prepare('UPDATE paylinks SET session = ?, url = ?, made = ? WHERE number = ?').bind(s.id, s.url, Date.now(), number),
       env.DB.prepare("UPDATE orders SET stripe_session = ?, status = 'checkout' WHERE number = ? AND paid_at IS NULL AND status IN ('ordered', 'checkout')").bind(s.id, number),
     ]);
-    if (limited(env) && (!o.test || limitsTest(env))) await dropOlderHolds(env, number, o.email, !!o.test).catch(() => {});
+    if (limitOn(env, !!o.test)) await dropOlderHolds(env, number, o.email, !!o.test).catch(() => {});
     return Response.redirect(s.url, 303);
   } catch (e) {
     await env.DB.prepare("UPDATE orders SET note = trim(coalesce(note, '') || ' ' || ?) WHERE number = ? AND instr(coalesce(note, ''), 'Pay link failed') = 0").bind(('Pay link failed: ' + e.message).slice(0, 300), number).run();
+    await release(env, number);
     return payPage('The payment page could not open just now. Please try again in a few minutes, or email us and we will send an invoice.', 502);
   }
 }
@@ -586,7 +601,7 @@ async function freightPay(f, env, o, link, state) {
   if (a.state !== state || zipState(a.zip) !== state) return form(`This order can only be delivered in ${FREIGHT_STATES[state][0]}. Please email us if that is not right.`);
   const unchanged = saved && ['name', 'line1', 'line2', 'city', 'state', 'zip'].every(k => (saved[k] || null) === (a[k] || null));
   if (!unchanged) await env.DB.prepare('INSERT OR REPLACE INTO shipto (number, name, line1, line2, city, state, zip, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(number, a.name, a.line1, a.line2, a.city, a.state, a.zip, Date.now()).run();
-  if (unchanged && link.url && link.made > Date.now() - (limited(env) && (!o.test || limitsTest(env)) ? (HOLD_MIN - 5) * 60e3 : 23 * 3600e3)) return Response.redirect(link.url, 303);
+  if (unchanged && link.url && link.made > Date.now() - (limitOn(env, !!o.test) ? 0 : 23 * 3600e3)) return Response.redirect(link.url, 303);
   return openCheckout(env, o, link, a);
 }
 
@@ -621,7 +636,7 @@ async function canadaPay(f, env, o, link, prov) {
   const unchanged = saved && ['name', 'line1', 'line2', 'city', 'state', 'zip'].every(k => (saved[k] || null) === (a[k] || null));
   if (!unchanged) await env.DB.prepare('INSERT OR REPLACE INTO shipto (number, name, line1, line2, city, state, zip, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(number, a.name, a.line1, a.line2, a.city, a.state, a.zip, Date.now()).run();
   await env.DB.prepare('UPDATE intl SET notice_at = ? WHERE number = ?').bind(Date.now(), number).run();
-  if (unchanged && link.url && link.made > Date.now() - (limited(env) && (!o.test || limitsTest(env)) ? (HOLD_MIN - 5) * 60e3 : 23 * 3600e3)) return Response.redirect(link.url, 303);
+  if (unchanged && link.url && link.made > Date.now() - (limitOn(env, !!o.test) ? 0 : 23 * 3600e3)) return Response.redirect(link.url, 303);
   return openCheckout(env, o, link, a);
 }
 
@@ -771,7 +786,7 @@ async function stats(env) {
   const { results: ads } = await env.DB.prepare(`SELECT coalesce(a.camp, '(no ad link)') AS utm_campaign, COUNT(*) AS orders, SUM(o.status IN ('checkout', 'paid', 'refunded', 'short')) AS checkout_starts,
     SUM(o.status = 'paid') AS paid_orders, SUM(CASE WHEN o.status = 'paid' THEN o.qty ELSE 0 END) AS paid_ovens FROM orders o LEFT JOIN adsrc a ON a.number = o.number
     WHERE o.test = 0 AND o.number NOT IN (SELECT value FROM json_each(?)) GROUP BY 1 ORDER BY 1`).bind(JSON.stringify(String(env.SELL_EXCLUDE || '').split(',').map(x => x.trim()).filter(Boolean))).all();
-  return json({ untouched_total_cents: await untouched(env), sell_limit: limited(env) ? +env.SELL_LIMIT : null, ovens_taken: await ovensTaken(env, null, '', false), by_campaign: ads, note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+ or food business), quote, paid, short (payment too small or not in dollars: NOT a sale until checked), refunded (refunded in full: NOT a sale).', rows: results }, 200);
+  return json({ untouched_total_cents: await untouched(env), sell_limit: limited(env) ? +env.SELL_LIMIT : null, ovens_taken: await ovensTaken(env, false), by_campaign: ads, note: 'Day in US Eastern standard time. status: ordered (unpaid), checkout (sent to Stripe, not paid yet), review (6+ or food business), quote, paid, short (payment too small or not in dollars: NOT a sale until checked), refunded (refunded in full: NOT a sale).', rows: results }, 200);
 }
 
 async function list(env) {
